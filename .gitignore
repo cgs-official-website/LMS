@@ -7,3 +7,5 @@ dist/
 # Environment variables
 .env
 .env.*
+
+src/generated/

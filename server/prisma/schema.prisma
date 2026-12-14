@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  SUPPORT_ADMIN
+  INSTITUTION_ADMIN
+  TEACHER
+  STUDENT
+  INDIVIDUAL_LEARNER
+  INSTRUCTOR
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  name         String
+  role         Role
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  teacherProfile          TeacherProfile?
+  studentProfile          StudentProfile?
+  institutionAdminProfile InstitutionAdminProfile?
+}
+
+model Institution {
+  id        String   @id @default(uuid())
+  name      String
+  code      String   @unique
+  address   String?
+  createdAt DateTime @default(now())
+
+  departments Department[]
+  classes     ClassLevel[]
+  subjects    Subject[]
+  teachers    TeacherProfile[]
+  students    StudentProfile[]
+  admins      InstitutionAdminProfile[]
+}
+
+model Department {
+  id            String      @id @default(uuid())
+  name          String
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+
+  subjects Subject[]
+  teachers TeacherProfile[]
+
+  @@unique([institutionId, name])
+}
+
+// A class level, for example "Grade 10"
+model ClassLevel {
+  id            String      @id @default(uuid())
+  name          String
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+
+  sections Section[]
+
+  @@unique([institutionId, name])
+}
+
+// A section within a class, for example "Grade 10 - A"
+model Section {
+  id           String     @id @default(uuid())
+  name         String
+  classLevelId String
+  classLevel   ClassLevel @relation(fields: [classLevelId], references: [id], onDelete: Cascade)
+
+  students StudentProfile[]
+  teaching TeacherSubject[]
+
+  @@unique([classLevelId, name])
+}
+
+model Subject {
+  id            String       @id @default(uuid())
+  name          String
+  code          String
+  institutionId String
+  departmentId  String?
+  institution   Institution  @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  department    Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  teaching TeacherSubject[]
+
+  @@unique([institutionId, code])
+}
+
+model TeacherProfile {
+  id            String      @id @default(uuid())
+  userId        String      @unique
+  employeeCode  String
+  institutionId String
+  departmentId  String?
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  department    Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  assignments TeacherSubject[]
+
+  @@unique([institutionId, employeeCode])
+}
+
+model StudentProfile {
+  id            String      @id @default(uuid())
+  userId        String      @unique
+  rollNumber    String
+  admissionDate DateTime    @default(now())
+  institutionId String
+  sectionId     String?
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  section       Section?    @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+
+  @@unique([institutionId, rollNumber])
+}
+
+// Which teacher teaches which subject to which section
+model TeacherSubject {
+  id        String         @id @default(uuid())
+  teacherId String
+  subjectId String
+  sectionId String
+  teacher   TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  subject   Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  section   Section        @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherId, subjectId, sectionId])
+}
+
+model InstitutionAdminProfile {
+  id            String      @id @default(uuid())
+  userId        String      @unique
+  institutionId String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+}
