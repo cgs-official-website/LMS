@@ -1,0 +1,203 @@
+/* =================================
+   COMMON BUTTONS
+================================= */
+
+.common-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 11px 20px;
+
+  border: none;
+  border-radius: var(--radius-medium);
+
+  background: var(--role-primary, var(--brand-primary));
+  color: white;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: var(--transition-normal);
+}
+
+.common-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-medium);
+}
+
+.common-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+
+/* Secondary button */
+
+.common-btn-secondary {
+  background: var(--role-secondary, var(--brand-secondary));
+}
+
+
+/* Outline button */
+
+.common-btn-outline {
+  background: transparent;
+  color: var(--role-primary, var(--brand-primary));
+  border: 1px solid var(--role-primary, var(--brand-primary));
+}
+
+
+/* =================================
+   COMMON CARDS
+================================= */
+
+.common-card {
+  background: var(--surface-background);
+
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-large);
+
+  padding: 22px;
+
+  box-shadow: var(--shadow-small);
+
+  transition: var(--transition-normal);
+}
+
+.common-card:hover {
+  box-shadow: var(--shadow-medium);
+  transform: translateY(-2px);
+}
+
+
+/* =================================
+   COMMON INPUTS
+================================= */
+
+.common-input,
+.common-select,
+.common-textarea {
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 11px 14px;
+
+  background: white;
+
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-medium);
+
+  outline: none;
+
+  color: var(--text-primary);
+
+  transition: var(--transition-fast);
+}
+
+.common-input:focus,
+.common-select:focus,
+.common-textarea:focus {
+  border-color: var(--role-primary, var(--brand-primary));
+
+  box-shadow: 0 0 0 3px rgba(29, 53, 109, 0.08);
+}
+
+
+/* =================================
+   COMMON BADGES
+================================= */
+
+.common-badge {
+  display: inline-flex;
+
+  padding: 5px 11px;
+
+  border-radius: 20px;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-success {
+  background: #E4F6EE;
+  color: #21865D;
+}
+
+.badge-warning {
+  background: #FFF4DA;
+  color: #A87817;
+}
+
+.badge-danger {
+  background: #FDE8E8;
+  color: #C34242;
+}
+
+.badge-info {
+  background: #E7F1FB;
+  color: #3677AC;
+}
+
+
+/* =================================
+   COMMON TABLE
+================================= */
+
+.common-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  background: white;
+  border-radius: var(--radius-large);
+}
+
+.common-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.common-table th {
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+
+  font-weight: 600;
+  text-align: left;
+
+  padding: 14px;
+}
+
+.common-table td {
+  padding: 14px;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-secondary);
+}
+
+.common-table tr:hover td {
+  background: #FAFBFD;
+}
+
+
+/* =================================
+   COMMON PAGE HEADER
+================================= */
+
+.common-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.common-page-header h1 {
+  margin: 0;
+}
+
+.common-page-description {
+  margin-top: 6px;
+  color: var(--text-secondary);
+}

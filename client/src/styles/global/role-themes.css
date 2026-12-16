@@ -1,0 +1,27 @@
+/* =================================
+   COMMON THEME – ALL PANELS
+   Based on Teacher Panel Theme
+================================= */
+
+.theme-super-admin,
+.theme-support-admin,
+.theme-institution-admin,
+.theme-teacher,
+.theme-student,
+.theme-instructor,
+.theme-individual-learner {
+
+  --role-primary: #1D356D;
+  --role-secondary: #52366F;
+  --role-accent: #C23E73;
+
+  --role-background: #F8F8FA;
+  --role-surface: #FFFFFF;
+
+  --role-text: #263247;
+  --role-muted: #788397;
+
+  --role-border: #E5E7EB;
+
+  --role-hover: #C4FFE6;
+}
