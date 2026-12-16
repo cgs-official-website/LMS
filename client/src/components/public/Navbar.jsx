@@ -1,12 +1,15 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 function Navbar() {
   return (
     <header className="public-navbar">
-      <a href="/" className="public-logo">
+      <Link to="/" className="public-logo">
         <span className="logo-icon">U</span>
-        <span>Unified<span className="logo-highlight">LMS</span></span>
-      </a>
+        <span>
+          Unified<span className="logo-highlight">LMS</span>
+        </span>
+      </Link>
 
       <nav className="public-nav-links">
         <a href="#home">Home</a>
@@ -17,10 +20,13 @@ function Navbar() {
       </nav>
 
       <div className="public-nav-actions">
-        <a href="/login" className="nav-login">Login</a>
-        <a href="/register" className="nav-register">
+        <Link to="/login" className="nav-login">
+          Login
+        </Link>
+
+        <Link to="/register" className="nav-register">
           Get Started
-        </a>
+        </Link>
       </div>
     </header>
   );
