@@ -1,10 +1,8 @@
+import React from "react";
+import LandingPage from "./pages/public/LandingPage";
+
 function App() {
-  return (
-    <div>
-      <h1>Unified LMS</h1>
-      <p>Learning Management System</p>
-    </div>
-  );
+  return <LandingPage />;
 }
 
 export default App;
