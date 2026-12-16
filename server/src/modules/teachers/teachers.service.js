@@ -124,3 +124,52 @@ export async function updateProfile(userId, { firstName, lastName }) {
 
   return getProfile(userId);
 }
+export async function getTodaySchedule(userId) {
+  const profile = await getTeacherRecord(userId);
+
+  const weekday = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    timeZone: "Asia/Kolkata",
+  })
+    .format(new Date())
+    .toUpperCase();
+
+  const schedule = await prisma.timetableEntry.findMany({
+    where: {
+      dayOfWeek: weekday,
+      teaching: {
+        teacherId: profile.id,
+      },
+    },
+    include: {
+      teaching: {
+        include: {
+          subject: {
+            select: { name: true, code: true },
+          },
+          section: {
+            include: {
+              classLevel: {
+                select: { name: true },
+              },
+            },
+          },
+        },
+      },
+    },
+    orderBy: {
+      startTime: "asc",
+    },
+  });
+
+  return schedule.map((entry) => ({
+    id: entry.id,
+    subject: entry.teaching.subject.name,
+    subjectCode: entry.teaching.subject.code,
+    section: entry.teaching.section.name,
+    className: entry.teaching.section.classLevel.name,
+    startTime: entry.startTime,
+    endTime: entry.endTime,
+    room: entry.room,
+  }));
+}

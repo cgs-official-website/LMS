@@ -48,3 +48,10 @@ export async function updateProfileController(req, res, next) {
     next(err);
   }
 }
+export async function todayScheduleController(req, res, next) {
+  try {
+    res.json(await teacherService.getTodaySchedule(req.user.id));
+  } catch (err) {
+    next(err);
+  }
+}

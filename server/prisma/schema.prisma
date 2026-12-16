@@ -17,6 +17,26 @@ enum Role {
   INSTRUCTOR
 }
 
+enum NotificationType {
+  GENERAL
+  ASSIGNMENT_DEADLINE
+  NEW_SUBMISSION
+  CLASS_REMINDER
+  ANNOUNCEMENT
+  SYSTEM
+}
+
+enum AssessmentStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum QuestionType {
+  MCQ
+  TRUE_FALSE
+  DESCRIPTIVE
+}
+
 model User {
   id           String   @id @default(uuid())
   email        String   @unique
@@ -32,6 +52,7 @@ model User {
   teacherProfile          TeacherProfile?
   studentProfile          StudentProfile?
   institutionAdminProfile InstitutionAdminProfile?
+  notifications           Notification[]
 }
 
 model Institution {
@@ -87,13 +108,13 @@ model Section {
 }
 
 model Subject {
-  id            String       @id @default(uuid())
+  id            String      @id @default(uuid())
   name          String
   code          String
   institutionId String
   departmentId  String?
-  institution   Institution  @relation(fields: [institutionId], references: [id], onDelete: Cascade)
-  department    Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  department    Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
 
   teaching TeacherSubject[]
 
@@ -110,7 +131,8 @@ model TeacherProfile {
   institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
   department    Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
 
-  assignments TeacherSubject[]
+  assignments       TeacherSubject[]
+  resourceDocuments ResourceDocument[]
 
   @@unique([institutionId, employeeCode])
 }
@@ -126,6 +148,9 @@ model StudentProfile {
   institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
   section       Section?    @relation(fields: [sectionId], references: [id], onDelete: SetNull)
 
+  submissions        Submission[]
+  assessmentAttempts AssessmentAttempt[]
+
   @@unique([institutionId, rollNumber])
 }
 
@@ -139,6 +164,12 @@ model TeacherSubject {
   subject   Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
   section   Section        @relation(fields: [sectionId], references: [id], onDelete: Cascade)
 
+  lessons           Lesson[]
+  assignments       Assignment[]
+  timetableEntries  TimetableEntry[]
+  assessments       Assessment[]
+  resourceDocuments ResourceDocument[]
+
   @@unique([teacherId, subjectId, sectionId])
 }
 
@@ -148,4 +179,195 @@ model InstitutionAdminProfile {
   institutionId String
   user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+}
+
+// A lesson a teacher publishes for one subject in one section
+model Lesson {
+  id         String         @id @default(uuid())
+  title      String
+  content    String
+  teachingId String
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  teaching   TeacherSubject @relation(fields: [teachingId], references: [id], onDelete: Cascade)
+
+  @@index([teachingId])
+}
+
+// A task a teacher sets for one subject in one section
+model Assignment {
+  id          String         @id @default(uuid())
+  title       String
+  description String
+  dueDate     DateTime?
+  teachingId  String
+  createdAt   DateTime       @default(now())
+  teaching    TeacherSubject @relation(fields: [teachingId], references: [id], onDelete: Cascade)
+  maxMarks    Float          @default(100)
+  submissions Submission[]
+
+  @@index([teachingId])
+}
+
+// One student's answer to one assignment
+model Submission {
+  id           String         @id @default(uuid())
+  content      String
+  submittedAt  DateTime       @default(now())
+  assignmentId String
+  studentId    String
+  assignment   Assignment     @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  student      StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  marksAwarded Float?
+  feedback     String?
+  gradedAt     DateTime?
+
+  @@unique([assignmentId, studentId])
+}
+
+enum Weekday {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+model TimetableEntry {
+  id         String   @id @default(uuid())
+  teachingId String
+  dayOfWeek  Weekday
+  startTime  String
+  endTime    String
+  room       String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  teaching TeacherSubject @relation(fields: [teachingId], references: [id], onDelete: Cascade)
+
+  @@index([teachingId, dayOfWeek])
+}
+
+model Notification {
+  id          String           @id @default(uuid())
+  recipientId String
+  title       String
+  message     String
+  type        NotificationType @default(GENERAL)
+  actionUrl   String?
+  isRead      Boolean          @default(false)
+  readAt      DateTime?
+  createdAt   DateTime         @default(now())
+
+  recipient User @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([recipientId, isRead])
+  @@index([recipientId, createdAt])
+}
+
+model Assessment {
+  id              String           @id @default(uuid())
+  title           String
+  description     String?
+  durationMinutes Int
+  totalMarks      Float
+  dueDate         DateTime?
+  status          AssessmentStatus @default(DRAFT)
+  publishedAt     DateTime?
+  teachingId      String
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  teaching  TeacherSubject       @relation(fields: [teachingId], references: [id], onDelete: Cascade)
+  questions AssessmentQuestion[]
+  attempts  AssessmentAttempt[]
+
+  @@index([teachingId])
+  @@index([status])
+}
+
+model AssessmentQuestion {
+  id            String       @id @default(uuid())
+  assessmentId  String
+  question      String
+  type          QuestionType
+  options       String[]     @default([])
+  correctAnswer String?
+  marks         Float
+  order         Int          @default(0)
+  createdAt     DateTime     @default(now())
+
+  assessment Assessment         @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  answers    AssessmentAnswer[]
+
+  @@index([assessmentId])
+}
+
+model ResourceDocument {
+  id         String   @id @default(uuid())
+  title      String
+  teacherId  String
+  teachingId String
+  createdAt  DateTime @default(now())
+
+  teacher  TeacherProfile  @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  teaching TeacherSubject  @relation(fields: [teachingId], references: [id], onDelete: Cascade)
+  chunks   ResourceChunk[]
+
+  @@index([teacherId, teachingId])
+}
+
+model ResourceChunk {
+  id         String                     @id @default(uuid())
+  documentId String
+  chunkIndex Int
+  content    String
+  embedding  Unsupported("vector(768)")
+
+  document ResourceDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  GRADED
+}
+
+model AssessmentAttempt {
+  id           String             @id @default(uuid())
+  assessmentId String
+  studentId    String
+  startedAt    DateTime           @default(now())
+  submittedAt  DateTime?
+  totalMarks   Float              @default(0)
+  marksAwarded Float              @default(0)
+  status       AttemptStatus      @default(IN_PROGRESS)
+  answers      AssessmentAnswer[]
+
+  assessment Assessment     @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  student    StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([assessmentId, studentId])
+  @@index([studentId])
+}
+
+model AssessmentAnswer {
+  id           String   @id @default(uuid())
+  attemptId    String
+  questionId   String
+  answer       String?
+  marksAwarded Float    @default(0)
+  feedback     String?
+  evaluated    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  attempt  AssessmentAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question AssessmentQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+  @@index([questionId])
 }
