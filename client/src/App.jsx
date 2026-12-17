@@ -8,6 +8,10 @@ import {
 } from "react-router-dom";
 
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { CourseProvider } from "./context/CourseContext";
+import { SupportProvider } from "./context/SupportContext";
+
+import { superAdminRoutes } from "./pages/superadmin/routes";
 
 import CommonProtectedRoute from "./routes/ProtectedRoute";
 import PanelProtectedRoute from "./components/common/ProtectedRoute";
@@ -26,6 +30,8 @@ import DashboardPage from "./components/common/DashboardPage";
 import ListPage from "./components/common/ListPage";
 import CreateUserPage from "./components/common/CreateUserPage";
 
+import InstitutionSupport from "./pages/institutionadmin/InstitutionSupport";
+
 import TeacherDashboard from "./panels/teacher/dashboard/TeacherDashboard";
 
 import TeacherLessonsPage from "./pages/teacher/TeacherLessonsPage";
@@ -38,7 +44,6 @@ import TeacherAttendancePage from "./pages/teacher/TeacherAttendancePage";
 import TeacherRemedialPage from "./pages/teacher/TeacherRemedialPage";
 import TeacherTimetablePage from "./pages/teacher/TeacherTimetablePage";
 import TeacherCatchUpPage from "./pages/teacher/TeacherCatchUpPage";
-
 
 import StudentLessonsPage from "./pages/student/StudentLessonsPage";
 import StudentAssignmentsPage from "./pages/student/StudentAssignmentsPage";
@@ -56,6 +61,7 @@ const studentLinks = [
   { to: "/student/profile", label: "Profile" },
 ];
 
+
 const teacherLinks = [
   { to: "/teacher", label: "Dashboard" },
   { to: "/teacher/classes", label: "My classes" },
@@ -66,12 +72,14 @@ const teacherLinks = [
   { to: "/teacher/profile", label: "Profile" },
 ];
 
+
 const institutionLinks = [
   { to: "/institution", label: "Dashboard" },
   { to: "/institution/teachers", label: "Teachers" },
   { to: "/institution/students", label: "Students" },
   { to: "/institution/add-teacher", label: "Add teacher" },
   { to: "/institution/add-student", label: "Add student" },
+  { to: "/institution/support", label: "Support" },
 ];
 
 
@@ -113,13 +121,17 @@ function AppRoutes() {
           element={<DashboardRedirect />}
         />
 
-        {/* Other role dashboards.
-            Institution, Teacher and Student use their existing panels below. */}
+        {/* Other role dashboards */}
 
         {Object.entries(roleRoutes)
           .filter(
             ([role]) =>
-              !["INSTITUTION_ADMIN", "TEACHER", "STUDENT"].includes(role)
+              ![
+                "SUPER_ADMIN",
+                "INSTITUTION_ADMIN",
+                "TEACHER",
+                "STUDENT",
+              ].includes(role)
           )
           .map(([role, path]) => (
             <Route
@@ -130,6 +142,11 @@ function AppRoutes() {
           ))}
 
       </Route>
+
+
+      {/* SUPER ADMIN ROUTES FROM MAIN */}
+
+      {superAdminRoutes}
 
 
       {/* STUDENT PANEL */}
@@ -267,15 +284,15 @@ function AppRoutes() {
           element={<TeacherAssessmentEvaluationPage />}
         />
 
-        <Route path="gradebook" element={<TeacherGradebookPage />} /> 
+        <Route path="gradebook" element={<TeacherGradebookPage />} />
 
         <Route path="attendance" element={<TeacherAttendancePage />} />
 
         <Route path="remedial-learning" element={<TeacherRemedialPage />} />
-        <Route path="timetable" element={<TeacherTimetablePage />} />
-        <Route path="absent-catchup" element={<TeacherCatchUpPage />} />
-        
 
+        <Route path="timetable" element={<TeacherTimetablePage />} />
+
+        <Route path="absent-catchup" element={<TeacherCatchUpPage />} />
 
         <Route
           path="*"
@@ -393,6 +410,11 @@ function AppRoutes() {
           }
         />
 
+        <Route
+          path="support"
+          element={<InstitutionSupport />}
+        />
+
       </Route>
 
 
@@ -410,10 +432,14 @@ function AppRoutes() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <AppRoutes />
-      </AuthProvider>
-    </BrowserRouter>
+    <CourseProvider>
+      <SupportProvider>
+        <BrowserRouter>
+          <AuthProvider>
+            <AppRoutes />
+          </AuthProvider>
+        </BrowserRouter>
+      </SupportProvider>
+    </CourseProvider>
   );
 }
