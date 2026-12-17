@@ -1,3 +1,9 @@
+@import "./global/design-tokens.css";
+@import "./global/role-themes.css";
+@import "./global/typography.css";
+@import "./global/components.css";
+@import "./global/responsive.css";
+
 * {
   margin: 0;
   padding: 0;

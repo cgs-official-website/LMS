@@ -1,0 +1,89 @@
+import * as authService from "./auth.service.js";
+
+export async function registerController(req, res, next) {
+  try {
+    const {
+      firstName,
+      lastName,
+      email,
+      password,
+      role,
+    } = req.body;
+
+    if (
+      !firstName?.trim() ||
+      !lastName?.trim() ||
+      !email?.trim() ||
+      !password ||
+      !role
+    ) {
+      return res.status(400).json({
+        message: "All fields are required.",
+      });
+    }
+
+    if (firstName.trim().length > 50 || lastName.trim().length > 50) {
+      return res.status(400).json({
+        message: "Name fields cannot exceed 50 characters.",
+      });
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return res.status(400).json({
+        message: "Please enter a valid email address.",
+      });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({
+        message: "Password must contain at least 8 characters.",
+      });
+    }
+
+    if (password.length > 72) {
+      return res.status(400).json({
+        message: "Password cannot exceed 72 characters.",
+      });
+    }
+
+    const result = await authService.register({
+      firstName,
+      lastName,
+      email,
+      password,
+      role,
+    });
+
+    res.status(result.pendingApproval ? 202 : 201).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function loginController(req, res, next) {
+  try {
+    const { email, password } = req.body;
+
+    if (!email?.trim() || !password) {
+      return res.status(400).json({
+        message: "Email and password are required.",
+      });
+    }
+
+    const result = await authService.login(email, password);
+
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function meController(req, res, next) {
+  try {
+    const user = await authService.getCurrentUser(req.user.id);
+
+    res.json(user);
+  } catch (error) {
+    next(error);
+  }
+}
