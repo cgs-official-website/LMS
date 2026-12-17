@@ -15,7 +15,6 @@ import {
   FileCheck,
   ClipboardCheck,
   CalendarDays,
-  ChartNoAxesCombined,
   Brain,
   BookMarked,
   FolderOpen,
@@ -57,7 +56,7 @@ const navigation = [
     items: [
       { label: "Attendance", path: "/teacher/attendance", icon: CalendarDays },
       { label: "Timetable", path: "/teacher/timetable", icon: CalendarDays },
-      { label: "Performance", path: "/teacher/performance", icon: ChartNoAxesCombined },
+      
     ],
   },
   {

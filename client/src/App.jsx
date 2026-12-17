@@ -33,6 +33,12 @@ import TeacherAssignmentsPage from "./pages/teacher/TeacherAssignmentsPage";
 import TeacherResourcesPage from "./pages/teacher/TeacherResourcesPage";
 import TeacherAssessmentsPage from "./pages/teacher/TeacherAssessmentsPage";
 import TeacherAssessmentEvaluationPage from "./pages/teacher/TeacherAssessmentEvaluationPage";
+import TeacherGradebookPage from "./pages/teacher/TeacherGradebookPage";
+import TeacherAttendancePage from "./pages/teacher/TeacherAttendancePage";
+import TeacherRemedialPage from "./pages/teacher/TeacherRemedialPage";
+import TeacherTimetablePage from "./pages/teacher/TeacherTimetablePage";
+import TeacherCatchUpPage from "./pages/teacher/TeacherCatchUpPage";
+
 
 import StudentLessonsPage from "./pages/student/StudentLessonsPage";
 import StudentAssignmentsPage from "./pages/student/StudentAssignmentsPage";
@@ -260,6 +266,16 @@ function AppRoutes() {
           path="assessments/:id/evaluation"
           element={<TeacherAssessmentEvaluationPage />}
         />
+
+        <Route path="gradebook" element={<TeacherGradebookPage />} /> 
+
+        <Route path="attendance" element={<TeacherAttendancePage />} />
+
+        <Route path="remedial-learning" element={<TeacherRemedialPage />} />
+        <Route path="timetable" element={<TeacherTimetablePage />} />
+        <Route path="absent-catchup" element={<TeacherCatchUpPage />} />
+        
+
 
         <Route
           path="*"

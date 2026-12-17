@@ -39,6 +39,15 @@ export default function EduAIAssistant({ role = "TEACHER" }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const [classes, setClasses] = useState([]);
+const [teachingId, setTeachingId] = useState("");
+
+useEffect(() => {
+  if (open && isTeacher) {
+    api.get("/teacher/classes").then(({ data }) => setClasses(data)).catch(() => {});
+  }
+}, [open, isTeacher]);
+
   const fileRef = useRef(null);
   const inputRef = useRef(null);
   const endRef = useRef(null);
@@ -85,11 +94,13 @@ export default function EduAIAssistant({ role = "TEACHER" }) {
 
     setLoading(true);
     try {
-      const { data } = await api.post("/teacher/ai/chat", {
-        message: text,
-        history: messages.map(({ sender, text }) => ({ sender, text })),
-        file: file && { mimeType: file.mimeType, data: file.data },
-      });
+      const { data } = teachingId
+  ? await api.post("/teacher/ai/generate", { teachingId, topic: text, contentType: "qa" })
+  : await api.post("/teacher/ai/chat", {
+      message: text,
+      history: messages.map(({ sender, text }) => ({ sender, text })),
+      file: file && { mimeType: file.mimeType, data: file.data },
+    });
       addMessage("ai", data.content);
     } catch (err) {
       setError(err.response?.data?.message || "AI request failed. Please try again.");
@@ -184,6 +195,17 @@ export default function EduAIAssistant({ role = "TEACHER" }) {
               <button type="button" className="eduai-chip" onClick={() => setFile(null)}>Remove</button>
             </div>
           )}
+
+          {isTeacher && (
+  <select value={teachingId} onChange={(e) => setTeachingId(e.target.value)}>
+    <option value="">General chat</option>
+    {classes.map((c) => (
+      <option key={c.assignmentId} value={c.assignmentId}>
+        Use resources: {c.subject} - {c.className} {c.section}
+      </option>
+    ))}
+  </select>
+)}
 
           <form className="eduai-input-area" onSubmit={handleSubmit}>
             {isTeacher && (

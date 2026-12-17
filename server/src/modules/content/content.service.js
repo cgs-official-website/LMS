@@ -4,6 +4,19 @@ function httpError(message, status) {
   return Object.assign(new Error(message), { status });
 }
 
+// Returns undefined when no value is given.
+function parseMaxMarks(value) {
+  if (value === undefined || value === null || value === "") return undefined;
+
+  const marks = Number(value);
+
+  if (!Number.isFinite(marks) || marks <= 0) {
+    throw httpError("Maximum marks must be greater than 0", 400);
+  }
+
+  return marks;
+}
+
 async function getTeacherId(userId) {
   const profile = await prisma.teacherProfile.findUnique({
     where: { userId },
@@ -14,6 +27,7 @@ async function getTeacherId(userId) {
 
   return profile.id;
 }
+
 export async function teacherUpdateAssignment(userId, assignmentId, data) {
   const teacherId = await getTeacherId(userId);
 
@@ -34,7 +48,7 @@ export async function teacherUpdateAssignment(userId, assignmentId, data) {
       title: data.title,
       description: data.description,
       dueDate: data.dueDate ? new Date(data.dueDate) : null,
-      maxMarks: Number(data.maxMarks ?? assignment.maxMarks),
+      maxMarks: parseMaxMarks(data.maxMarks) ?? assignment.maxMarks,
     },
   });
 
@@ -285,7 +299,10 @@ export async function teacherListAssignments(userId) {
 
   return assignments.map((a) => ({
     id: a.id,
+    teachingId: a.teachingId,
     title: a.title,
+    description: a.description,
+    maxMarks: a.maxMarks,
     subject: a.teaching.subject.name,
     section: a.teaching.section.name,
     className: a.teaching.section.classLevel.name,
@@ -296,10 +313,11 @@ export async function teacherListAssignments(userId) {
 
 export async function teacherCreateAssignment(
   userId,
-  { teachingId, title, description, dueDate }
+  { teachingId, title, description, dueDate, maxMarks }
 ) {
   const teacherId = await getTeacherId(userId);
   const teaching = await assertOwnsTeaching(teacherId, teachingId);
+  const parsedMaxMarks = parseMaxMarks(maxMarks);
 
   const assignment = await prisma.$transaction(async (tx) => {
     const createdAssignment = await tx.assignment.create({
@@ -308,6 +326,7 @@ export async function teacherCreateAssignment(
         title,
         description,
         dueDate: dueDate ? new Date(dueDate) : null,
+        maxMarks: parsedMaxMarks,
       },
     });
 
@@ -343,24 +362,32 @@ export async function teacherListSubmissions(userId, assignmentId) {
   }
 
   const submissions = await prisma.submission.findMany({
-  where: { assignmentId },
-  include: {
-    student: {
-      select: {
-        rollNumber: true,
-        user: {
-          select: {
-            firstName: true,
-            lastName: true,
+    where: { assignmentId },
+    include: {
+      student: {
+        select: {
+          rollNumber: true,
+          user: {
+            select: {
+              firstName: true,
+              lastName: true,
+            },
           },
         },
       },
     },
-  },
-  orderBy: { submittedAt: "asc" },
-});
+    orderBy: { submittedAt: "asc" },
+  });
 
-  
+  return submissions.map((s) => ({
+    submissionId: s.id,
+    rollNumber: s.student.rollNumber,
+    name: fullName(s.student.user),
+    content: s.content,
+    submittedAt: s.submittedAt,
+    marksAwarded: s.marksAwarded,
+    feedback: s.feedback,
+  }));
 }
 
 // ---------- Student ----------
@@ -517,10 +544,7 @@ export async function studentSubmitAssignment(
     };
   } catch (err) {
     if (err.code === "P2002") {
-      throw httpError(
-        "You have already submitted this assignment",
-        409
-      );
+      throw httpError("You have already submitted this assignment", 409);
     }
 
     throw err;

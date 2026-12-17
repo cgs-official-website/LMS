@@ -7,183 +7,132 @@ import {
   GraduationCap,
   BriefcaseBusiness,
   Building2,
-   FileText,
+  FileText,
   ClipboardList,
   ArrowUpRight,
+  UserRound,
+  Mail,
+  MapPin,
+  BadgeCheck,
+  IdCard,
+  Building,
+  CalendarDays,
+  BookMarked,
+  ShieldCheck,
 } from "lucide-react";
 
 import api from "../../services/api";
 import "../../styles/dashboard.css";
 
-function labelFor(key) {
-  return key
-    .replace(/([A-Z])/g, " $1")
-    .replace(/^./, (c) => c.toUpperCase());
-}
+const labelFor = (value) => {
+  if (!value) return "Not available";
 
-function format(value) {
-  if (value === null || value === undefined) return "-";
+  return String(value)
+    .replace(/([A-Z])/g, " $1")
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+};
+
+const format = (value) => {
+  if (value === null || value === undefined || value === "") {
+    return "Not available";
+  }
 
   if (typeof value === "boolean") {
     return value ? "Yes" : "No";
   }
 
   if (typeof value === "object") {
-    if (value.name) {
-      return value.className
-        ? `${value.name} (${value.className})`
-        : value.name;
-    }
-
-    return JSON.stringify(value);
+    return value.name || value.title || "Not available";
   }
 
   return String(value);
-}
+};
+
+/* --------------------------------------------------
+   TEACHER DASHBOARD
+-------------------------------------------------- */
 
 const teacherStats = [
   {
-    key: "studentCount",
-    label: "Total Students",
-    icon: Users,
-    description: "Students under your classes",
-    color: "blue",
-  },
-  {
-    key: "sectionCount",
     label: "My Classes",
+    key: "totalClasses",
     icon: School,
-    description: "Assigned class sections",
-    color: "purple",
   },
   {
-    key: "subjectCount",
-    label: "My Subjects",
+    label: "My Students",
+    key: "totalStudents",
+    icon: Users,
+  },
+  {
+    label: "Lessons",
+    key: "totalLessons",
     icon: BookOpen,
-    description: "Assigned teaching subjects",
-    color: "berry",
+  },
+  {
+    label: "Assignments",
+    key: "totalAssignments",
+    icon: ClipboardList,
   },
 ];
-function UpcomingAssignments() {
-  const [assignments, setAssignments] = useState([]);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    api.get("/teacher/assignments")
-      .then((res) => setAssignments(res.data))
-      .catch((err) => console.error("Assignment loading failed:", err))
-      .finally(() => setLoading(false));
-  }, []);
-
-  const upcoming = [...assignments]
-    .filter((a) => !a.dueDate || new Date(a.dueDate) >= new Date())
-    .sort((a, b) => {
-      if (!a.dueDate) return 1;
-      if (!b.dueDate) return -1;
-      return new Date(a.dueDate) - new Date(b.dueDate);
-    })
-    .slice(0, 5);
-
-  return (
-    <div className="upcoming-section">
-      <div className="section-title">
-        <div>
-          <h2>Upcoming Assignments</h2>
-          <p>Track your recently created assignments.</p>
-        </div>
-      </div>
-
-      {loading ? (
-        <p>Loading assignments...</p>
-      ) : upcoming.length === 0 ? (
-        <p className="empty-message">No upcoming assignments.</p>
-      ) : (
-        <div className="assignment-list">
-          {upcoming.map((assignment) => (
-            <div className="assignment-item" key={assignment.id}>
-              <div className="assignment-icon">
-                <BookOpen size={20} />
-              </div>
-
-              <div className="assignment-details">
-                <strong>{assignment.title}</strong>
-                <span>
-                  {assignment.subject} · {assignment.className} - {assignment.section}
-                </span>
-                <small>
-                  Due: {assignment.dueDate
-                    ? new Date(assignment.dueDate).toLocaleDateString()
-                    : "No due date"}
-                </small>
-              </div>
-
-              <div className="submission-count">
-                {assignment.submissionCount} submissions
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
 function QuickActions() {
   const actions = [
     {
       title: "My Classes",
-      description: "View assigned classes",
+      description: "View your assigned classes",
       icon: School,
       path: "/teacher/classes",
-      color: "purple",
     },
     {
       title: "My Students",
-      description: "Manage your students",
+      description: "View student information",
       icon: Users,
       path: "/teacher/students",
-      color: "blue",
     },
     {
-      title: "Create Lesson",
-      description: "Manage learning lessons",
+      title: "Create Lessons",
+      description: "Manage your lessons",
       icon: BookOpen,
       path: "/teacher/lessons",
-      color: "berry",
     },
     {
       title: "Assignments",
-      description: "Create and manage assignments",
-      icon: ClipboardList,
+      description: "Manage assignments",
+      icon: FileText,
       path: "/teacher/assignments",
-      color: "gold",
     },
   ];
 
   return (
-    <section className="quick-actions-section">
-      <h2>Quick Actions</h2>
-      <p>Access your teaching activities quickly.</p>
+    <section className="dashboard-section">
+      <div className="dashboard-section-heading">
+        <div>
+          <h2>Quick Actions</h2>
+          <p>Quick access to your teaching activities.</p>
+        </div>
+      </div>
 
-      <div className="quick-actions-grid">
+      <div className="dashboard-grid">
         {actions.map((action) => {
           const Icon = action.icon;
 
           return (
             <Link
               to={action.path}
-              className="quick-action-card"
+              className="dashboard-card quick-action-card"
               key={action.title}
             >
-              <div className={`quick-action-icon ${action.color}`}>
-                <Icon size={23} />
+              <div className="dashboard-card-icon">
+                <Icon size={22} />
               </div>
 
               <div>
                 <h3>{action.title}</h3>
-                <span>{action.description}</span>
+                <p>{action.description}</p>
               </div>
 
-              <ArrowUpRight size={18} />
+              <ArrowUpRight size={18} className="quick-action-arrow" />
             </Link>
           );
         })}
@@ -192,218 +141,431 @@ function QuickActions() {
   );
 }
 
-function TeacherDashboard({ data }) {
+function UpcomingAssignments({ assignments = [] }) {
   return (
-    <div className="dashboard-container teacher-dashboard">
-      
-      {/* Welcome Banner */}
-      <section className="teacher-hero">
+    <section className="dashboard-section">
+      <div className="dashboard-section-heading">
         <div>
-          <span className="hero-label">TEACHER PORTAL</span>
-          <h1>Welcome back, {data.name}!</h1>
-          <p>Manage your classes and inspire your students every day.</p>
+          <h2>Upcoming Assignments</h2>
+          <p>Keep track of your assignment activities.</p>
         </div>
 
-        <div className="hero-decoration">
-          <GraduationCap size={75} />
+        <Link to="/teacher/assignments" className="dashboard-view-link">
+          View All <ArrowUpRight size={16} />
+        </Link>
+      </div>
+
+      {assignments.length > 0 ? (
+        <div className="dashboard-list">
+          {assignments.map((assignment, index) => (
+            <div
+              className="dashboard-list-item"
+              key={assignment.id || index}
+            >
+              <div className="dashboard-card-icon">
+                <FileText size={20} />
+              </div>
+
+              <div className="dashboard-list-content">
+                <h3>
+                  {assignment.title ||
+                    assignment.name ||
+                    `Assignment ${index + 1}`}
+                </h3>
+
+                <p>
+                  {assignment.subject?.name ||
+                    assignment.subject ||
+                    "Subject not specified"}
+                </p>
+              </div>
+
+              <span className="dashboard-list-date">
+                {assignment.dueDate
+                  ? new Date(assignment.dueDate).toLocaleDateString()
+                  : "No due date"}
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="dashboard-empty-state">
+          <ClipboardList size={28} />
+          <p>No upcoming assignments available.</p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function TeacherDashboard({ data }) {
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+  const firstName =
+    data?.firstName ||
+    user.firstName ||
+    user.name?.split(" ")[0] ||
+    "Teacher";
+
+  const stats = teacherStats.map((item) => ({
+    ...item,
+    value: data?.[item.key] ?? data?.stats?.[item.key] ?? 0,
+  }));
+
+  const assignments =
+    data?.upcomingAssignments ||
+    data?.assignments ||
+    [];
+
+  return (
+    <div className="dashboard-container">
+      <section className="dashboard-welcome">
+        <div>
+          <span className="dashboard-welcome-label">
+            TEACHER PORTAL
+          </span>
+
+          <h1>Welcome back, {firstName}!</h1>
+
+          <p>
+            Manage your classes, students, lessons and teaching activities
+            from your dashboard.
+          </p>
+        </div>
+
+        <div className="dashboard-welcome-icon">
+          <GraduationCap size={52} />
         </div>
       </section>
 
-      {/* Statistics */}
-      <div className="teacher-stats-grid">
-
-        {teacherStats.map((stat) => {
+      <section className="dashboard-stats-grid">
+        {stats.map((stat) => {
           const Icon = stat.icon;
 
           return (
-            <div className="teacher-stat-card" key={stat.key}>
-              <div className={`teacher-stat-icon ${stat.color}`}>
+            <div className="dashboard-stat-card" key={stat.key}>
+              <div className="dashboard-stat-icon">
                 <Icon size={24} />
               </div>
 
-              <div className="teacher-stat-info">
+              <div>
                 <p>{stat.label}</p>
-                <h2>{data[stat.key] ?? 0}</h2>
-                <span>{stat.description}</span>
+                <h2>{stat.value}</h2>
               </div>
             </div>
           );
         })}
+      </section>
 
-      </div>
-
-      {/* Main Dashboard Grid */}
-      <div className="teacher-dashboard-grid">
-
-        {/* Left Column */}
-        <div className="teacher-main-column">
-
-          <section className="teacher-information-section">
-            <div className="section-title">
-              <div>
-                <h2>Professional Information</h2>
-                <p>Your institutional details</p>
-              </div>
-              <BriefcaseBusiness size={23} />
-            </div>
-
-            <div className="teacher-information-grid">
-
-              <div className="information-item">
-                <GraduationCap size={21} />
-                <div>
-                  <span>Employee Code</span>
-                  <strong>{data.employeeCode || "-"}</strong>
-                </div>
-              </div>
-
-              <div className="information-item">
-                <Building2 size={21} />
-                <div>
-                  <span>Institution</span>
-                  <strong>{data.institution || "-"}</strong>
-                </div>
-              </div>
-
-              <div className="information-item">
-                <BookOpen size={21} />
-                <div>
-                  <span>Department</span>
-                  <strong>{data.department || "Not assigned"}</strong>
-                </div>
-              </div>
-
-            </div>
-          </section>
-
-          <section className="dashboard-placeholder">
+      <section className="dashboard-section">
+        <div className="dashboard-section-heading">
+          <div>
             <h2>Teaching Overview</h2>
-            <p>Your teaching activities and student performance will appear here.</p>
-          </section>
+            <p>Your professional teaching information.</p>
+          </div>
 
+          <Link to="/teacher/profile" className="dashboard-view-link">
+            View Profile <ArrowUpRight size={16} />
+          </Link>
         </div>
 
-        {/* Right Column */}
-        <div className="teacher-side-column">
+        <div className="dashboard-grid">
+          <div className="dashboard-card">
+            <div className="dashboard-card-icon">
+              <BriefcaseBusiness size={22} />
+            </div>
 
-          <section className="dashboard-placeholder">
+            <h3>Teaching Role</h3>
+            <p>Teacher</p>
+          </div>
+
+          <div className="dashboard-card">
+            <div className="dashboard-card-icon">
+              <Building2 size={22} />
+            </div>
+
+            <h3>Institution</h3>
+            <p>
+              {data?.institution?.name ||
+                data?.institutionName ||
+                "Institution information"}
+            </p>
+          </div>
+
+          <div className="dashboard-card">
+            <div className="dashboard-card-icon">
+              <BookMarked size={22} />
+            </div>
+
+            <h3>Department</h3>
+            <p>
+              {data?.department?.name ||
+                data?.departmentName ||
+                "Department information"}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="dashboard-section">
+        <div className="dashboard-section-heading">
+          <div>
             <h2>Today's Schedule</h2>
-            <p>Your assigned classes and timings will appear here.</p>
-          </section>
+            <p>Stay organised with your teaching schedule.</p>
+          </div>
 
-          <QuickActions />
-
+          <Link to="/teacher/timetable" className="dashboard-view-link">
+            View Timetable <ArrowUpRight size={16} />
+          </Link>
         </div>
 
-      </div>
+        <div className="dashboard-empty-state">
+          <CalendarDays size={28} />
+          <p>Your timetable will appear here.</p>
+        </div>
+      </section>
 
+      <QuickActions />
+
+      <UpcomingAssignments assignments={assignments} />
     </div>
   );
 }
 
+/* --------------------------------------------------
+   TEACHER PROFILE
+-------------------------------------------------- */
+
+function ProfileDetail({ icon: Icon, label, value }) {
+  return (
+    <div className="profile-detail-item">
+      <div className="profile-detail-icon">
+        <Icon size={19} />
+      </div>
+
+      <div>
+        <span>{label}</span>
+        <p>{format(value)}</p>
+      </div>
+    </div>
+  );
+}
+
+function TeacherProfile({ data }) {
+  const firstName = data?.firstName || "";
+  const lastName = data?.lastName || "";
+  const fullName =
+    `${firstName} ${lastName}`.trim() || "Teacher";
+
+  const initials = fullName
+    .split(" ")
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+  return (
+    <div className="teacher-profile-page">
+      <div className="profile-page-heading">
+        <div>
+          <span>TEACHER PORTAL</span>
+          <h1>My Profile</h1>
+          <p>View your personal and professional information.</p>
+        </div>
+      </div>
+
+      <section className="profile-hero-card">
+        <div className="profile-avatar-large">
+          {initials}
+        </div>
+
+        <div className="profile-hero-info">
+          <h2>{fullName}</h2>
+          <p>{format(data?.email)}</p>
+
+          <div className="profile-role">
+            <GraduationCap size={16} />
+            Teacher
+          </div>
+        </div>
+
+        <div className="profile-status">
+          <ShieldCheck size={17} />
+          Teacher Account
+        </div>
+      </section>
+
+      <section className="profile-information-card">
+        <div className="profile-section-heading">
+          <div className="profile-section-icon">
+            <UserRound size={21} />
+          </div>
+
+          <div>
+            <h2>Personal Information</h2>
+            <p>Your basic account details.</p>
+          </div>
+        </div>
+
+        <div className="profile-details-grid">
+          <ProfileDetail
+            icon={UserRound}
+            label="First Name"
+            value={data?.firstName}
+          />
+
+          <ProfileDetail
+            icon={UserRound}
+            label="Last Name"
+            value={data?.lastName}
+          />
+
+          <ProfileDetail
+            icon={Mail}
+            label="Email Address"
+            value={data?.email}
+          />
+        </div>
+      </section>
+
+      <section className="profile-information-card">
+        <div className="profile-section-heading">
+          <div className="profile-section-icon">
+            <BriefcaseBusiness size={21} />
+          </div>
+
+          <div>
+            <h2>Professional Information</h2>
+            <p>Your institution and employment details.</p>
+          </div>
+        </div>
+
+        <div className="profile-details-grid">
+          <ProfileDetail
+            icon={IdCard}
+            label="Employee Code"
+            value={data?.employeeCode}
+          />
+
+          <ProfileDetail
+            icon={Building}
+            label="Institution"
+            value={data?.institution?.name}
+          />
+
+          <ProfileDetail
+            icon={MapPin}
+            label="Department"
+            value={data?.department?.name}
+          />
+
+          <ProfileDetail
+            icon={BadgeCheck}
+            label="Account Role"
+            value="Teacher"
+          />
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/* --------------------------------------------------
+   GENERIC DASHBOARD PAGE
+-------------------------------------------------- */
 
 export default function DashboardPage({ title, endpoint }) {
-
   const [data, setData] = useState(null);
-
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [loading, setLoading] = useState(true);
-
-
   useEffect(() => {
+    let isMounted = true;
 
-    let cancelled = false;
-
-    async function fetchDashboard() {
-
+    const fetchData = async () => {
       try {
-
         setLoading(true);
         setError("");
 
         const response = await api.get(endpoint);
 
-        if (!cancelled) {
+        if (isMounted) {
           setData(response.data);
         }
-
       } catch (err) {
-
-        if (!cancelled) {
+        if (isMounted) {
           setError(
             err.response?.data?.message ||
-            "Could not load dashboard information."
+              err.message ||
+              "Unable to load information."
           );
         }
-
       } finally {
-
-        if (!cancelled) {
+        if (isMounted) {
           setLoading(false);
         }
-
       }
-
-    }
-
-    fetchDashboard();
-
-    return () => {
-      cancelled = true;
     };
 
+    if (endpoint) {
+      fetchData();
+    }
+
+    return () => {
+      isMounted = false;
+    };
   }, [endpoint]);
 
-
   if (loading) {
-    return <p className="dashboard-loading">Loading dashboard...</p>;
+    return (
+      <div className="dashboard-loading">
+        <div className="dashboard-loader"></div>
+        <p>Loading {title || "information"}...</p>
+      </div>
+    );
   }
 
   if (error) {
-    return <p className="error">{error}</p>;
+    return (
+      <div className="dashboard-error">
+        <h2>Unable to load {title || "information"}</h2>
+        <p>{error}</p>
+      </div>
+    );
   }
 
   if (!data) {
-    return <p>No dashboard information available.</p>;
+    return (
+      <div className="dashboard-empty-state">
+        <p>No information available.</p>
+      </div>
+    );
   }
-
-
-  // Teacher-specific dashboard
 
   if (endpoint === "/teacher/dashboard") {
     return <TeacherDashboard data={data} />;
   }
 
-
-  // Existing generic dashboard for other panels and profiles
+  if (endpoint === "/teacher/profile") {
+    return <TeacherProfile data={data} />;
+  }
 
   return (
-
     <div className="dashboard-container">
-
-      <h1 className="page-heading">{title}</h1>
-
-      <div className="cards">
-
-        {Object.entries(data).map(([key, value]) => (
-
-          <div className="card" key={key}>
-
-            <span className="card-label">
-              {labelFor(key)}
-            </span>
-
-            <strong>{format(value)}</strong>
-
-          </div>
-
-        ))}
-
+      <div className="dashboard-page-heading">
+        <h1>{title}</h1>
+        <p>View and manage your {title?.toLowerCase()} information.</p>
       </div>
 
+      <div className="dashboard-grid">
+        {Object.entries(data).map(([key, value]) => (
+          <div className="dashboard-card" key={key}>
+            <h3>{labelFor(key)}</h3>
+            <p>{format(value)}</p>
+          </div>
+        ))}
+      </div>
     </div>
-
   );
-
 }

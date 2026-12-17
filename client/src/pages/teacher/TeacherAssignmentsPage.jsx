@@ -20,6 +20,7 @@ const emptyForm = {
   teachingId: "",
   title: "",
   description: "",
+  maxMarks: "",
   dueDate: "",
 };
 
@@ -27,6 +28,7 @@ export default function TeacherAssignmentsPage() {
   const [assignments, setAssignments] = useState([]);
   const [classes, setClasses] = useState([]);
   const [form, setForm] = useState(emptyForm);
+  const [editingId, setEditingId] = useState(null);
 
   const [selected, setSelected] = useState(null);
   const [submissions, setSubmissions] = useState([]);
@@ -59,35 +61,76 @@ export default function TeacherAssignmentsPage() {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
 
-  async function handleCreate(e) {
-    e.preventDefault();
+  function resetForm() {
+    setEditingId(null);
+    setForm((f) => ({ ...emptyForm, teachingId: f.teachingId }));
+  }
 
+  async function handleSave(e) {
+    e.preventDefault();
     setSaving(true);
     setMessage("");
     setError("");
 
+    const body = {
+      teachingId: form.teachingId,
+      title: form.title,
+      description: form.description,
+      maxMarks: form.maxMarks || undefined,
+      dueDate: form.dueDate
+        ? new Date(form.dueDate).toISOString()
+        : undefined,
+    };
+
     try {
-      await api.post("/teacher/assignments", {
-        teachingId: form.teachingId,
-        title: form.title,
-        description: form.description,
-        dueDate: form.dueDate
-          ? new Date(form.dueDate).toISOString()
-          : undefined,
-      });
+      if (editingId) {
+        await api.put(`/teacher/assignments/${editingId}`, body);
+      } else {
+        await api.post("/teacher/assignments", body);
+      }
 
-      setMessage("Assignment created successfully!");
-
-      setForm((f) => ({
-        ...emptyForm,
-        teachingId: f.teachingId,
-      }));
-
+      setMessage("Assignment saved!");
+      resetForm();
       await load();
     } catch (err) {
       setError(errMsg(err));
     } finally {
       setSaving(false);
+    }
+  }
+
+  function startEdit(a) {
+    const d = a.dueDate ? new Date(a.dueDate) : null;
+    const local = d
+      ? new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+      : "";
+
+    setMessage("");
+    setError("");
+    setEditingId(a.id);
+    setForm((f) => ({
+      teachingId: a.teachingId || f.teachingId,
+      title: a.title,
+      description: a.description || "",
+      maxMarks: a.maxMarks ?? "",
+      dueDate: local,
+    }));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function removeAssignment(id) {
+    if (!window.confirm("Delete this assignment?")) return;
+
+    setMessage("");
+    setError("");
+
+    try {
+      await api.delete(`/teacher/assignments/${id}`);
+      if (id === editingId) resetForm();
+      await load();
+    } catch (err) {
+      setError(errMsg(err));
+      window.alert(errMsg(err));
     }
   }
 
@@ -101,12 +144,23 @@ export default function TeacherAssignmentsPage() {
       const { data } = await api.get(
         `/teacher/assignments/${assignment.id}/submissions`
       );
-
-      setSubmissions(data);
+      setSubmissions(Array.isArray(data) ? data : []);
     } catch (err) {
       setError(errMsg(err));
     } finally {
       setLoadingSubmissions(false);
+    }
+  }
+
+  async function saveGrade(e, submissionId) {
+    e.preventDefault();
+    const values = Object.fromEntries(new FormData(e.target));
+
+    try {
+      await api.patch(`/teacher/submissions/${submissionId}/grade`, values);
+      window.alert("Marks saved");
+    } catch (err) {
+      window.alert(errMsg(err));
     }
   }
 
@@ -133,9 +187,7 @@ export default function TeacherAssignmentsPage() {
         <div className="content-alert success-alert">{message}</div>
       )}
 
-      {error && (
-        <div className="content-alert error-alert">{error}</div>
-      )}
+      {error && <div className="content-alert error-alert">{error}</div>}
 
       <section className="content-form-card">
         <div className="content-card-heading">
@@ -144,16 +196,16 @@ export default function TeacherAssignmentsPage() {
           </div>
 
           <div>
-            <h2>Create a new assignment</h2>
+            <h2>
+              {editingId ? "Edit assignment" : "Create a new assignment"}
+            </h2>
             <p>Give your students a task to complete.</p>
           </div>
         </div>
 
-        <form onSubmit={handleCreate} className="teacher-content-form">
+        <form onSubmit={handleSave} className="teacher-content-form">
           <div className="content-field">
-            <label htmlFor="assignment-teachingId">
-              Class and subject
-            </label>
+            <label htmlFor="assignment-teachingId">Class and subject</label>
 
             <select
               id="assignment-teachingId"
@@ -161,7 +213,7 @@ export default function TeacherAssignmentsPage() {
               value={form.teachingId}
               onChange={handleChange}
               required
-              disabled={classes.length === 0}
+              disabled={classes.length === 0 || editingId !== null}
             >
               {classes.length === 0 && (
                 <option value="">No classes assigned</option>
@@ -206,6 +258,20 @@ export default function TeacherAssignmentsPage() {
           </div>
 
           <div className="content-field">
+            <label htmlFor="assignment-maxMarks">Maximum marks</label>
+
+            <input
+              id="assignment-maxMarks"
+              name="maxMarks"
+              type="number"
+              min="1"
+              placeholder="Enter maximum marks"
+              value={form.maxMarks}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className="content-field">
             <label htmlFor="assignment-dueDate">
               <CalendarDays size={15} />
               Due date (optional)
@@ -221,13 +287,27 @@ export default function TeacherAssignmentsPage() {
           </div>
 
           <div className="content-form-actions">
+            {editingId && (
+              <button
+                type="button"
+                className="view-submissions-button"
+                onClick={resetForm}
+              >
+                Cancel
+              </button>
+            )}
+
             <button
               type="submit"
               className="content-primary-button"
               disabled={saving || classes.length === 0}
             >
               <Plus size={18} />
-              {saving ? "Creating..." : "Create assignment"}
+              {saving
+                ? "Saving..."
+                : editingId
+                ? "Update assignment"
+                : "Create assignment"}
             </button>
           </div>
         </form>
@@ -273,7 +353,6 @@ export default function TeacherAssignmentsPage() {
                         <div className="table-item-icon">
                           <FileText size={18} />
                         </div>
-
                         <strong>{a.title}</strong>
                       </div>
                     </td>
@@ -310,6 +389,20 @@ export default function TeacherAssignmentsPage() {
                       >
                         <Eye size={15} />
                         View
+                      </button>{" "}
+                      <button
+                        type="button"
+                        className="view-submissions-button"
+                        onClick={() => startEdit(a)}
+                      >
+                        Edit
+                      </button>{" "}
+                      <button
+                        type="button"
+                        className="view-submissions-button"
+                        onClick={() => removeAssignment(a.id)}
+                      >
+                        Delete
                       </button>
                     </td>
                   </tr>
@@ -364,6 +457,7 @@ export default function TeacherAssignmentsPage() {
                       <th>Student name</th>
                       <th>Answer</th>
                       <th>Submitted</th>
+                      <th>Marks and feedback</th>
                     </tr>
                   </thead>
 
@@ -375,8 +469,33 @@ export default function TeacherAssignmentsPage() {
                           <strong>{s.name}</strong>
                         </td>
                         <td className="answer-cell">{s.content}</td>
+                        <td>{new Date(s.submittedAt).toLocaleString()}</td>
                         <td>
-                          {new Date(s.submittedAt).toLocaleString()}
+                          <form
+                            onSubmit={(e) => saveGrade(e, s.submissionId)}
+                          >
+                            <input
+                              name="marksAwarded"
+                              type="number"
+                              min="0"
+                              step="any"
+                              max={selected.maxMarks}
+                              placeholder={`Marks / ${selected.maxMarks ?? ""}`}
+                              defaultValue={s.marksAwarded ?? ""}
+                              required
+                            />
+                            <input
+                              name="feedback"
+                              placeholder="Feedback"
+                              defaultValue={s.feedback ?? ""}
+                            />
+                            <button
+                              type="submit"
+                              className="view-submissions-button"
+                            >
+                              Save
+                            </button>
+                          </form>
                         </td>
                       </tr>
                     ))}
