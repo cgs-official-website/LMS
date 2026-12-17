@@ -1,0 +1,103 @@
+:root {
+
+  /* =================================
+     MAIN PLATFORM COLOURS
+  ================================= */
+
+  --primary-navy: #1D356D;
+  --primary-purple: #52366F;
+  --primary-berry: #86396E;
+  --berry-pink: #C23E73;
+  --deep-berry: #843054;
+
+  --mint: #C4FFE6;
+
+
+  /* =================================
+     STUDENT COLOURS
+  ================================= */
+
+  --student-blue: #5A9CB5;
+  --student-yellow: #FACE68;
+  --student-orange: #FAAC68;
+  --student-coral: #FA6868;
+
+
+  /* =================================
+     INDIVIDUAL LEARNER COLOURS
+  ================================= */
+
+  --learner-olive: #28301C;
+  --learner-sage: #323D25;
+  --learner-gold: #9A7E3B;
+  --learner-light-sage: #D2CF9A;
+
+
+  /* =================================
+     COMMON BACKGROUND COLOURS
+  ================================= */
+
+  --background: #F7F7F9;
+  --surface: #FFFFFF;
+  --surface-secondary: #F2F2F6;
+
+  --border: #E8E8EE;
+
+  --text-primary: #252536;
+  --text-secondary: #737386;
+  --text-muted: #9A9AA9;
+
+
+  /* =================================
+     STATUS COLOURS
+  ================================= */
+
+  --success: #16865B;
+  --success-light: #E6F7EF;
+
+  --warning: #D99A24;
+  --warning-light: #FFF5DC;
+
+  --danger: #D94B4B;
+  --danger-light: #FDECEC;
+
+  --info: #438BAA;
+  --info-light: #E8F4F8;
+
+
+  /* =================================
+     TYPOGRAPHY
+  ================================= */
+
+  --font-heading: 'Playfair Display', serif;
+  --font-body: 'Inter', sans-serif;
+
+
+  /* =================================
+     BORDER RADIUS
+  ================================= */
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+
+
+  /* =================================
+     SHADOWS
+  ================================= */
+
+  --shadow-sm: 0 2px 8px rgba(29, 53, 109, 0.05);
+
+  --shadow-md: 0 5px 18px rgba(29, 53, 109, 0.08);
+
+  --shadow-lg: 0 10px 30px rgba(29, 53, 109, 0.12);
+
+
+  /* =================================
+     TRANSITIONS
+  ================================= */
+
+  --transition: all 0.25s ease;
+
+}
