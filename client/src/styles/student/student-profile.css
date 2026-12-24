@@ -1,0 +1,385 @@
+/* ==========================================
+   STUDENT PROFILE PAGE
+========================================== */
+
+.student-profile-page {
+  width: 100%;
+  max-width: 1250px;
+  margin: 0 auto;
+  padding-bottom: 35px;
+  color: #292440;
+  font-family: "Inter", sans-serif;
+}
+
+/* PAGE HEADING */
+
+.student-profile-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.student-profile-eyebrow {
+  color: #b52b7a;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.student-profile-heading h1 {
+  margin: 8px 0;
+  color: #261f5c;
+  font-size: 27px;
+  font-weight: 750;
+}
+
+.student-profile-heading p {
+  margin: 0;
+  color: #858196;
+  font-size: 13px;
+}
+
+/* PROFILE HERO */
+
+.student-profile-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 23px;
+  padding: 30px;
+  margin-bottom: 25px;
+  overflow: hidden;
+  background: linear-gradient(
+    115deg,
+    #261f5c,
+    #52366f 65%,
+    #86396e
+  );
+  border-radius: 17px;
+  color: white;
+  box-shadow: 0 8px 25px rgba(38, 31, 92, 0.12);
+}
+
+.student-profile-hero::after {
+  content: "";
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  right: 150px;
+  top: -130px;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 50%;
+}
+
+.student-profile-avatar {
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4px solid rgba(255,255,255,0.3);
+  border-radius: 50%;
+  background: #c23e73;
+  color: white;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.student-profile-hero-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.student-profile-hero-info h2 {
+  margin: 0 0 9px;
+  color: white;
+  font-size: 23px;
+}
+
+.student-profile-hero-info p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 13px;
+  color: #e6dfee;
+  font-size: 13px;
+}
+
+.student-profile-active {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 20px;
+  background: rgba(196,255,230,0.13);
+  color: #c4ffe6;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.student-profile-active span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8ff0bd;
+}
+
+.student-profile-hero-badge {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 14px 17px;
+  border: 1px solid rgba(255,255,255,0.17);
+  border-radius: 12px;
+  background: rgba(255,255,255,0.08);
+}
+
+.student-profile-hero-badge svg {
+  color: #c4ffe6;
+}
+
+.student-profile-hero-badge strong,
+.student-profile-hero-badge span {
+  display: block;
+}
+
+.student-profile-hero-badge strong {
+  font-size: 12px;
+}
+
+.student-profile-hero-badge span {
+  margin-top: 5px;
+  color: #d5cce2;
+  font-size: 10px;
+}
+
+/* INFORMATION CARDS */
+
+.student-profile-card {
+  padding: 24px;
+  margin-bottom: 20px;
+  border: 1px solid #eeeaf3;
+  border-radius: 15px;
+  background: white;
+  box-shadow: 0 4px 16px rgba(38,31,92,0.045);
+}
+
+.student-profile-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding-bottom: 19px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #f0edf4;
+}
+
+.student-profile-section-icon {
+  width: 43px;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: #f6e9f1;
+  color: #b52b7a;
+}
+
+.student-profile-section-icon.academic {
+  background: #eeeafa;
+  color: #52366f;
+}
+
+.student-profile-card-heading h3 {
+  margin: 0;
+  color: #261f5c;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.student-profile-card-heading p {
+  margin: 5px 0 0;
+  color: #9994a6;
+  font-size: 11px;
+}
+
+/* GRID */
+
+.student-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 30px;
+}
+
+.student-profile-field {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #f0edf4;
+  border-radius: 10px;
+  background: #fdfcfe;
+}
+
+.student-profile-field-icon {
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #f5eaf2;
+  color: #b52b7a;
+}
+
+.student-profile-field > div:last-child {
+  min-width: 0;
+}
+
+.student-profile-field span {
+  display: block;
+  margin-bottom: 6px;
+  color: #9994a6;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.student-profile-field strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: #302a49;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+/* INFORMATION NOTE */
+
+.student-profile-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 17px;
+  border: 1px solid #e9e2f1;
+  border-radius: 11px;
+  background: #f8f5fb;
+  color: #62547c;
+}
+
+.student-profile-note svg {
+  flex-shrink: 0;
+  color: #86396e;
+}
+
+.student-profile-note p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* LOADING */
+
+.student-profile-loading {
+  min-height: 350px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  color: #52366f;
+  font-size: 13px;
+}
+
+.student-profile-spin {
+  animation: studentProfileSpin 1s linear infinite;
+}
+
+@keyframes studentProfileSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ERROR */
+
+.student-profile-error {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #52366f;
+}
+
+.student-profile-error h2 {
+  color: #261f5c;
+  font-size: 19px;
+}
+
+.student-profile-error p {
+  color: #858196;
+  font-size: 12px;
+}
+
+.student-profile-error button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 17px;
+  border: none;
+  border-radius: 8px;
+  background: #b52b7a;
+  color: white;
+  cursor: pointer;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+  .student-profile-hero {
+    flex-wrap: wrap;
+  }
+
+  .student-profile-hero-badge {
+    margin-left: 110px;
+  }
+}
+
+@media (max-width: 600px) {
+  .student-profile-heading h1 {
+    font-size: 23px;
+  }
+
+  .student-profile-hero {
+    gap: 15px;
+    padding: 21px;
+  }
+
+  .student-profile-avatar {
+    width: 65px;
+    height: 65px;
+    font-size: 22px;
+  }
+
+  .student-profile-hero-info h2 {
+    font-size: 18px;
+  }
+
+  .student-profile-hero-badge {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .student-profile-card {
+    padding: 17px;
+  }
+
+  .student-profile-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}

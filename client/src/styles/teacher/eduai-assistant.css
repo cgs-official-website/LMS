@@ -469,3 +469,103 @@
 
 .eduai-robot { width: 85%; height: 85%; object-fit: contain; }
 .eduai-launcher:not(.launcher-active) { background: #fff; }
+/* STUDENT AI ASSISTANT */
+
+.eduai-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.eduai-reset {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  color: white;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.eduai-reset:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.eduai-student-welcome {
+  margin-top: 22px;
+  padding: 17px;
+  background: white;
+  border: 1px solid #e8edf2;
+  border-radius: 14px;
+  color: #1d356d;
+}
+
+.eduai-student-welcome h3 {
+  margin: 0 0 13px;
+  font-size: 13px;
+  text-align: left;
+}
+
+.eduai-student-welcome .eduai-actions {
+  grid-template-columns: 1fr;
+}
+
+.eduai-student-welcome .eduai-action-card {
+  padding: 12px;
+}
+
+.eduai-student-welcome .eduai-action-text strong {
+  font-size: 12px;
+}
+
+.eduai-student-welcome .eduai-action-text small {
+  font-size: 11px;
+}
+
+.eduai-student-welcome .eduai-action-icon {
+  color: #259d91;
+  background: #e7f7f4;
+}
+
+.eduai-student-welcome .eduai-action-card:hover {
+  border-color: #5cbaa7;
+  background: #f4fffb;
+}
+
+.eduai-student-welcome .eduai-resource-info {
+  margin-top: 15px;
+}
+
+.eduai-general-notice {
+  margin-top: 10px;
+  padding: 9px;
+  border-radius: 8px;
+  background: #fff8e8;
+  color: #8b6821;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.eduai-sources {
+  color: #52617c;
+}
+
+.eduai-sources div {
+  align-items: flex-start;
+  color: #398c7e;
+}
+
+.eduai-sources div span {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .eduai-student-welcome {
+    padding: 12px;
+  }
+
+  .eduai-header-actions {
+    gap: 7px;
+  }
+}

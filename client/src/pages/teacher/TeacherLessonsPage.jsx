@@ -1,252 +1,665 @@
-import { useEffect, useState } from "react";
-import { BookOpen, Plus, Trash2, Clock, Layers } from "lucide-react";
-import api from "../../services/api";
-import "../../styles/teacher/teacher-content.css";
+import { useEffect, useMemo, useState } from "react";
 
-function errMsg(err) {
-  return err.response?.data?.message || "Something went wrong";
+import {
+  BookOpen,
+  Plus,
+  Pencil,
+  Trash2,
+  Search,
+  FileText,
+  Video,
+  Users,
+  CheckCircle2,
+  X,
+  Eye,
+  EyeOff,
+} from "lucide-react";
+
+import api from "../../services/api";
+
+import "../../styles/teacher/lesson-management.css";
+
+const emptyForm = {
+  teachingId: "",
+  title: "",
+  chapter: "",
+  content: "",
+  resourceUrl: "",
+  videoUrl: "",
+  isPublished: true,
+};
+
+function getError(error) {
+  return (
+    error.response?.data?.message ||
+    "Something went wrong. Please try again."
+  );
 }
 
 export default function TeacherLessonsPage() {
   const [lessons, setLessons] = useState([]);
   const [classes, setClasses] = useState([]);
-  const [form, setForm] = useState({
-    teachingId: "",
-    title: "",
-    content: "",
-  });
 
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  const [form, setForm] = useState(emptyForm);
+
+  const [editingId, setEditingId] = useState(null);
+  const [showForm, setShowForm] = useState(false);
+
+  const [search, setSearch] = useState("");
+  const [classFilter, setClassFilter] = useState("ALL");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  async function load() {
-    const [lessonRes, classRes] = await Promise.all([
-      api.get("/teacher/lessons"),
-      api.get("/teacher/classes"),
-    ]);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
 
-    setLessons(lessonRes.data);
-    setClasses(classRes.data);
-
-    setForm((f) => ({
-      ...f,
-      teachingId: f.teachingId || classRes.data[0]?.assignmentId || "",
-    }));
-  }
-
-  useEffect(() => {
-    load().catch((err) => setError(errMsg(err)));
-  }, []);
-
-  function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  }
-
-  async function handleCreate(e) {
-    e.preventDefault();
-
-    setSaving(true);
-    setMessage("");
+  async function loadData() {
+    setLoading(true);
     setError("");
 
     try {
-      await api.post("/teacher/lessons", form);
+      const [lessonResponse, classResponse] =
+        await Promise.all([
+          api.get("/teacher/lessons"),
+          api.get("/teacher/classes"),
+        ]);
 
-      setMessage("Lesson created successfully!");
-      setForm((f) => ({
-        ...f,
-        title: "",
-        content: "",
-      }));
-
-      await load();
+      setLessons(lessonResponse.data);
+      setClasses(classResponse.data);
     } catch (err) {
-      setError(errMsg(err));
+      setError(getError(err));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const filteredLessons = useMemo(() => {
+    return lessons.filter((lesson) => {
+      const searchMatch = [
+        lesson.title,
+        lesson.chapter,
+        lesson.subject,
+        lesson.className,
+        lesson.section,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(search.toLowerCase());
+
+      const classMatch =
+        classFilter === "ALL" ||
+        lesson.teachingId === classFilter;
+
+      const statusMatch =
+        statusFilter === "ALL" ||
+        (statusFilter === "PUBLISHED" &&
+          lesson.isPublished) ||
+        (statusFilter === "DRAFT" &&
+          !lesson.isPublished);
+
+      return searchMatch && classMatch && statusMatch;
+    });
+  }, [lessons, search, classFilter, statusFilter]);
+
+  const publishedCount = lessons.filter(
+    (lesson) => lesson.isPublished
+  ).length;
+
+  const draftCount = lessons.length - publishedCount;
+
+  function updateField(event) {
+    const { name, value, type, checked } = event.target;
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+  }
+
+  function openCreateForm() {
+    setEditingId(null);
+
+    setForm({
+      ...emptyForm,
+      teachingId: classes[0]?.assignmentId || "",
+    });
+
+    setShowForm(true);
+    setError("");
+    setMessage("");
+  }
+
+  function openEditForm(lesson) {
+    setEditingId(lesson.id);
+
+    setForm({
+      teachingId: lesson.teachingId,
+      title: lesson.title,
+      chapter: lesson.chapter || "",
+      content: lesson.content,
+      resourceUrl: lesson.resourceUrl || "",
+      videoUrl: lesson.videoUrl || "",
+      isPublished: lesson.isPublished,
+    });
+
+    setShowForm(true);
+    setError("");
+    setMessage("");
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+
+    setSaving(true);
+    setError("");
+    setMessage("");
+
+    try {
+      if (editingId) {
+        await api.put(
+          `/teacher/lessons/${editingId}`,
+          form
+        );
+
+        setMessage("Lesson updated successfully.");
+      } else {
+        await api.post("/teacher/lessons", form);
+
+        setMessage(
+          form.isPublished
+            ? "Lesson published successfully."
+            : "Lesson saved as draft."
+        );
+      }
+
+      setShowForm(false);
+      setEditingId(null);
+      setForm(emptyForm);
+
+      await loadData();
+    } catch (err) {
+      setError(getError(err));
     } finally {
       setSaving(false);
     }
   }
 
-  async function handleDelete(id) {
-    if (!window.confirm("Are you sure you want to delete this lesson?")) {
-      return;
-    }
+  async function deleteLesson(lesson) {
+    const confirmed = window.confirm(
+      `Delete "${lesson.title}"? Student completion records for this lesson will also be deleted.`
+    );
+
+    if (!confirmed) return;
 
     setError("");
     setMessage("");
 
     try {
-      await api.delete(`/teacher/lessons/${id}`);
+      await api.delete(`/teacher/lessons/${lesson.id}`);
 
-      setMessage("Lesson deleted successfully!");
-      await load();
+      setMessage("Lesson deleted successfully.");
+
+      await loadData();
     } catch (err) {
-      setError(errMsg(err));
+      setError(getError(err));
     }
   }
 
   return (
-    <div className="teacher-content-page">
-      <div className="content-page-heading">
+    <div className="lesson-management-page">
+
+      {/* HEADER */}
+
+      <div className="lesson-page-header">
         <div>
-          <span className="content-eyebrow">TEACHING MATERIALS</span>
+          <span className="lesson-eyebrow">
+            TEACHING MATERIALS
+          </span>
+
           <h1>Lessons</h1>
-          <p>Create and manage learning materials for your classes.</p>
+
+          <p>
+            Create, organize and share learning materials
+            with your students.
+          </p>
         </div>
 
-        <div className="content-heading-icon">
-          <BookOpen size={27} />
-        </div>
+        <button
+          className="lesson-add-button"
+          onClick={openCreateForm}
+          disabled={classes.length === 0}
+        >
+          <Plus size={18} />
+          Create lesson
+        </button>
       </div>
 
+      {/* ALERTS */}
+
       {message && (
-        <div className="content-alert success-alert">{message}</div>
+        <div className="lesson-alert lesson-success">
+          <CheckCircle2 size={18} />
+          {message}
+        </div>
       )}
 
       {error && (
-        <div className="content-alert error-alert">{error}</div>
+        <div className="lesson-alert lesson-error">
+          {error}
+        </div>
       )}
 
-      <section className="content-form-card">
-        <div className="content-card-heading">
-          <div className="content-card-icon">
-            <Plus size={21} />
+      {/* STATISTICS */}
+
+      <div className="lesson-stats-grid">
+
+        <div className="lesson-stat-card">
+          <div className="lesson-stat-icon purple">
+            <BookOpen size={22} />
           </div>
 
           <div>
-            <h2>Create a new lesson</h2>
-            <p>Share learning materials with your students.</p>
+            <span>Total lessons</span>
+            <h2>{lessons.length}</h2>
           </div>
         </div>
 
-        <form onSubmit={handleCreate} className="teacher-content-form">
-          <div className="content-field">
-            <label htmlFor="lesson-teachingId">
-              Class and subject
-            </label>
-
-            <select
-              id="lesson-teachingId"
-              name="teachingId"
-              value={form.teachingId}
-              onChange={handleChange}
-              required
-              disabled={classes.length === 0}
-            >
-              {classes.length === 0 && (
-                <option value="">No classes assigned</option>
-              )}
-
-              {classes.map((c) => (
-                <option key={c.assignmentId} value={c.assignmentId}>
-                  {c.subject} - {c.className} {c.section}
-                </option>
-              ))}
-            </select>
+        <div className="lesson-stat-card">
+          <div className="lesson-stat-icon green">
+            <Eye size={22} />
           </div>
 
-          <div className="content-field">
-            <label htmlFor="lesson-title">Lesson title</label>
+          <div>
+            <span>Published</span>
+            <h2>{publishedCount}</h2>
+          </div>
+        </div>
 
-            <input
-              id="lesson-title"
-              name="title"
-              type="text"
-              placeholder="Enter lesson title"
-              value={form.title}
-              onChange={handleChange}
-              required
-            />
+        <div className="lesson-stat-card">
+          <div className="lesson-stat-icon orange">
+            <EyeOff size={22} />
           </div>
 
-          <div className="content-field">
-            <label htmlFor="lesson-content">Lesson content</label>
+          <div>
+            <span>Drafts</span>
+            <h2>{draftCount}</h2>
+          </div>
+        </div>
 
-            <textarea
-              id="lesson-content"
-              name="content"
-              rows="6"
-              placeholder="Write your lesson content here..."
-              value={form.content}
-              onChange={handleChange}
-              required
-            />
+        <div className="lesson-stat-card">
+          <div className="lesson-stat-icon blue">
+            <Users size={22} />
           </div>
 
-          <div className="content-form-actions">
+          <div>
+            <span>Assigned classes</span>
+            <h2>{classes.length}</h2>
+          </div>
+        </div>
+
+      </div>
+
+      {/* CREATE / EDIT FORM */}
+
+      {showForm && (
+        <section className="lesson-form-card">
+
+          <div className="lesson-form-heading">
+            <div>
+              <h2>
+                {editingId ? "Edit lesson" : "Create lesson"}
+              </h2>
+
+              <p>
+                Add the lesson details and learning materials.
+              </p>
+            </div>
+
             <button
-              type="submit"
-              className="content-primary-button"
-              disabled={saving || classes.length === 0}
+              type="button"
+              className="lesson-close-button"
+              onClick={() => setShowForm(false)}
             >
-              <Plus size={18} />
-              {saving ? "Creating..." : "Create lesson"}
+              <X size={20} />
             </button>
           </div>
-        </form>
-      </section>
 
-      <section className="content-list-section">
-        <div className="content-section-heading">
+          <form onSubmit={handleSubmit}>
+
+            <div className="lesson-form-grid">
+
+              <div className="lesson-field full">
+                <label>Class and subject</label>
+
+                <select
+                  name="teachingId"
+                  value={form.teachingId}
+                  onChange={updateField}
+                  required
+                  disabled={!!editingId}
+                >
+                  <option value="">Select class</option>
+
+                  {classes.map((item) => (
+                    <option
+                      key={item.assignmentId}
+                      value={item.assignmentId}
+                    >
+                      {item.subject} - {item.className}{" "}
+                      {item.section}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="lesson-field">
+                <label>Lesson title</label>
+
+                <input
+                  name="title"
+                  value={form.title}
+                  onChange={updateField}
+                  placeholder="Example: Introduction to DBMS"
+                  required
+                />
+              </div>
+
+              <div className="lesson-field">
+                <label>Chapter / Topic</label>
+
+                <input
+                  name="chapter"
+                  value={form.chapter}
+                  onChange={updateField}
+                  placeholder="Example: Chapter 1"
+                />
+              </div>
+
+              <div className="lesson-field full">
+                <label>Lesson content</label>
+
+                <textarea
+                  name="content"
+                  value={form.content}
+                  onChange={updateField}
+                  rows={8}
+                  placeholder="Write your lesson explanation here..."
+                  required
+                />
+              </div>
+
+              <div className="lesson-field">
+                <label>
+                  <FileText size={15} />
+                  Document URL (PDF / Notes)
+                </label>
+
+                <input
+                  type="url"
+                  name="resourceUrl"
+                  value={form.resourceUrl}
+                  onChange={updateField}
+                  placeholder="https://example.com/notes.pdf"
+                />
+              </div>
+
+              <div className="lesson-field">
+                <label>
+                  <Video size={15} />
+                  Video URL
+                </label>
+
+                <input
+                  type="url"
+                  name="videoUrl"
+                  value={form.videoUrl}
+                  onChange={updateField}
+                  placeholder="https://example.com/video"
+                />
+              </div>
+
+            </div>
+
+            <label className="lesson-publish-option">
+              <input
+                type="checkbox"
+                name="isPublished"
+                checked={form.isPublished}
+                onChange={updateField}
+              />
+
+              <span>
+                <strong>Publish lesson</strong>
+                <small>
+                  Published lessons become visible to students.
+                  Unchecked lessons remain drafts.
+                </small>
+              </span>
+            </label>
+
+            <div className="lesson-form-actions">
+
+              <button
+                type="button"
+                className="lesson-cancel-button"
+                onClick={() => setShowForm(false)}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                className="lesson-save-button"
+                disabled={saving}
+              >
+                {saving
+                  ? "Saving..."
+                  : editingId
+                    ? "Update lesson"
+                    : form.isPublished
+                      ? "Publish lesson"
+                      : "Save draft"}
+              </button>
+
+            </div>
+
+          </form>
+        </section>
+      )}
+
+      {/* LESSON LIST */}
+
+      <section className="lesson-library">
+
+        <div className="lesson-library-heading">
           <div>
-            <h2>Your lessons</h2>
-            <p>Manage the lessons you have published.</p>
+            <h2>Your lesson library</h2>
+            <p>Manage your learning materials.</p>
           </div>
 
-          <span className="content-count">
-            {lessons.length} {lessons.length === 1 ? "Lesson" : "Lessons"}
+          <span className="lesson-total">
+            {filteredLessons.length} lessons
           </span>
         </div>
 
-        {lessons.length === 0 ? (
-          <div className="content-empty-state">
-            <BookOpen size={34} />
-            <h3>No lessons yet</h3>
-            <p>Your created lessons will appear here.</p>
+        {/* FILTERS */}
+
+        <div className="lesson-filters">
+
+          <div className="lesson-search">
+            <Search size={18} />
+
+            <input
+              placeholder="Search lessons, subjects or chapters..."
+              value={search}
+              onChange={(event) =>
+                setSearch(event.target.value)
+              }
+            />
+          </div>
+
+          <select
+            value={classFilter}
+            onChange={(event) =>
+              setClassFilter(event.target.value)
+            }
+          >
+            <option value="ALL">All classes</option>
+
+            {classes.map((item) => (
+              <option
+                key={item.assignmentId}
+                value={item.assignmentId}
+              >
+                {item.subject} - {item.className} {item.section}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={statusFilter}
+            onChange={(event) =>
+              setStatusFilter(event.target.value)
+            }
+          >
+            <option value="ALL">All statuses</option>
+            <option value="PUBLISHED">Published</option>
+            <option value="DRAFT">Drafts</option>
+          </select>
+
+        </div>
+
+        {loading ? (
+          <div className="lesson-empty">
+            Loading lessons...
+          </div>
+        ) : filteredLessons.length === 0 ? (
+          <div className="lesson-empty">
+            <BookOpen size={36} />
+
+            <h3>No lessons found</h3>
+
+            <p>
+              Create a lesson or change your search filters.
+            </p>
           </div>
         ) : (
-          <div className="lesson-grid">
-            {lessons.map((lesson) => (
-              <article className="lesson-card" key={lesson.id}>
-                <div className="lesson-card-top">
-                  <div className="lesson-card-icon">
-                    <BookOpen size={22} />
+
+          <div className="lesson-card-grid">
+
+            {filteredLessons.map((lesson) => (
+              <article
+                className="managed-lesson-card"
+                key={lesson.id}
+              >
+
+                <div className="managed-lesson-top">
+                  <div className="managed-lesson-icon">
+                    <BookOpen size={23} />
                   </div>
+
+                  <span
+                    className={
+                      lesson.isPublished
+                        ? "lesson-badge published"
+                        : "lesson-badge draft"
+                    }
+                  >
+                    {lesson.isPublished
+                      ? "Published"
+                      : "Draft"}
+                  </span>
+                </div>
+
+                <div className="managed-lesson-info">
+
+                  <span className="managed-chapter">
+                    {lesson.chapter || "General lesson"}
+                  </span>
+
+                  <h3>{lesson.title}</h3>
+
+                  <p>
+                    {lesson.subject} · {lesson.className}{" "}
+                    {lesson.section}
+                  </p>
+
+                </div>
+
+                <div className="managed-lesson-meta">
+
+                  <span>
+                    <Users size={15} />
+                    {lesson.studentCount} students
+                  </span>
+
+                  <span>
+                    <CheckCircle2 size={15} />
+                    {lesson.completedCount} completed
+                  </span>
+
+                </div>
+
+                <div className="managed-lesson-links">
+
+                  {lesson.resourceUrl && (
+                    <a
+                      href={lesson.resourceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <FileText size={15} />
+                      Notes
+                    </a>
+                  )}
+
+                  {lesson.videoUrl && (
+                    <a
+                      href={lesson.videoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <Video size={15} />
+                      Video
+                    </a>
+                  )}
+
+                </div>
+
+                <div className="managed-lesson-actions">
 
                   <button
                     type="button"
-                    className="content-delete-button"
-                    onClick={() => handleDelete(lesson.id)}
-                    title="Delete lesson"
-                    aria-label={`Delete ${lesson.title}`}
+                    onClick={() => openEditForm(lesson)}
                   >
-                    <Trash2 size={17} />
+                    <Pencil size={15} />
+                    Edit
                   </button>
+
+                  <button
+                    type="button"
+                    className="lesson-delete-action"
+                    onClick={() => deleteLesson(lesson)}
+                  >
+                    <Trash2 size={15} />
+                    Delete
+                  </button>
+
                 </div>
 
-                <h3>{lesson.title}</h3>
-
-                <div className="lesson-card-details">
-                  <span>
-                    <Layers size={15} />
-                    {lesson.subject} - {lesson.className} {lesson.section}
-                  </span>
-
-                  <span>
-                    <Clock size={15} />
-                    {new Date(lesson.createdAt).toLocaleDateString()}
-                  </span>
-                </div>
-
-                <div className="lesson-card-footer">
-                  <span>Published lesson</span>
-                  <span className="lesson-status">Available</span>
-                </div>
               </article>
             ))}
+
           </div>
         )}
+
       </section>
     </div>
   );

@@ -5,7 +5,9 @@ import {
   Routes,
   Route,
   Navigate,
+  Outlet,
 } from "react-router-dom";
+import { GraduationCap } from "lucide-react";
 
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { CourseProvider } from "./context/CourseContext";
@@ -22,18 +24,22 @@ import LandingPage from "./pages/public/LandingPage";
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
 import RoleDashboard from "./pages/RoleDashboard";
-
 import PanelLayout from "./components/common/PanelLayout";
 import TeacherLayout from "./layouts/TeacherLayout";
-
 import DashboardPage from "./components/common/DashboardPage";
 import ListPage from "./components/common/ListPage";
 import CreateUserPage from "./components/common/CreateUserPage";
-
 import InstitutionSupport from "./pages/institutionadmin/InstitutionSupport";
+import AcademicSetup from "./pages/institutionadmin/AcademicSetup";
+import InstitutionDashboard from "./pages/institutionadmin/Dashboard";
+import InstitutionPeople from "./pages/institutionadmin/People";
+import RolesPermissions from "./pages/institutionadmin/RolesPermissions";
+import SponsoredCourses from "./pages/institutionadmin/SponsoredCourses";
+import InstitutionBilling from "./pages/institutionadmin/Billing";
+import InstitutionSettings from "./pages/institutionadmin/Settings";
 
+// Teacher assessment pages
 import TeacherDashboard from "./panels/teacher/dashboard/TeacherDashboard";
-
 import TeacherLessonsPage from "./pages/teacher/TeacherLessonsPage";
 import TeacherAssignmentsPage from "./pages/teacher/TeacherAssignmentsPage";
 import TeacherResourcesPage from "./pages/teacher/TeacherResourcesPage";
@@ -44,23 +50,56 @@ import TeacherAttendancePage from "./pages/teacher/TeacherAttendancePage";
 import TeacherRemedialPage from "./pages/teacher/TeacherRemedialPage";
 import TeacherTimetablePage from "./pages/teacher/TeacherTimetablePage";
 import TeacherCatchUpPage from "./pages/teacher/TeacherCatchUpPage";
-
+import Notifications from "./panels/teacher/notifications/notifications.jsx";
+import TeacherLiveClassesPage from "./pages/teacher/TeacherLiveClassesPage";
+import TeacherLiveClassParticipantsPage from "./pages/teacher/TeacherLiveClassParticipantsPage";
+import LiveClassRoomPage from "./pages/common/LiveClassRoomPage";
+import HelpSupport from "./panels/teacher/help-support/HelpSupport";
+import Analytics from "./panels/teacher/analytics/analytics.jsx";
+import Performance from "./panels/teacher/performance/performance.jsx";
+import TeacherSettingsPage from "./pages/teacher/TeacherSettingsPage";
+import TeacherCreateCoursePage from "./pages/teacher/TeacherCreateCoursePage";
+import TeacherMyCoursesPage from "./pages/teacher/TeacherMyCoursesPage";
+import TeacherCertificatesPage from "./pages/teacher/TeacherCertificatesPage";
+import TeacherProfilePage from "./pages/teacher/TeacherProfilePage";
+import InstitutionReports from "./pages/institutionadmin/Reports";
+// Student pages
 import StudentLessonsPage from "./pages/student/StudentLessonsPage";
 import StudentAssignmentsPage from "./pages/student/StudentAssignmentsPage";
 import StudentAssessmentsPage from "./pages/student/StudentAssessmentsPage";
-import StudentAssessmentResultsPage from "./pages/student/StudentAssessmentResultsPage";
-
+import StudentLiveClassesPage from "./pages/student/StudentLiveClassesPage";
+import StudentResourcesPage from "./pages/student/StudentResourcesPage";
+import StudentDashboardPage from "./pages/student/StudentDashboardPage";
+import StudentAttendancePage from "./pages/student/StudentAttendancePage";
+import StudentRevisionsPage from "./pages/student/StudentRevisionsPage";
+import StudentMistakesPage from "./pages/student/StudentMistakesPage";
+import StudentMyCoursesPage from "./pages/student/StudentMyCoursesPage";
+import StudentCertificatesPage from "./pages/student/StudentCertificatesPage";
+import StudentSettingsPage from "./pages/student/StudentSettingsPage";
+import StudentHelpPage from "./pages/student/StudentHelpPage";
+import StudentProfilePage from "./pages/student/StudentProfilePage";
+import StudentSponsoredCoursesPage from "./pages/student/StudentSponsoredCoursesPage";
+import InstitutionProfileDetails from "./pages/institutionadmin/ProfileDetails";
+import StudentPanelLayout from "./layouts/StudentPanelLayout";
+// --------------------------------------------------
+// STUDENT SIDEBAR LINKS
+// --------------------------------------------------
 
 const studentLinks = [
   { to: "/student", label: "Dashboard" },
-  { to: "/student/courses", label: "My courses" },
   { to: "/student/lessons", label: "Lessons" },
+  { to: "/student/revisions", label: "Revision Reminders" },
+  { to: "/student/resources", label: "Resources" },
   { to: "/student/assignments", label: "Assignments" },
   { to: "/student/assessments", label: "Examinations" },
-  { to: "/student/results", label: "Assessment Results" },
-  { to: "/student/profile", label: "Profile" },
+  { to: "/student/live-classes", label: "Live Classes" },
+  { to: "/student/attendance", label: "Attendance" },
+  { to: "/student/mistakes", label: "Mistake Notebook" },
 ];
 
+// --------------------------------------------------
+// TEACHER SIDEBAR LINKS
+// --------------------------------------------------
 
 const teacherLinks = [
   { to: "/teacher", label: "Dashboard" },
@@ -73,15 +112,27 @@ const teacherLinks = [
 ];
 
 
+// --------------------------------------------------
+// INSTITUTION SIDEBAR LINKS
+// --------------------------------------------------
+
 const institutionLinks = [
   { to: "/institution", label: "Dashboard" },
-  { to: "/institution/teachers", label: "Teachers" },
-  { to: "/institution/students", label: "Students" },
-  { to: "/institution/add-teacher", label: "Add teacher" },
-  { to: "/institution/add-student", label: "Add student" },
+  { to: "/institution/people", label: "People" },
+  { to: "/institution/setup", label: "Academic setup" },
+  { to: "/institution/roles", label: "Roles & permissions" },
+  { to: "/institution/sponsored", label: "Sponsored courses" },
+  { to: "/institution/billing", label: "Billing" },
+  { to: "/institution/reports", label: "Reports" },
   { to: "/institution/support", label: "Support" },
+  { to: "/institution/settings", label: "Settings" },
+
 ];
 
+
+// --------------------------------------------------
+// DASHBOARD REDIRECT
+// --------------------------------------------------
 
 function DashboardRedirect() {
   const { user } = useAuth();
@@ -98,6 +149,10 @@ function DashboardRedirect() {
   );
 }
 
+
+// --------------------------------------------------
+// APPLICATION ROUTES
+// --------------------------------------------------
 
 function AppRoutes() {
   return (
@@ -144,72 +199,118 @@ function AppRoutes() {
       </Route>
 
 
-      {/* SUPER ADMIN ROUTES FROM MAIN */}
+      {/* SUPER ADMIN ROUTES */}
 
-      {superAdminRoutes}
+      {/* SUPER ADMIN ROUTES */}
 
+<Route
+  element={
+    <PanelProtectedRoute role="SUPER_ADMIN">
+      <Outlet />
+    </PanelProtectedRoute>
+  }
+>
+  {superAdminRoutes}
+</Route>
 
-      {/* STUDENT PANEL */}
+      {/* ==========================================
+          STUDENT PANEL
+      ========================================== */}
 
       <Route
         path="/student"
         element={
           <PanelProtectedRoute role="STUDENT">
-            <PanelLayout
-              title="Student"
-              links={studentLinks}
-            />
+           <StudentPanelLayout links={studentLinks} />
           </PanelProtectedRoute>
         }
       >
 
         <Route
-          index
-          element={
-            <DashboardPage
-              title="Dashboard"
-              endpoint="/student/dashboard"
-            />
-          }
+  index
+  element={<StudentDashboardPage />}
+/>
+
+<Route
+  path="courses"
+  element={<StudentMyCoursesPage />}
+/>
+<Route
+  path="certificates"
+  element={<StudentCertificatesPage />}
+/>
+
+<Route
+  path="settings"
+  element={<StudentSettingsPage />}
+/>
+
+<Route
+  path="help"
+  element={<StudentHelpPage />}
+/>
+        <Route
+          path="lessons"
+          element={<StudentLessonsPage />}
         />
 
         <Route
-          path="courses"
-          element={
-            <ListPage
-              title="My courses"
-              endpoint="/student/courses"
-              columns={[
-                { key: "name", label: "Subject" },
-                { key: "code", label: "Code" },
-                { key: "teacher", label: "Teacher" },
-              ]}
-            />
-          }
+          path="assignments"
+          element={<StudentAssignmentsPage />}
         />
+        <Route
+  path="profile"
+  element={<StudentProfilePage />}
+/>
 
-        <Route path="lessons" element={<StudentLessonsPage />} />
-
-        <Route path="assignments" element={<StudentAssignmentsPage />} />
+        
+        {/* Student assessment list */}
 
         <Route
-          path="profile"
-          element={
-            <DashboardPage
-              title="Profile"
-              endpoint="/student/profile"
-            />
-          }
+          path="assessments"
+          element={<StudentAssessmentsPage />}
         />
 
-        <Route path="assessments" element={<StudentAssessmentsPage />} />
+        {/* Student assessment results */}
 
-        <Route path="results" element={<StudentAssessmentResultsPage />} />
+      
+
+        <Route
+  path="live-classes"
+  element={<StudentLiveClassesPage />}
+/>
+
+<Route
+  path="live-classes/:id/room"
+  element={<LiveClassRoomPage />}
+/>
+<Route
+  path="resources"
+  element={<StudentResourcesPage />}
+/>
+<Route
+  path="attendance"
+  element={<StudentAttendancePage />}
+/>
+<Route
+  path="revisions"
+  element={<StudentRevisionsPage />}
+/>
+<Route
+  path="mistakes"
+  element={<StudentMistakesPage />}
+/>
+<Route
+  path="/student/additional-learning"
+  element={<StudentSponsoredCoursesPage />}
+/>
 
       </Route>
 
 
-      {/* TEACHER PANEL */}
+      {/* ==========================================
+          TEACHER PANEL
+      ========================================== */}
 
       <Route
         path="/teacher"
@@ -220,7 +321,10 @@ function AppRoutes() {
         }
       >
 
-        <Route index element={<TeacherDashboard />} />
+        <Route
+          index
+          element={<TeacherDashboard />}
+        />
 
         <Route
           path="classes"
@@ -261,47 +365,115 @@ function AppRoutes() {
           element={<Navigate to="/teacher" replace />}
         />
 
-        <Route path="resources" element={<TeacherResourcesPage />} />
-
-        <Route path="lessons" element={<TeacherLessonsPage />} />
-
-        <Route path="assignments" element={<TeacherAssignmentsPage />} />
-
-        <Route path="assessments" element={<TeacherAssessmentsPage />} />
+        <Route
+          path="resources"
+          element={<TeacherResourcesPage />}
+        />
 
         <Route
-          path="profile"
-          element={
-            <DashboardPage
-              title="Profile"
-              endpoint="/teacher/profile"
-            />
-          }
+          path="lessons"
+          element={<TeacherLessonsPage />}
         />
+
+        <Route
+          path="assignments"
+          element={<TeacherAssignmentsPage />}
+        />
+
+        {/* Teacher assessment management */}
+
+        <Route
+          path="assessments"
+          element={<TeacherAssessmentsPage />}
+        />
+
+        {/* Teacher assessment evaluation */}
 
         <Route
           path="assessments/:id/evaluation"
           element={<TeacherAssessmentEvaluationPage />}
         />
 
-        <Route path="gradebook" element={<TeacherGradebookPage />} />
+        {/* Teacher gradebook */}
 
-        <Route path="attendance" element={<TeacherAttendancePage />} />
+        <Route
+          path="gradebook"
+          element={<TeacherGradebookPage />}
+        />
 
-        <Route path="remedial-learning" element={<TeacherRemedialPage />} />
+       <Route
+  path="profile"
+  element={<TeacherProfilePage />}
+/>
 
-        <Route path="timetable" element={<TeacherTimetablePage />} />
+        <Route
+          path="attendance"
+          element={<TeacherAttendancePage />}
+        />
 
-        <Route path="absent-catchup" element={<TeacherCatchUpPage />} />
+        <Route
+          path="remedial-learning"
+          element={<TeacherRemedialPage />}
+        />
+
+        <Route
+          path="timetable"
+          element={<TeacherTimetablePage />}
+        />
+
+        <Route
+          path="absent-catchup"
+          element={<TeacherCatchUpPage />}
+        />
+        <Route
+  path="live-classes"
+  element={<TeacherLiveClassesPage />}
+/>
+
+<Route
+  path="live-classes/:id/participants"
+  element={<TeacherLiveClassParticipantsPage />}
+/>
+
+<Route
+  path="live-classes/:id/room"
+  element={<LiveClassRoomPage />}
+/>
+
+<Route path="help" element={<HelpSupport />} />
+<Route path="notifications" element={<Notifications />} />
+<Route path="analytics" element={<Analytics />} />
+<Route path="performance" element={<Performance />} />
+<Route
+  path="settings"
+  element={<TeacherSettingsPage />}
+/>
+<Route
+  path="create-course"
+  element={<TeacherCreateCoursePage />}
+/>
+
+<Route
+  path="courses"
+  element={<TeacherMyCoursesPage />}
+/>
+<Route
+  path="certificates"
+  element={<TeacherCertificatesPage />}
+/>
+
+
+        {/* Fallback for unavailable teacher modules */}
 
         <Route
           path="*"
           element={
             <div className="teacher-dashboard-card">
               <h2>Module coming soon</h2>
+
               <p>
-                This Teacher module will be implemented in a later
-                development stage.
+                This Teacher module will be implemented
+                in a later development stage.
               </p>
             </div>
           }
@@ -310,7 +482,9 @@ function AppRoutes() {
       </Route>
 
 
-      {/* INSTITUTION ADMIN PANEL */}
+      {/* ==========================================
+          INSTITUTION ADMIN PANEL
+      ========================================== */}
 
       <Route
         path="/institution"
@@ -324,97 +498,24 @@ function AppRoutes() {
         }
       >
 
-        <Route
-          index
-          element={
-            <DashboardPage
-              title="Dashboard"
-              endpoint="/institution/dashboard"
-            />
-          }
-        />
+        <Route index element={<InstitutionDashboard />} />
+        <Route path="people" element={<InstitutionPeople />} />
 
-        <Route
-          path="teachers"
-          element={
-            <ListPage
-              title="Teachers"
-              endpoint="/institution/teachers"
-              columns={[
-                { key: "employeeCode", label: "Employee code" },
-                { key: "name", label: "Name" },
-                { key: "email", label: "Email" },
-                { key: "isActive", label: "Active" },
-              ]}
-            />
-          }
-        />
-
-        <Route
-          path="students"
-          element={
-            <ListPage
-              title="Students"
-              endpoint="/institution/students"
-              columns={[
-                { key: "rollNumber", label: "Roll no." },
-                { key: "name", label: "Name" },
-                { key: "email", label: "Email" },
-                { key: "className", label: "Class" },
-                { key: "section", label: "Section" },
-                { key: "isActive", label: "Active" },
-              ]}
-            />
-          }
-        />
-
-        <Route
-          path="add-teacher"
-          element={
-            <CreateUserPage
-              title="Add teacher"
-              endpoint="/institution/teachers"
-              fields={[
-                { name: "email", label: "Email", type: "email" },
-                { name: "firstName", label: "First name" },
-                { name: "lastName", label: "Last name" },
-                {
-                  name: "password",
-                  label: "Temporary password",
-                  type: "password",
-                },
-                { name: "employeeCode", label: "Employee code" },
-              ]}
-            />
-          }
-        />
-
-        <Route
-          path="add-student"
-          element={
-            <CreateUserPage
-              title="Add student"
-              endpoint="/institution/students"
-              fields={[
-                { name: "email", label: "Email", type: "email" },
-                { name: "firstName", label: "First name" },
-                { name: "lastName", label: "Last name" },
-                {
-                  name: "password",
-                  label: "Temporary password",
-                  type: "password",
-                },
-                { name: "rollNumber", label: "Roll number" },
-              ]}
-            />
-          }
-        />
+        <Route path="setup" element={<AcademicSetup />} />
 
         <Route
           path="support"
           element={<InstitutionSupport />}
         />
-
+        <Route path="roles" element={<RolesPermissions />} />
+        <Route path="sponsored" element={<SponsoredCourses />} />
+<Route path="billing" element={<InstitutionBilling />} />
+<Route path="reports" element={<InstitutionReports />} />
+<Route path="settings" element={<InstitutionSettings />} />
+<Route
+  path="profile"
+  element={<InstitutionProfileDetails />}
+/>
       </Route>
 
 
@@ -429,6 +530,10 @@ function AppRoutes() {
   );
 }
 
+
+// --------------------------------------------------
+// ROOT APPLICATION
+// --------------------------------------------------
 
 export default function App() {
   return (

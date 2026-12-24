@@ -1,0 +1,774 @@
+/* =====================================
+   STUDENT DASHBOARD
+===================================== */
+
+.student-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  color: var(--text-primary, #26344d);
+}
+
+.student-dashboard-loading {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #718096;
+}
+
+.student-dashboard-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid #e5dff0;
+  border-top-color: #86396e;
+  border-radius: 50%;
+  animation: studentDashSpin .8s linear infinite;
+}
+
+@keyframes studentDashSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =====================================
+   WELCOME BANNER
+===================================== */
+
+.student-dash-welcome {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 220px;
+  min-height: 220px;
+  padding: 25px 34px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: linear-gradient(110deg, #eee5ff, #f7eafa);
+  border: 1px solid #eee5f3;
+  box-sizing: border-box;
+}
+
+.student-dash-welcome-content {
+  position: relative;
+  z-index: 2;
+  width: 57%;
+  padding-right: 15px;
+}
+
+.student-dash-eyebrow {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: #873d91;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.student-dash-welcome h1 {
+  margin: 0;
+  color: #1d356d;
+  font-family: var(--font-heading, "Playfair Display", serif);
+  font-size: clamp(23px, 2.5vw, 32px);
+}
+
+.student-dash-welcome p {
+  margin: 9px 0 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.student-dash-welcome-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 18px;
+  margin-top: 16px;
+}
+
+.student-dash-welcome-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #526579;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* RIGHT-SIDE STUDENT ILLUSTRATION */
+
+.student-dash-welcome-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 43%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: transparent;
+  border: none;
+  border-radius: 0 18px 18px 0;
+  box-shadow: none;
+  transform: none;
+}
+
+.student-dash-welcome-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* =====================================
+   ALERT MESSAGE
+===================================== */
+
+.student-dash-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 12px 15px;
+  border: 1px solid #f2caca;
+  border-radius: 10px;
+  background: #fff5f5;
+  color: #a33a3a;
+  font-size: 12px;
+}
+
+.student-dash-alert button {
+  border: 0;
+  background: transparent;
+  color: #86396e;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* =====================================
+   DASHBOARD STATISTICS
+===================================== */
+
+.student-dash-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.student-dash-stat {
+  min-height: 112px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 19px;
+  border: 1px solid #edf0f3;
+  border-radius: 15px;
+  background: white;
+  box-shadow: 0 4px 16px rgba(30, 53, 82, .045);
+}
+
+.student-dash-stat-icon {
+  width: 45px;
+  height: 45px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 13px;
+}
+
+.student-dash-stat.blue .student-dash-stat-icon {
+  background: #eeeafa;
+  color: #52366f;
+}
+
+.student-dash-stat.yellow .student-dash-stat-icon {
+  background: #f7eaf2;
+  color: #86396e;
+}
+
+.student-dash-stat.orange .student-dash-stat-icon {
+  background: #fcecf3;
+  color: #c23e73;
+}
+
+.student-dash-stat.coral .student-dash-stat-icon {
+  background: #ffebeb;
+  color: #d86b6b;
+}
+
+.student-dash-stat-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.student-dash-stat-copy span {
+  color: #718096;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.student-dash-stat-copy strong {
+  color: #253b59;
+  font-size: 25px;
+  line-height: 1.1;
+}
+
+.student-dash-stat-copy small {
+  color: #9aa5b3;
+  font-size: 10px;
+}
+
+/* =====================================
+   MAIN DASHBOARD GRID
+===================================== */
+
+.student-dash-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr);
+  gap: 18px;
+}
+
+.student-dash-main-grid.lower {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* =====================================
+   DASHBOARD PANELS
+===================================== */
+
+.student-dash-panel {
+  min-width: 0;
+  padding: 23px;
+  border: 1px solid #edf0f3;
+  border-radius: 15px;
+  background: white;
+  box-shadow: 0 4px 16px rgba(30, 53, 82, .035);
+}
+
+.student-dash-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.student-dash-section-heading h2 {
+  margin: 0;
+  color: #253b59;
+  font-family: var(--font-heading, "Playfair Display", serif);
+  font-size: 19px;
+}
+
+.student-dash-section-heading p {
+  margin: 5px 0 0;
+  color: #8793a3;
+  font-size: 11px;
+}
+
+.student-dash-section-heading > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  color: #86396e;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* =====================================
+   LEARNING PROGRESS
+===================================== */
+
+.student-dash-progress-overview {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  min-height: 150px;
+}
+
+.student-dash-progress-ring {
+  --progress: 0%;
+  width: 142px;
+  height: 142px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(
+    #86396e var(--progress),
+    #eeeaf2 var(--progress)
+  );
+  position: relative;
+}
+
+.student-dash-progress-ring::before {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  border-radius: 50%;
+  background: white;
+}
+
+.student-dash-progress-ring > div {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.student-dash-progress-ring strong {
+  color: #1d356d;
+  font-size: 26px;
+}
+
+.student-dash-progress-ring span {
+  color: #8793a3;
+  font-size: 10px;
+}
+
+.student-dash-progress-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.student-dash-progress-details > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #687789;
+  font-size: 11px;
+}
+
+.student-dash-progress-details > div strong {
+  margin-left: auto;
+  color: #253b59;
+}
+
+.student-dash-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.student-dash-dot.completed {
+  background: #86396e;
+}
+
+.student-dash-dot.remaining {
+  background: #c23e73;
+}
+
+.student-dash-progress-details p {
+  margin: 3px 0 0;
+  color: #98a2ae;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+/* =====================================
+   ATTENDANCE
+===================================== */
+
+.student-dash-attendance-value {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.student-dash-attendance-value strong {
+  color: #1d356d;
+  font-size: 31px;
+}
+
+.student-dash-attendance-value span {
+  color: #8793a3;
+  font-size: 11px;
+}
+
+.student-dash-attendance-track {
+  height: 9px;
+  margin: 18px 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #edf1f3;
+}
+
+.student-dash-attendance-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #86396e, #c23e73);
+}
+
+.student-dash-attendance-counts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.student-dash-attendance-counts div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.student-dash-attendance-counts span {
+  color: #929dab;
+  font-size: 10px;
+}
+
+.student-dash-attendance-counts strong {
+  color: #354a64;
+  font-size: 17px;
+}
+
+/* =====================================
+   ACTIVITY AND LESSON LISTS
+===================================== */
+
+.student-dash-activity-list,
+.student-dash-lesson-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.student-dash-activity {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 10px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  transition: background .18s ease;
+}
+
+.student-dash-activity:hover,
+.student-dash-lesson:hover {
+  background: #f8f4fa;
+}
+
+.student-dash-activity-icon,
+.student-dash-lesson-icon {
+  width: 37px;
+  height: 37px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #f2eaf5;
+  color: #86396e;
+}
+
+.student-dash-activity-icon.examination {
+  background: #f7eaf2;
+  color: #c23e73;
+}
+
+.student-dash-activity-icon.live-class {
+  background: #ffeded;
+  color: #d66e6e;
+}
+
+.student-dash-activity-copy,
+.student-dash-lesson > div:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.student-dash-activity-copy strong,
+.student-dash-lesson strong {
+  overflow: hidden;
+  color: #354a64;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.student-dash-activity-copy span,
+.student-dash-lesson span {
+  color: #98a2ae;
+  font-size: 10px;
+}
+
+.student-dash-activity small {
+  flex-shrink: 0;
+  color: #8793a3;
+  font-size: 9px;
+}
+
+.student-dash-activity > svg:last-child,
+.student-dash-lesson > svg {
+  flex-shrink: 0;
+  color: #9aa8b4;
+}
+
+.student-dash-lesson {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 9px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* =====================================
+   EMPTY STATE
+===================================== */
+
+.student-dash-empty {
+  padding: 24px 12px;
+  border-radius: 10px;
+  background: #f8f5fa;
+  color: #98a2ae;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* =====================================
+   COURSE CARDS
+===================================== */
+
+.student-dash-course-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.student-dash-course-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid #edf1f3;
+  border-radius: 12px;
+  background: #fcfefe;
+}
+
+.student-dash-course-icon {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: #f2eaf5;
+  color: #86396e;
+}
+
+.student-dash-course-card h3 {
+  margin: 0 0 5px;
+  color: #354a64;
+  font-size: 12px;
+}
+
+.student-dash-course-card p {
+  margin: 0 0 5px;
+  color: #8793a3;
+  font-size: 10px;
+}
+
+.student-dash-course-card span {
+  color: #a1aab5;
+  font-size: 10px;
+}
+
+/* =====================================
+   QUICK ACTIONS
+===================================== */
+
+.student-dash-quick-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.student-dash-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.student-dash-quick-grid a,
+.student-dash-quick-grid button {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #e9eff2;
+  border-radius: 11px;
+  background: white;
+  color: #52366f;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: .18s ease;
+}
+
+.student-dash-quick-grid a:hover,
+.student-dash-quick-grid button:hover {
+  border-color: #d9c5e8;
+  background: #f8f3fa;
+  color: #c23e73;
+  transform: translateY(-1px);
+}
+
+.student-dash-quick-grid a span,
+.student-dash-quick-grid button span {
+  flex: 1;
+}
+
+.student-dash-quick-grid a > svg:first-child,
+.student-dash-quick-grid button > svg:first-child {
+  flex-shrink: 0;
+  color: #86396e;
+}
+
+.student-dash-quick-grid a > svg:last-child {
+  color: #a4b0b9;
+}
+
+.student-dash-quick-grid button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.student-dash-refreshing {
+  animation: studentDashSpin .8s linear infinite;
+}
+
+/* =====================================
+   TABLET RESPONSIVE
+===================================== */
+
+@media (max-width: 1100px) {
+  .student-dash-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .student-dash-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .student-dash-welcome {
+    height: 210px;
+    min-height: 210px;
+  }
+
+  .student-dash-welcome-content {
+    width: 55%;
+  }
+
+  .student-dash-welcome-art {
+    width: 45%;
+  }
+}
+
+/* =====================================
+   SMALL TABLET
+===================================== */
+
+@media (max-width: 760px) {
+  .student-dash-main-grid,
+  .student-dash-main-grid.lower {
+    grid-template-columns: 1fr;
+  }
+
+  .student-dash-progress-overview {
+    justify-content: center;
+  }
+}
+
+/* =====================================
+   MOBILE RESPONSIVE
+===================================== */
+
+@media (max-width: 560px) {
+  .student-dash-welcome {
+    height: 190px;
+    min-height: 190px;
+    padding: 18px 20px;
+  }
+
+  .student-dash-welcome-content {
+    width: 62%;
+    padding-right: 5px;
+  }
+
+  .student-dash-welcome h1 {
+    font-size: 21px;
+  }
+
+  .student-dash-welcome p {
+    font-size: 11px;
+  }
+
+  .student-dash-welcome-art {
+    width: 43%;
+    height: 100%;
+    opacity: .9;
+  }
+
+  .student-dash-welcome-meta {
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 12px;
+  }
+
+  .student-dash-stats,
+  .student-dash-course-grid,
+  .student-dash-quick-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .student-dash-panel {
+    padding: 18px;
+  }
+
+  .student-dash-progress-overview {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .student-dash-progress-ring {
+    align-self: center;
+  }
+
+  .student-dash-activity {
+    flex-wrap: wrap;
+  }
+
+  .student-dash-activity small {
+    margin-left: 48px;
+  }
+}

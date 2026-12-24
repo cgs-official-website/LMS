@@ -31,6 +31,22 @@ function formatUser(user) {
     lastName: user.lastName,
     email: user.email,
     role: user.role,
+
+    // Institution Admin details
+    institutionAdminProfile: user.institutionAdminProfile
+      ? {
+          institutionId:
+            user.institutionAdminProfile.institutionId,
+
+          institution: user.institutionAdminProfile.institution
+            ? {
+                id: user.institutionAdminProfile.institution.id,
+                name: user.institutionAdminProfile.institution.name,
+                code: user.institutionAdminProfile.institution.code,
+              }
+            : null,
+        }
+      : null,
   };
 }
 
@@ -146,6 +162,20 @@ export async function login(email, password) {
 export async function getCurrentUser(userId) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
+
+    include: {
+      institutionAdminProfile: {
+        include: {
+          institution: {
+            select: {
+              id: true,
+              name: true,
+              code: true,
+            },
+          },
+        },
+      },
+    },
   });
 
   if (!user || !user.isActive) {
@@ -156,4 +186,63 @@ export async function getCurrentUser(userId) {
   }
 
   return formatUser(user);
+}
+// Change password for authenticated user
+export async function changePassword(
+  userId,
+  currentPassword,
+  newPassword
+) {
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+  });
+
+  if (!user || !user.isActive) {
+    throw Object.assign(
+      new Error("User account not found or inactive."),
+      { status: 404 }
+    );
+  }
+
+  const passwordMatches = await bcrypt.compare(
+    currentPassword,
+    user.passwordHash
+  );
+
+  if (!passwordMatches) {
+    throw Object.assign(
+      new Error("Your current password is incorrect."),
+      { status: 400 }
+    );
+  }
+
+  const samePassword = await bcrypt.compare(
+    newPassword,
+    user.passwordHash
+  );
+
+  if (samePassword) {
+    throw Object.assign(
+      new Error("New password must be different from your current password."),
+      { status: 400 }
+    );
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, 12);
+
+  await prisma.user.update({
+    where: {
+      id: userId,
+    },
+    data: {
+      passwordHash,
+    },
+  });
+
+  return {
+    success: true,
+    message: "Your password has been changed successfully.",
+  };
 }

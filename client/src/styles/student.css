@@ -1,4 +1,7 @@
-/* Assignment Management */
+/* =====================================
+   STUDENT ASSIGNMENT MANAGEMENT
+   Teacher Panel Colour Palette
+===================================== */
 
 .student-assignments-page {
   display: flex;
@@ -15,6 +18,7 @@
 
 .student-assignments-page .page-header h1 {
   margin-bottom: 6px;
+  color: #261F5C;
 }
 
 .student-assignments-page .page-header p {
@@ -34,12 +38,14 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.04);
+  border: 1px solid #EEEAF5;
+  box-shadow: 0 3px 15px rgba(38, 31, 92, 0.05);
 }
 
 .summary-card h3 {
   margin: 0;
   font-size: 25px;
+  color: #261F5C;
 }
 
 .summary-card p {
@@ -55,10 +61,16 @@
 
 .assignment-card {
   background: white;
-  border: 1px solid #e8eaf0;
+  border: 1px solid #EAE7F2;
   border-radius: 15px;
   padding: 24px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 4px 16px rgba(38, 31, 92, 0.04);
+  transition: .2s ease;
+}
+
+.assignment-card:hover {
+  border-color: #DCC4D8;
+  box-shadow: 0 6px 20px rgba(38, 31, 92, 0.07);
 }
 
 .assignment-card-header {
@@ -71,16 +83,17 @@
 .assignment-card-header h2 {
   margin: 8px 0;
   font-size: 20px;
+  color: #261F5C;
 }
 
 .assignment-subject {
-  color: #52366F;
+  color: #B52B7A;
   font-size: 13px;
   font-weight: 600;
 }
 
 .assignment-description {
-  color: #64748b;
+  color: #64748B;
   line-height: 1.7;
   margin: 15px 0;
 }
@@ -93,23 +106,28 @@
 }
 
 .assignment-status.graded {
-  background: #dcfce7;
-  color: #15803d;
+  background: #F3E8F0;
+  color: #92245F;
 }
 
 .assignment-status.submitted {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #E9E5FF;
+  color: #51418B;
 }
 
 .assignment-status.pending {
-  background: #fef3c7;
-  color: #92400e;
+  background: #FFF3D6;
+  color: #956000;
 }
 
 .assignment-status.overdue {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: #FEE2E2;
+  color: #B91C1C;
+}
+
+.assignment-status.late {
+  background: #FFF0D6;
+  color: #A15C00;
 }
 
 .assignment-due-date {
@@ -129,25 +147,40 @@
 
 .assignment-submit-form label {
   font-weight: 600;
+  color: #261F5C;
 }
 
 .assignment-submit-form textarea {
   width: 100%;
   padding: 14px;
-  border: 1px solid #dce1e9;
+  border: 1px solid #DCD7E9;
   border-radius: 9px;
   resize: vertical;
   font: inherit;
+  color: #261F5C;
+  background: #FFFFFF;
+}
+
+.assignment-submit-form textarea:focus {
+  outline: none;
+  border-color: #B52B7A;
+  box-shadow: 0 0 0 3px rgba(181, 43, 122, 0.10);
 }
 
 .assignment-submit-form button {
   align-self: flex-start;
   padding: 11px 20px;
-  background: #52366F;
+  background: #261F5C;
   color: white;
   border: none;
   border-radius: 8px;
   cursor: pointer;
+  font-weight: 600;
+  transition: .2s ease;
+}
+
+.assignment-submit-form button:hover {
+  background: #B52B7A;
 }
 
 .assignment-submit-form button:disabled {
@@ -158,7 +191,8 @@
 .submission-details {
   margin-top: 22px;
   padding: 18px;
-  background: #f8fafc;
+  background: #F8F7FC;
+  border: 1px solid #EEEAF5;
   border-radius: 12px;
 }
 
@@ -166,7 +200,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #15803d;
+  color: #18794E;
   font-size: 14px;
 }
 
@@ -177,24 +211,26 @@
   margin-top: 20px;
   padding: 16px;
   background: white;
+  border: 1px solid #EEEAF5;
   border-radius: 10px;
 }
 
 .assignment-marks h3 {
   margin: 0 0 6px;
   font-size: 14px;
+  color: #261F5C;
 }
 
 .assignment-marks strong {
-  color: #52366F;
+  color: #B52B7A;
   font-size: 20px;
 }
 
 .assignment-feedback {
   margin-top: 16px;
   padding: 15px;
-  background: #f0fdfa;
-  border-left: 4px solid #14b8a6;
+  background: #F7EAF2;
+  border-left: 4px solid #B52B7A;
   border-radius: 8px;
 }
 
@@ -203,6 +239,7 @@
   align-items: center;
   gap: 8px;
   font-size: 14px;
+  color: #92245F;
 }
 
 .assignment-feedback p {
@@ -212,16 +249,54 @@
 
 .overdue-message {
   margin-top: 20px;
-  color: #b91c1c;
+  color: #B91C1C;
 }
 
 .empty-state {
   text-align: center;
   padding: 50px 20px;
   background: white;
+  border: 1px solid #EEEAF5;
   border-radius: 14px;
   color: #718096;
 }
+
+/* =====================================
+   ASSIGNMENT FILTERS
+===================================== */
+
+.assignment-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 22px 0;
+}
+
+.assignment-filter button {
+  border: 1px solid #DDD8E9;
+  border-radius: 25px;
+  padding: 9px 17px;
+  background: white;
+  color: #514B70;
+  cursor: pointer;
+  font-weight: 600;
+  transition: .2s ease;
+}
+
+.assignment-filter button:hover {
+  border-color: #B52B7A;
+  color: #B52B7A;
+}
+
+.assignment-filter button.active {
+  background: #261F5C;
+  color: white;
+  border-color: #261F5C;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
 
 @media (max-width: 900px) {
   .assignment-summary {

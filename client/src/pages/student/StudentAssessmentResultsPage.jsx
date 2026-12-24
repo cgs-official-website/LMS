@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../../services/api";
-import "../../styles/student-assessments.css";
+import "../../styles/student/student-assessments.css";
 
 export default function StudentAssessmentResultsPage() {
   const [results, setResults] = useState([]);

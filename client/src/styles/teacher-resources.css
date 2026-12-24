@@ -1,0 +1,367 @@
+.teacher-resources-page {
+  padding: 28px;
+  color: #26334b;
+  font-family: "Inter", sans-serif;
+}
+
+.resources-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.resources-eyebrow {
+  color: #86396e;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.resources-heading h1 {
+  margin: 8px 0;
+  font-family: "Playfair Display", serif;
+  font-size: 32px;
+}
+
+.resources-heading p,
+.resource-section-heading p {
+  color: #7d8798;
+  margin: 0;
+  font-size: 14px;
+}
+
+.resources-heading-icon {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  color: #86396e;
+  background: #f6eaf2;
+  border-radius: 17px;
+}
+
+.resource-upload-card,
+.resource-list-section {
+  background: #fff;
+  border: 1px solid #e9eaf0;
+  border-radius: 17px;
+  padding: 25px;
+  margin-bottom: 25px;
+  box-shadow: 0 5px 20px rgba(29, 53, 109, 0.04);
+}
+
+.resource-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 23px;
+}
+
+.resource-section-heading h2 {
+  margin: 0 0 7px;
+  font-size: 19px;
+  color: #1d356d;
+}
+
+.resource-section-heading > svg {
+  color: #86396e;
+}
+
+.resource-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.resource-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 19px;
+}
+
+.resource-field label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #39465d;
+}
+
+.resource-field input,
+.resource-field select,
+.resource-field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #dfe3eb;
+  border-radius: 9px;
+  outline: none;
+  font: inherit;
+  font-size: 13px;
+  background: #fff;
+  color: #26334b;
+  box-sizing: border-box;
+}
+
+.resource-field input:focus,
+.resource-field select:focus,
+.resource-field textarea:focus {
+  border-color: #86396e;
+  box-shadow: 0 0 0 3px rgba(134, 57, 110, 0.08);
+}
+
+.resource-file-picker {
+  margin: 5px 0 20px;
+}
+
+.resource-file-picker input {
+  display: none;
+}
+
+.resource-file-picker label {
+  min-height: 125px;
+  border: 2px dashed #d9c3d2;
+  border-radius: 12px;
+  background: #fcf8fb;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  color: #86396e;
+  padding: 18px;
+  text-align: center;
+}
+
+.resource-file-picker label strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.resource-file-picker label span {
+  font-size: 11px;
+  color: #81899a;
+}
+
+.resource-upload-button {
+  border: 0;
+  background: #52366f;
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.resource-upload-button:hover {
+  background: #86396e;
+}
+
+.resource-upload-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.resource-count {
+  background: #f6eaf2;
+  color: #86396e;
+  padding: 8px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.resource-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 18px;
+}
+
+.teacher-resource-card {
+  border: 1px solid #e9eaf0;
+  border-radius: 13px;
+  padding: 17px;
+  min-width: 0;
+  transition: 0.2s ease;
+}
+
+.teacher-resource-card:hover {
+  border-color: #d7b8cd;
+  box-shadow: 0 7px 20px rgba(29, 53, 109, 0.07);
+  transform: translateY(-2px);
+}
+
+.resource-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.resource-file-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: #86396e;
+  background: #f8edf4;
+  border-radius: 11px;
+}
+
+.resource-file-type {
+  font-size: 10px;
+  font-weight: 800;
+  color: #86396e;
+  background: #f8edf4;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+
+.teacher-resource-card h3 {
+  margin: 15px 0 7px;
+  font-size: 15px;
+  color: #1d356d;
+  overflow-wrap: anywhere;
+}
+
+.resource-description {
+  font-size: 12px;
+  color: #828b9c;
+  min-height: 30px;
+  overflow-wrap: anywhere;
+}
+
+.resource-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 15px 0 10px;
+}
+
+.resource-metadata span {
+  font-size: 10px;
+  color: #52366f;
+  background: #f2edf6;
+  padding: 6px 8px;
+  border-radius: 5px;
+}
+
+.resource-file-details {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  color: #8991a0;
+  padding-bottom: 14px;
+}
+
+.resource-card-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 9px;
+  border-top: 1px solid #eff0f3;
+  padding-top: 13px;
+}
+
+.resource-card-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 7px;
+  padding: 9px 12px;
+  background: #f4edf3;
+  color: #86396e;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.resource-card-actions button:first-child {
+  flex: 1;
+}
+
+.resource-card-actions .resource-delete-button {
+  background: #fff0f0;
+  color: #d04d58;
+}
+
+.resource-empty {
+  text-align: center;
+  padding: 45px 15px;
+  color: #8991a0;
+}
+
+.resource-empty svg {
+  color: #c3a5b9;
+}
+
+.resource-empty h3 {
+  color: #39465d;
+  font-size: 16px;
+}
+
+.resource-empty p {
+  font-size: 13px;
+}
+
+.resource-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  border-radius: 9px;
+  margin-bottom: 17px;
+  font-size: 13px;
+}
+
+.resource-alert.error {
+  background: #fff0f0;
+  color: #c33d4b;
+}
+
+.resource-alert.success {
+  background: #edfaf3;
+  color: #23804c;
+}
+
+.resource-loading {
+  padding: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #86396e;
+}
+
+.spin {
+  animation: resource-spin 1s linear infinite;
+}
+
+@keyframes resource-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 700px) {
+  .teacher-resources-page {
+    padding: 16px;
+  }
+
+  .resource-form-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .resource-upload-card,
+  .resource-list-section {
+    padding: 17px;
+  }
+
+  .resources-heading h1 {
+    font-size: 26px;
+  }
+}

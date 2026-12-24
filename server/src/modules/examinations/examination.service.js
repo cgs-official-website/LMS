@@ -231,16 +231,46 @@ export async function publishAssessment(userId, assessmentId) {
     );
   }
 
-  return prisma.assessment.update({
-    where: { id: assessmentId },
-    data: {
-      status: "PUBLISHED",
-      publishedAt: new Date(),
-    },
-    include: {
-      questions: {
-        orderBy: { order: "asc" },
+  return prisma.$transaction(async (tx) => {
+    const published = await tx.assessment.update({
+      where: { id: assessmentId },
+      data: {
+        status: "PUBLISHED",
+        publishedAt: new Date(),
       },
-    },
+      include: {
+        questions: {
+          orderBy: { order: "asc" },
+        },
+      },
+    });
+
+    const students = await tx.studentProfile.findMany({
+      where: {
+        sectionId: assessment.teaching.sectionId,
+      },
+      select: {
+        id: true,
+        userId: true,
+      },
+    });
+
+    if (students.length) {
+      await tx.notification.createMany({
+        data: students.map((student) => ({
+          recipientId: student.userId,
+          title: "New assessment published",
+          message:
+            `A new assessment "${assessment.title}" ` +
+            `has been published for ${assessment.teaching.subject.name}.`,
+          type: "GENERAL",
+          actionUrl: "/student/assessments",
+          dedupeKey: `assessment-published:${assessmentId}:${student.id}`,
+        })),
+        skipDuplicates: true,
+      });
+    }
+
+    return published;
   });
 }

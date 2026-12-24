@@ -9,10 +9,34 @@ import api from "../services/api";
 
 const AuthContext = createContext(null);
 
+// Supports both direct user response and { user: {...} }
+const extractUser = (response) => {
+  return response?.data?.user ?? response?.data ?? null;
+};
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // Fetch complete logged-in user details
+  const fetchCurrentUser = async () => {
+    const response = await api.get("/auth/me");
+
+    const currentUser = extractUser(response);
+
+    if (currentUser) {
+      setUser(currentUser);
+
+      localStorage.setItem(
+        "unified_lms_user",
+        JSON.stringify(currentUser)
+      );
+    }
+
+    return currentUser;
+  };
+
+  // Verify existing login session
   useEffect(() => {
     const verifySession = async () => {
       const token = localStorage.getItem("unified_lms_token");
@@ -23,13 +47,13 @@ export function AuthProvider({ children }) {
       }
 
       try {
-        const response = await api.get("/auth/me");
+        await fetchCurrentUser();
+      } catch (error) {
+        console.error("Session verification failed:", error);
 
-        // Support either { user: {...} } or a direct user response.
-        setUser(response.data.user ?? response.data);
-      } catch {
         localStorage.removeItem("unified_lms_token");
         localStorage.removeItem("unified_lms_user");
+
         setUser(null);
       } finally {
         setLoading(false);
@@ -39,30 +63,34 @@ export function AuthProvider({ children }) {
     verifySession();
   }, []);
 
+  // Login
   const login = async (email, password) => {
     const response = await api.post("/auth/login", {
       email,
       password,
     });
 
-    const { token, user } = response.data;
+    const { token } = response.data;
 
     localStorage.setItem("unified_lms_token", token);
-    localStorage.setItem("unified_lms_user", JSON.stringify(user));
 
-    setUser(user);
+    // Fetch complete user profile, including institution details
+    const currentUser = await fetchCurrentUser();
 
-    return user;
+    return currentUser;
   };
 
+  // Register
   const register = async (formData) => {
     const response = await api.post("/auth/register", formData);
     return response.data;
   };
 
+  // Logout
   const logout = () => {
     localStorage.removeItem("unified_lms_token");
     localStorage.removeItem("unified_lms_user");
+
     setUser(null);
   };
 
@@ -74,6 +102,7 @@ export function AuthProvider({ children }) {
         login,
         register,
         logout,
+        fetchCurrentUser,
         isAuthenticated: Boolean(user),
       }}
     >

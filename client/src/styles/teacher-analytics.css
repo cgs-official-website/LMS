@@ -1,0 +1,283 @@
+.teacher-analytics {
+  padding: 30px;
+  color: #28243d;
+}
+
+.analytics-heading {
+  margin-bottom: 28px;
+}
+
+.analytics-eyebrow {
+  color: #86396e;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.analytics-heading h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 32px;
+  margin: 8px 0;
+}
+
+.analytics-heading p,
+.analytics-section-heading p,
+.attendance-section p {
+  color: #858296;
+  font-size: 13px;
+}
+
+.analytics-card-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 17px;
+  margin-bottom: 25px;
+}
+
+.analytics-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: white;
+  padding: 20px;
+  border-radius: 13px;
+  border: 1px solid #eeeaf3;
+  box-shadow: 0 4px 15px rgba(40, 30, 70, 0.04);
+}
+
+.analytics-icon {
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  border-radius: 12px;
+}
+
+.analytics-icon.purple {
+  background: #f0eafa;
+  color: #52366f;
+}
+
+.analytics-icon.blue {
+  background: #eaf4fb;
+  color: #4185a8;
+}
+
+.analytics-icon.pink {
+  background: #fceaf2;
+  color: #c23e73;
+}
+
+.analytics-icon.orange {
+  background: #fff1e5;
+  color: #d28b42;
+}
+
+.analytics-icon.green {
+  background: #e8f6ed;
+  color: #38845b;
+}
+
+.analytics-card p {
+  color: #858296;
+  font-size: 12px;
+  margin-bottom: 7px;
+}
+
+.analytics-card h2 {
+  font-size: 23px;
+}
+
+.analytics-section {
+  background: white;
+  border: 1px solid #eeeaf3;
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 22px;
+  box-shadow: 0 4px 15px rgba(40, 30, 70, 0.04);
+}
+
+.analytics-section-heading {
+  margin-bottom: 24px;
+}
+
+.analytics-section-heading h2,
+.attendance-section h2 {
+  font-size: 19px;
+  margin-bottom: 6px;
+}
+
+.analytics-performance-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.performance-box {
+  padding: 20px;
+  background: #faf9fc;
+  border-radius: 12px;
+}
+
+.performance-box span {
+  color: #858296;
+  font-size: 13px;
+}
+
+.performance-box h2 {
+  font-size: 27px;
+  margin: 12px 0;
+}
+
+.performance-track {
+  height: 7px;
+  background: #e9e4ef;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.performance-track div {
+  height: 100%;
+  background: #52366f;
+  border-radius: 10px;
+}
+
+.assessment-track div {
+  background: #c23e73;
+}
+
+.overall-track div {
+  background: #469b78;
+}
+
+.attendance-summary {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+  margin-top: 22px;
+}
+
+.attendance-percentage {
+  font-size: 40px;
+  font-weight: 700;
+  color: #52366f;
+}
+
+.attendance-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 25px;
+  color: #77758a;
+  font-size: 13px;
+}
+
+.attendance-details div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.present-dot,
+.absent-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #469b78;
+}
+
+.absent-dot {
+  background: #c23e73;
+}
+
+.analytics-chart {
+  width: 100%;
+  margin-bottom: 25px;
+}
+
+.subject-performance-table {
+  overflow-x: auto;
+}
+
+.subject-performance-table table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+.subject-performance-table th,
+.subject-performance-table td {
+  padding: 15px 12px;
+  text-align: left;
+  border-bottom: 1px solid #f0edf4;
+  font-size: 13px;
+}
+
+.subject-performance-table th {
+  color: #858296;
+  font-weight: 600;
+  background: #faf9fc;
+}
+
+.subject-performance-table td small {
+  display: block;
+  margin-top: 5px;
+  color: #9996a8;
+}
+
+.subject-score {
+  color: #38845b;
+  font-weight: 700;
+}
+
+.analytics-loading,
+.analytics-error,
+.analytics-no-data {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  color: #858296;
+}
+
+.analytics-error h3 {
+  color: #28243d;
+}
+
+.analytics-spinner {
+  animation: analytics-spin 1s linear infinite;
+}
+
+@keyframes analytics-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 1100px) {
+  .analytics-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .teacher-analytics {
+    padding: 18px;
+  }
+
+  .analytics-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .analytics-performance-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .attendance-summary {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
+  }
+}

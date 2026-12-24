@@ -6,7 +6,7 @@ function httpError(message, status) {
 }
 
 // Every query in this module is limited to the admin's own institution
-async function getInstitutionId(userId) {
+export async function getInstitutionId(userId) {
   const admin = await prisma.institutionAdminProfile.findUnique({
     where: { userId },
     select: { institutionId: true },

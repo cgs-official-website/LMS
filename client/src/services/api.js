@@ -1,10 +1,8 @@
+
 import axios from "axios";
 
 const api = axios.create({
   baseURL: "/api",
-  headers: {
-    "Content-Type": "application/json",
-  },
 });
 
 api.interceptors.request.use((config) => {
@@ -12,6 +10,13 @@ api.interceptors.request.use((config) => {
 
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  // Let the browser/Axios set the multipart boundary for file uploads.
+  if (config.data instanceof FormData) {
+    delete config.headers["Content-Type"];
+  } else if (config.data !== undefined) {
+    config.headers["Content-Type"] = "application/json";
   }
 
   return config;

@@ -1,0 +1,271 @@
+.ssl-page {
+  padding: 27px;
+  color: #29365f;
+}
+/* =====================================
+   ADDITIONAL LEARNING - COMMON PAGE HEADER
+===================================== */
+
+.ssl-header {
+  min-height: 175px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px 32px;
+  margin-bottom: 25px;
+
+  border: 1px solid #EAE2EE;
+  border-radius: 17px;
+
+  background: linear-gradient(
+    115deg,
+    #F0EDF6,
+    #F9F6FA 65%,
+    #F9EDF3
+  );
+
+  color: #1D356D;
+}
+
+.ssl-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+
+  color: #86396E;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.ssl-header h1 {
+  margin: 0;
+  color: #1D356D;
+
+  font-family: var(--font-heading, "Playfair Display", serif);
+  font-size: clamp(25px, 3vw, 33px);
+  font-weight: 700;
+}
+
+.ssl-header p {
+  max-width: 560px;
+  margin: 9px 0 0;
+
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.ssl-header-icon {
+  width: 85px;
+  height: 85px;
+
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+
+  border-radius: 24px;
+  background: #FFFFFF;
+  color: #C23E73;
+
+  box-shadow: 0 8px 25px rgba(134, 57, 110, 0.10);
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+  .ssl-header {
+    min-height: auto;
+    padding: 22px;
+  }
+
+  .ssl-header-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 17px;
+  }
+}
+
+@media (max-width: 420px) {
+  .ssl-header-icon {
+    display: none;
+  }
+}
+
+.ssl-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 430px;
+  padding: 0 14px;
+  background: white;
+  border: 1px solid #e9e5ef;
+  border-radius: 10px;
+  margin-bottom: 22px;
+  color: #9297aa;
+}
+
+.ssl-search input {
+  width: 100%;
+  border: 0;
+  outline: none;
+  padding: 13px 0;
+}
+
+.ssl-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 19px;
+}
+
+.ssl-card {
+  background: white;
+  border: 1px solid #eeeaf3;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.ssl-image {
+  height: 145px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #ece8f7, #f8e8f1);
+  color: #75429a;
+  position: relative;
+  overflow: hidden;
+}
+
+.ssl-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ssl-image span {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: white;
+  color: #86396e;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.ssl-card-body {
+  padding: 17px;
+}
+
+.ssl-card-body h3 {
+  color: #26365e;
+  font-size: 16px;
+  margin: 0 0 9px;
+}
+
+.ssl-card-body p {
+  min-height: 50px;
+  color: #9297a9;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.ssl-details {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 10px;
+  color: #9297a9;
+  margin: 15px 0;
+}
+
+.ssl-enrol,
+.ssl-enrolled {
+  width: 100%;
+  padding: 11px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ssl-enrol {
+  background: #86396e;
+  color: white;
+  cursor: pointer;
+}
+
+.ssl-enrol:disabled {
+  background: #dedbe4;
+  color: #777;
+  cursor: not-allowed;
+}
+
+.ssl-enrolled {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: #e6f5ed;
+  color: #27845d;
+}
+
+.ssl-message {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  font-size: 12px;
+}
+
+.ssl-message.success {
+  background: #eaf7ef;
+  color: #27845d;
+}
+
+.ssl-message.error {
+  background: #ffedf0;
+  color: #bd5263;
+}
+
+.ssl-empty,
+.ssl-loading {
+  padding: 55px 20px;
+  text-align: center;
+  color: #9297a9;
+}
+
+.ssl-empty h3 {
+  color: #344065;
+}
+
+.ssl-empty p {
+  font-size: 13px;
+}
+
+@media (max-width: 950px) {
+  .ssl-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .ssl-page {
+    padding: 15px;
+  }
+
+  .ssl-header {
+    padding: 20px;
+  }
+
+  .ssl-header-icon {
+    display: none;
+  }
+
+  .ssl-grid {
+    grid-template-columns: 1fr;
+  }
+}

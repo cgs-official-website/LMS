@@ -642,3 +642,944 @@
     padding: 10px;
   }
 }
+/* =====================================
+   FORMAL WEEKLY TEACHER TIMETABLE
+===================================== */
+
+.timetable-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin: 22px 0;
+}
+
+.timetable-summary > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  background: var(--teacher-card, #fff);
+  border: 1px solid var(--teacher-border, #e6e9f0);
+  border-radius: 14px;
+}
+
+.timetable-summary > div > svg {
+  color: #52366f;
+}
+
+.timetable-summary strong,
+.timetable-summary span {
+  display: block;
+}
+
+.timetable-summary strong {
+  font-size: 23px;
+}
+
+.timetable-summary span {
+  margin-top: 3px;
+  color: var(--teacher-muted, #778198);
+  font-size: 13px;
+}
+
+.timetable-grid-card {
+  padding: 22px;
+  background: var(--teacher-card, #fff);
+  border: 1px solid var(--teacher-border, #e6e9f0);
+  border-radius: 16px;
+}
+
+.timetable-grid-heading {
+  margin-bottom: 20px;
+}
+
+.timetable-grid-heading h2 {
+  margin: 0 0 5px;
+}
+
+.timetable-grid-heading p {
+  margin: 0;
+  color: var(--teacher-muted, #778198);
+}
+
+.timetable-scroll {
+  overflow-x: auto;
+}
+
+.formal-timetable {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: separate;
+  border-spacing: 5px;
+}
+
+.formal-timetable th {
+  padding: 14px 10px;
+  background: #1d356d;
+  color: #fff;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  border-radius: 7px;
+}
+
+.formal-timetable td {
+  min-width: 110px;
+  padding: 8px;
+  text-align: center;
+  background: var(--teacher-hover, #f0f2f8);
+  border: 1px solid var(--teacher-border, #e6e9f0);
+  border-radius: 8px;
+  vertical-align: middle;
+}
+
+.formal-timetable .timetable-time {
+  min-width: 120px;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.timetable-time span {
+  display: block;
+  margin: 3px 0;
+  color: var(--teacher-muted, #778198);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.timetable-period {
+  position: relative;
+  min-height: 88px;
+  padding: 12px 7px;
+  background: rgba(82, 54, 111, 0.11);
+  border-left: 3px solid #52366f;
+  border-radius: 6px;
+  text-align: left;
+}
+
+.timetable-period strong,
+.timetable-period span {
+  display: block;
+}
+
+.timetable-period strong {
+  font-size: 12px;
+  color: var(--teacher-text, #253047);
+}
+
+.timetable-period span {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--teacher-muted, #778198);
+}
+
+.timetable-period small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 7px;
+  font-size: 10px;
+  color: var(--teacher-muted, #778198);
+}
+
+.timetable-period button {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  border: 0;
+  background: transparent;
+  color: #c23e73;
+  cursor: pointer;
+}
+
+.timetable-free {
+  color: var(--teacher-muted, #778198);
+  font-size: 11px;
+}
+
+@media (max-width: 700px) {
+  .timetable-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .timetable-grid-card {
+    padding: 12px;
+  }
+}
+/* =========================================
+   STUDENT ATTENDANCE
+========================================= */
+
+.student-attendance-page {
+  color: var(--teacher-text, #25243a);
+}
+
+.attendance-page-heading {
+  align-items: center;
+}
+
+.attendance-refresh-button {
+  flex-shrink: 0;
+}
+
+.attendance-spinning {
+  animation: attendance-spin 1s linear infinite;
+}
+
+@keyframes attendance-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ALERTS */
+
+.attendance-warning-panel,
+.attendance-success-panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 19px 21px;
+  margin-bottom: 24px;
+  border-radius: 13px;
+}
+
+.attendance-warning-panel {
+  color: #8b4c12;
+  background: #fff7e8;
+  border: 1px solid #f2d8a8;
+}
+
+.attendance-warning-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.attendance-warning-panel h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.attendance-warning-panel p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.attendance-warning-subjects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.attendance-warning-subjects span {
+  padding: 6px 10px;
+  color: #9b4e18;
+  background: #ffebc8;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.attendance-success-panel {
+  align-items: center;
+  color: #176c49;
+  background: #e9f8ef;
+  border: 1px solid #c5ebd2;
+  font-size: 13px;
+}
+
+/* SUMMARY */
+
+.attendance-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin: 25px 0 34px;
+}
+
+.attendance-summary-card {
+  min-width: 0;
+  padding: 21px;
+  background: var(--teacher-card, #ffffff);
+  border: 1px solid var(--teacher-border, #eceaf0);
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(29, 53, 109, 0.045);
+}
+
+.attendance-summary-icon {
+  width: 43px;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 15px;
+  color: #52366f;
+  background: #eee8f4;
+  border-radius: 12px;
+}
+
+.attendance-present-icon {
+  color: #168354;
+  background: #e6f7ee;
+}
+
+.attendance-absent-icon {
+  color: #c23e55;
+  background: #fff0f1;
+}
+
+.attendance-summary-card > span {
+  display: block;
+  color: var(--teacher-muted, #858394);
+  font-size: 13px;
+}
+
+.attendance-summary-card > strong {
+  display: block;
+  margin-top: 7px;
+  color: var(--teacher-text, #1d356d);
+  font-size: 28px;
+  font-weight: 750;
+}
+
+.attendance-summary-card > strong.attendance-good {
+  color: #168354;
+}
+
+.attendance-summary-card > strong.attendance-average {
+  color: #b47b17;
+}
+
+.attendance-summary-card > strong.attendance-low {
+  color: #c23e55;
+}
+
+/* SECTION HEADINGS */
+
+.attendance-content-section {
+  margin-top: 35px;
+}
+
+.attendance-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 19px;
+}
+
+.attendance-section-heading h2 {
+  margin: 0;
+  color: var(--teacher-text, #1d356d);
+  font-size: 21px;
+}
+
+.attendance-section-heading p {
+  margin: 6px 0 0;
+  color: var(--teacher-muted, #858394);
+  font-size: 13px;
+}
+
+.attendance-section-count {
+  padding: 8px 13px;
+  color: #52366f;
+  background: #eee8f4;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* SUBJECT CARDS */
+
+.attendance-subject-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.attendance-subject-card {
+  min-width: 0;
+  padding: 22px;
+  background: var(--teacher-card, #ffffff);
+  border: 1px solid var(--teacher-border, #eceaf0);
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(29, 53, 109, 0.04);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.attendance-subject-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(29, 53, 109, 0.08);
+}
+
+.attendance-subject-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.attendance-subject-icon {
+  width: 43px;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #52366f;
+  background: #eee8f4;
+  border-radius: 12px;
+}
+
+.attendance-subject-title h3 {
+  margin: 0;
+  color: var(--teacher-text, #1d356d);
+  font-size: 16px;
+}
+
+.attendance-subject-title span {
+  display: block;
+  margin-top: 5px;
+  color: var(--teacher-muted, #858394);
+  font-size: 11px;
+}
+
+.attendance-subject-percentage-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.attendance-subject-percentage-row > span {
+  color: var(--teacher-muted, #858394);
+  font-size: 12px;
+}
+
+.attendance-percentage {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.attendance-good {
+  color: #168354;
+}
+
+.attendance-average {
+  color: #b47b17;
+}
+
+.attendance-low {
+  color: #c23e55;
+}
+
+.attendance-progress {
+  height: 8px;
+  overflow: hidden;
+  background: var(--teacher-hover, #f0edf4);
+  border-radius: 20px;
+}
+
+.attendance-progress > div {
+  height: 100%;
+  background: linear-gradient(90deg, #1d356d, #52366f, #86396e);
+  border-radius: inherit;
+  transition: width 0.4s ease;
+}
+
+.attendance-subject-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 19px;
+}
+
+.attendance-subject-stats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--teacher-muted, #77778a);
+  font-size: 12px;
+}
+
+.attendance-subject-stats span:first-child svg {
+  color: #168354;
+}
+
+.attendance-subject-stats span:last-child svg {
+  color: #c23e55;
+}
+
+.attendance-subject-stats strong {
+  color: var(--teacher-text, #25243a);
+}
+
+.attendance-subject-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 15px;
+  margin-top: 17px;
+  border-top: 1px solid var(--teacher-border, #eceaf0);
+}
+
+.attendance-teacher-info {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--teacher-muted, #77778a);
+  font-size: 12px;
+}
+
+.attendance-subject-footer button {
+  padding: 7px 10px;
+  color: #52366f;
+  background: #eee8f4;
+  border: none;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.attendance-subject-footer button:hover {
+  color: #ffffff;
+  background: #52366f;
+}
+
+/* MONTHLY CALENDAR */
+
+.attendance-calendar-card {
+  padding: 23px;
+  background: var(--teacher-card, #ffffff);
+  border: 1px solid var(--teacher-border, #eceaf0);
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(29, 53, 109, 0.04);
+}
+
+.attendance-calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.attendance-calendar-header > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #52366f;
+}
+
+.attendance-calendar-header h3 {
+  margin: 0;
+  color: var(--teacher-text, #1d356d);
+  font-size: 17px;
+}
+
+.attendance-calendar-navigation {
+  display: flex;
+  gap: 8px;
+}
+
+.attendance-calendar-navigation button {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #52366f;
+  background: #eee8f4;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.attendance-calendar-navigation button:hover {
+  color: #ffffff;
+  background: #52366f;
+}
+
+.attendance-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.attendance-calendar-weekday {
+  padding: 10px 4px;
+  color: var(--teacher-muted, #858394);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.attendance-calendar-day {
+  min-height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 3px;
+  border: 1px solid var(--teacher-border, #eceaf0);
+  border-radius: 9px;
+  color: var(--teacher-text, #25243a);
+  font-size: 13px;
+}
+
+.attendance-calendar-day > span {
+  font-weight: 750;
+}
+
+.attendance-calendar-day small {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.calendar-present {
+  color: #176c49;
+  background: #e9f8ef;
+  border-color: #c5ebd2;
+}
+
+.calendar-absent {
+  color: #b62f49;
+  background: #fff0f1;
+  border-color: #f2cbd1;
+}
+
+.calendar-mixed {
+  color: #8a5c0c;
+  background: #fff7e8;
+  border-color: #f2d8a8;
+}
+
+.calendar-blank {
+  visibility: hidden;
+}
+
+.attendance-calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 17px;
+  margin-top: 22px;
+}
+
+.attendance-calendar-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--teacher-muted, #77778a);
+  font-size: 11px;
+}
+
+.attendance-calendar-legend i {
+  width: 10px;
+  height: 10px;
+  display: inline-block;
+  border-radius: 3px;
+}
+
+.legend-present {
+  background: #48b77e;
+}
+
+.legend-absent {
+  background: #d85b70;
+}
+
+.legend-mixed {
+  background: #d8a53f;
+}
+
+.legend-no-record {
+  background: #dcd8e3;
+}
+
+.attendance-calendar-note {
+  margin: 17px 0 0;
+  color: var(--teacher-muted, #858394);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* FILTERS */
+
+.attendance-filter-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 15px;
+  padding: 18px;
+  margin-bottom: 18px;
+  background: var(--teacher-card, #ffffff);
+  border: 1px solid var(--teacher-border, #eceaf0);
+  border-radius: 12px;
+}
+
+.attendance-filter-field {
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.attendance-filter-field label {
+  color: var(--teacher-text, #34334a);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.attendance-filter-field select {
+  min-height: 40px;
+  padding: 0 12px;
+  color: var(--teacher-text, #29283b);
+  background: var(--teacher-card, #ffffff);
+  border: 1px solid var(--teacher-border, #dedbe6);
+  border-radius: 8px;
+  outline: none;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.attendance-filter-field select:focus {
+  border-color: #52366f;
+  box-shadow: 0 0 0 3px rgba(82, 54, 111, 0.1);
+}
+
+.attendance-record-count {
+  margin-left: auto;
+  padding: 10px 13px;
+  color: #52366f;
+  background: #eee8f4;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* HISTORY TABLE */
+
+.attendance-history-table-wrapper {
+  overflow-x: auto;
+  background: var(--teacher-card, #ffffff);
+  border: 1px solid var(--teacher-border, #eceaf0);
+  border-radius: 12px;
+}
+
+.attendance-history-table {
+  min-width: 750px;
+}
+
+.attendance-history-table th {
+  white-space: nowrap;
+}
+
+.attendance-history-table td {
+  vertical-align: middle;
+}
+
+.attendance-table-subject strong,
+.attendance-table-subject small {
+  display: block;
+}
+
+.attendance-table-subject strong {
+  color: var(--teacher-text, #25243a);
+  font-size: 13px;
+}
+
+.attendance-table-subject small {
+  margin-top: 4px;
+  color: var(--teacher-muted, #858394);
+  font-size: 10px;
+}
+
+.attendance-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.attendance-status.present {
+  color: #176c49;
+  background: #e7f7ee;
+}
+
+.attendance-status.absent {
+  color: #b62f49;
+  background: #fff0f1;
+}
+
+.attendance-catchup-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.catchup-sent {
+  color: #168354;
+}
+
+.catchup-pending {
+  color: #b47b17;
+}
+
+.attendance-no-catchup {
+  color: var(--teacher-muted, #858394);
+}
+
+/* CATCH-UP INFORMATION */
+
+.attendance-catchup-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px;
+  margin-top: 30px;
+  background: #f1edf8;
+  border: 1px solid #e2d8f0;
+  border-radius: 13px;
+}
+
+.attendance-catchup-info > div {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: #52366f;
+  background: #ffffff;
+  border-radius: 11px;
+}
+
+.attendance-catchup-info h3 {
+  margin: 0;
+  color: #1d356d;
+  font-size: 14px;
+}
+
+.attendance-catchup-info p {
+  margin: 6px 0 0;
+  color: #77778a;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+  .attendance-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .attendance-page-heading {
+    align-items: flex-start;
+  }
+
+  .attendance-subject-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .attendance-filter-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .attendance-filter-field {
+    width: 100%;
+  }
+
+  .attendance-record-count {
+    width: fit-content;
+    margin-left: 0;
+  }
+
+  .attendance-calendar-card {
+    padding: 14px;
+  }
+
+  .attendance-calendar-grid {
+    gap: 4px;
+  }
+
+  .attendance-calendar-day {
+    min-height: 58px;
+    font-size: 11px;
+  }
+
+  .attendance-calendar-day small {
+    font-size: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .attendance-summary-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .attendance-summary-card {
+    padding: 14px;
+  }
+
+  .attendance-summary-card > strong {
+    font-size: 23px;
+  }
+
+  .attendance-summary-icon {
+    width: 37px;
+    height: 37px;
+  }
+
+  .attendance-page-heading {
+    flex-direction: column;
+  }
+
+  .attendance-refresh-button {
+    width: 100%;
+  }
+
+  .attendance-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .attendance-calendar-weekday {
+    font-size: 10px;
+  }
+
+  .attendance-calendar-day {
+    min-height: 49px;
+  }
+
+  .attendance-calendar-legend {
+    gap: 10px;
+  }
+
+  .attendance-warning-panel {
+    padding: 14px;
+  }
+
+  .attendance-subject-card {
+    padding: 16px;
+  }
+}

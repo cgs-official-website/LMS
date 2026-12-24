@@ -4,19 +4,25 @@ import {
   loginController,
   registerController,
   meController,
+  changePasswordController,
 } from "./auth.controller.js";
 
 import { authenticate } from "../../middleware/authMiddleware.js";
+import { authorize } from "../../middleware/roleMiddleware.js";
 
 const router = Router();
 
-// User registration
 router.post("/register", registerController);
-
-// User login
 router.post("/login", loginController);
 
-// Get logged-in user
 router.get("/me", authenticate, meController);
+
+// Change password – authenticated students only
+router.put(
+  "/change-password",
+  authenticate,
+  authorize("STUDENT"),
+  changePasswordController
+);
 
 export default router;

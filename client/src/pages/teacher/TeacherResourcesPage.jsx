@@ -1,72 +1,79 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
-  BookOpenText,
   Upload,
-  Search,
   FileText,
-  Layers3,
-  School,
-  Sparkles,
-  RefreshCw,
-  CheckCircle2,
-  AlertCircle,
-  X,
+  Download,
+  Trash2,
   BookOpen,
-  Brain,
+  RefreshCw,
+  AlertCircle,
+  CheckCircle2,
+  File,
 } from "lucide-react";
 
 import api from "../../services/api";
 
-import "../../styles/teacher/teacher-ai.css";
-import "../../styles/teacher/teacher-enhanced.css";
+import "../../styles/teacher-resources.css";
 
-const messageOf = (e) =>
-  e.response?.data?.message || e.message || "Something went wrong";
+const messageOf = (error) =>
+  error.response?.data?.message ||
+  error.message ||
+  "Something went wrong.";
+
+const formatSize = (bytes) => {
+  if (!bytes) return "0 KB";
+
+  return bytes >= 1024 * 1024
+    ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+    : `${(bytes / 1024).toFixed(1)} KB`;
+};
+
+const formatDate = (date) =>
+  new Date(date).toLocaleDateString();
 
 export default function TeacherResourcesPage() {
   const [classes, setClasses] = useState([]);
   const [resources, setResources] = useState([]);
 
-  const [resource, setResource] = useState({
+  const [form, setForm] = useState({
     teachingId: "",
     title: "",
-    text: "",
+    description: "",
   });
 
-  const [search, setSearch] = useState("");
+  const [file, setFile] = useState(null);
 
-  const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
-
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  async function load() {
-    const [classRes, resourceRes] = await Promise.all([
-      api.get("/teacher/classes"),
-      api.get("/teacher/ai/resources"),
-    ]);
+  async function loadData() {
+    const [classResponse, resourceResponse] =
+      await Promise.all([
+        api.get("/teacher/classes"),
+        api.get("/teacher/ai/resources"),
+      ]);
 
-    setClasses(classRes.data);
-    setResources(resourceRes.data);
+    setClasses(classResponse.data);
+    setResources(resourceResponse.data);
 
-    const first = classRes.data[0]?.assignmentId || "";
-
-    setResource((v) => ({
-      ...v,
-      teachingId: v.teachingId || first,
+    setForm((previous) => ({
+      ...previous,
+      teachingId:
+        previous.teachingId ||
+        classResponse.data[0]?.assignmentId ||
+        "",
     }));
   }
 
   useEffect(() => {
     async function initialize() {
       try {
-        setLoading(true);
-        setError("");
-        await load();
-      } catch (e) {
-        setError(messageOf(e));
+        await loadData();
+      } catch (error) {
+        setError(messageOf(error));
       } finally {
         setLoading(false);
       }
@@ -75,501 +82,380 @@ export default function TeacherResourcesPage() {
     initialize();
   }, []);
 
-  async function saveResource(e) {
-    e.preventDefault();
+  async function handleUpload(event) {
+    event.preventDefault();
 
-    setBusy(true);
     setError("");
     setNotice("");
 
+    if (!file) {
+      setError("Please select a resource file.");
+      return;
+    }
+
+    if (!form.teachingId) {
+      setError("Please select your assigned class.");
+      return;
+    }
+
+    const data = new FormData();
+
+    data.append("file", file);
+    data.append("teachingId", form.teachingId);
+    data.append("title", form.title);
+    data.append("description", form.description);
+
     try {
-      const { data } = await api.post(
-        "/teacher/ai/resources",
-        resource
+      setUploading(true);
+
+      await api.post(
+        "/teacher/ai/resources/upload",
+        data
       );
 
-      setNotice(
-        `Resource successfully indexed! ${data.chunks} searchable text chunks created.`
-      );
+      setNotice("Resource uploaded successfully.");
 
-      setResource((v) => ({
-        ...v,
+      setFile(null);
+
+      setForm((previous) => ({
+        ...previous,
         title: "",
-        text: "",
+        description: "",
       }));
 
-      await load();
+      event.target.reset();
 
-    } catch (e) {
-      setError(messageOf(e));
+      await loadData();
+    } catch (error) {
+      setError(messageOf(error));
     } finally {
-      setBusy(false);
+      setUploading(false);
     }
   }
 
-  const totalChunks = useMemo(
-    () =>
-      resources.reduce(
-        (total, item) => total + (Number(item.chunkCount) || 0),
-        0
-      ),
-    [resources]
-  );
+  async function downloadResource(resource) {
+    try {
+      const response = await api.get(
+        `/teacher/ai/resources/${resource.id}/download`,
+        { responseType: "blob" }
+      );
 
-  const totalClasses = useMemo(
-    () =>
-      new Set(
-        resources.map(
-          (item) => `${item.className}-${item.section}`
-        )
-      ).size,
-    [resources]
-  );
+      const url = window.URL.createObjectURL(
+        new Blob([response.data])
+      );
 
-  const filteredResources = resources.filter((item) =>
-    [
-      item.title,
-      item.subject,
-      item.className,
-      item.section,
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase()
-      .includes(search.toLowerCase())
-  );
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = resource.originalName;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      setError(messageOf(error));
+    }
+  }
+
+  async function deleteResource(resource) {
+    const confirmed = window.confirm(
+      `Delete "${resource.title}"?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await api.delete(
+        `/teacher/ai/resources/${resource.id}`
+      );
+
+      setNotice("Resource deleted successfully.");
+
+      await loadData();
+    } catch (error) {
+      setError(messageOf(error));
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="resource-loading">
+        <RefreshCw className="spin" size={22} />
+        Loading resources...
+      </div>
+    );
+  }
 
   return (
-    <main className="teacher-enhanced">
+    <main className="teacher-resources-page">
 
-      {/* PAGE HEADER */}
-
-      <header className="enhanced-page-header">
-
+      <header className="resources-heading">
         <div>
-          <span className="enhanced-eyebrow">
-            TEACHING RESOURCES
+          <span className="resources-eyebrow">
+            TEACHING MATERIALS
           </span>
 
           <h1>Learning Resources</h1>
 
           <p>
-            Organize your learning materials and empower
-            EduAI with your teaching content.
+            Upload and manage learning materials
+            for your assigned classes.
           </p>
         </div>
 
-        <div className="enhanced-header-icon">
-          <BookOpenText size={32} />
+        <div className="resources-heading-icon">
+          <BookOpen size={28} />
         </div>
-
       </header>
 
-
-      {/* STATISTICS */}
-
-      <section className="resource-stat-grid">
-
-        <div className="resource-stat-card">
-          <div className="resource-stat-icon purple">
-            <FileText size={23} />
-          </div>
-
-          <div>
-            <span>Total Resources</span>
-            <h2>{resources.length}</h2>
-            <small>Available learning materials</small>
-          </div>
-        </div>
-
-        <div className="resource-stat-card">
-          <div className="resource-stat-icon blue">
-            <Layers3 size={23} />
-          </div>
-
-          <div>
-            <span>Indexed Chunks</span>
-            <h2>{totalChunks}</h2>
-            <small>Searchable text segments</small>
-          </div>
-        </div>
-
-        <div className="resource-stat-card">
-          <div className="resource-stat-icon berry">
-            <School size={23} />
-          </div>
-
-          <div>
-            <span>Classes Covered</span>
-            <h2>{totalClasses}</h2>
-            <small>Classes with resources</small>
-          </div>
-        </div>
-
-        <div className="resource-stat-card">
-          <div className="resource-stat-icon gold">
-            <Brain size={23} />
-          </div>
-
-          <div>
-            <span>AI Knowledge Base</span>
-            <h2>{resources.length > 0 ? "Active" : "Ready"}</h2>
-            <small>Resource indexing status</small>
-          </div>
-        </div>
-
-      </section>
-
-
-      {/* NOTIFICATIONS */}
-
       {error && (
-        <div className="enhanced-alert error">
+        <div className="resource-alert error">
           <AlertCircle size={18} />
-          <span>{error}</span>
-
-          <button onClick={() => setError("")}>
-            <X size={16} />
-          </button>
+          {error}
         </div>
       )}
 
       {notice && (
-        <div className="enhanced-alert success">
+        <div className="resource-alert success">
           <CheckCircle2 size={18} />
-          <span>{notice}</span>
-
-          <button onClick={() => setNotice("")}>
-            <X size={16} />
-          </button>
+          {notice}
         </div>
       )}
 
+      <section className="resource-upload-card">
 
-      {/* RAG INFORMATION BANNER */}
-
-      <section className="rag-information-banner">
-
-        <div className="rag-banner-icon">
-          <Sparkles size={25} />
-        </div>
-
-        <div>
-          <h3>Power your EduAI Assistant</h3>
-
-          <p>
-            Add your teaching materials to help EduAI provide
-            answers based on your uploaded learning content.
-            Your text is divided into searchable chunks for RAG retrieval.
-          </p>
-        </div>
-
-      </section>
-
-
-      {/* ADD RESOURCE */}
-
-      <section className="enhanced-card">
-
-        <div className="enhanced-section-heading">
-
-          <div className="enhanced-heading-icon">
-            <Upload size={21} />
-          </div>
-
+        <div className="resource-section-heading">
           <div>
-            <h2>Add Learning Resource</h2>
-
+            <h2>Upload New Resource</h2>
             <p>
-              Add notes, textbook content and study materials.
+              Share study materials with students
+              in your assigned class.
             </p>
           </div>
 
+          <Upload size={23} />
         </div>
 
+        <form onSubmit={handleUpload}>
 
-        {loading ? (
+          <div className="resource-form-grid">
 
-          <div className="enhanced-loading">
-            <RefreshCw className="spin" size={23} />
-            Loading your classes and resources...
-          </div>
-
-        ) : (
-
-          <form
-            className="enhanced-resource-form"
-            onSubmit={saveResource}
-          >
-
-            <div className="enhanced-form-group">
-
-              <label>
-                Class and Subject
-                <span>*</span>
-              </label>
+            <div className="resource-field">
+              <label>Subject and Class</label>
 
               <select
-                required
-                value={resource.teachingId}
-                onChange={(e) =>
-                  setResource({
-                    ...resource,
-                    teachingId: e.target.value,
+                value={form.teachingId}
+                onChange={(event) =>
+                  setForm({
+                    ...form,
+                    teachingId: event.target.value,
                   })
                 }
-                disabled={!classes.length}
+                required
               >
-
                 <option value="">
-                  Select class and subject
+                  Select assigned class
                 </option>
 
-                {classes.map((c) => (
+                {classes.map((item) => (
                   <option
-                    key={c.assignmentId}
-                    value={c.assignmentId}
+                    key={item.assignmentId}
+                    value={item.assignmentId}
                   >
-                    {c.subject} · {c.className} {c.section}
+                    {item.subject} · {item.className}{" "}
+                    {item.section}
                   </option>
                 ))}
-
               </select>
-
             </div>
 
-
-            <div className="enhanced-form-group">
-
-              <label>
-                Resource Title
-                <span>*</span>
-              </label>
+            <div className="resource-field">
+              <label>Resource Title</label>
 
               <input
-                required
-                value={resource.title}
-                onChange={(e) =>
-                  setResource({
-                    ...resource,
-                    title: e.target.value,
+                type="text"
+                placeholder="Example: Chapter 1 Notes"
+                value={form.title}
+                onChange={(event) =>
+                  setForm({
+                    ...form,
+                    title: event.target.value,
                   })
                 }
-                placeholder="Example: DBMS Unit 2 - Normalization"
-              />
-
-            </div>
-
-
-            <div className="enhanced-form-group full-width">
-
-              <div className="enhanced-label-row">
-
-                <label>
-                  Learning Material
-                  <span>*</span>
-                </label>
-
-                <small>
-                  Paste your extracted PDF or textbook content
-                </small>
-
-              </div>
-
-              <textarea
                 required
-                rows="9"
-                value={resource.text}
-                onChange={(e) =>
-                  setResource({
-                    ...resource,
-                    text: e.target.value,
-                  })
-                }
-                placeholder="Paste your learning material here...
-
-Example:
-
-Unit 2 - Database Management Systems
-
-Normalization is the process of organizing data
-in a database to reduce redundancy..."
               />
-
-              <div className="enhanced-text-footer">
-                <span>
-                  {resource.text.length} characters
-                </span>
-
-                <span>
-                  Text will be processed for RAG indexing
-                </span>
-              </div>
-
             </div>
 
+          </div>
 
-            {!classes.length && (
-              <div className="enhanced-empty-inline">
-                No assigned classes found. Assign a class before
-                adding learning resources.
-              </div>
+          <div className="resource-field">
+            <label>Description (Optional)</label>
+
+            <textarea
+              rows="3"
+              placeholder="Add a short description..."
+              value={form.description}
+              onChange={(event) =>
+                setForm({
+                  ...form,
+                  description: event.target.value,
+                })
+              }
+            />
+          </div>
+
+          <div className="resource-file-picker">
+            <input
+              id="resource-file"
+              type="file"
+              accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png"
+              onChange={(event) =>
+                setFile(event.target.files[0] || null)
+              }
+              required
+            />
+
+            <label htmlFor="resource-file">
+              <Upload size={25} />
+
+              <strong>
+                {file
+                  ? file.name
+                  : "Choose a file to upload"}
+              </strong>
+
+              <span>
+                PDF, Word, PowerPoint, Excel, TXT and images ·
+                Maximum 20 MB
+              </span>
+            </label>
+          </div>
+
+          <button
+            type="submit"
+            className="resource-upload-button"
+            disabled={uploading}
+          >
+            {uploading ? (
+              <>
+                <RefreshCw size={17} className="spin" />
+                Uploading...
+              </>
+            ) : (
+              <>
+                <Upload size={17} />
+                Upload Resource
+              </>
             )}
+          </button>
 
-
-            <div className="enhanced-form-actions">
-
-              <button
-                type="button"
-                className="enhanced-secondary-button"
-                disabled={busy}
-                onClick={() =>
-                  setResource((v) => ({
-                    ...v,
-                    title: "",
-                    text: "",
-                  }))
-                }
-              >
-                Clear Form
-              </button>
-
-              <button
-                type="submit"
-                className="enhanced-primary-button"
-                disabled={busy || !classes.length}
-              >
-
-                {busy ? (
-                  <>
-                    <RefreshCw className="spin" size={17} />
-                    Processing...
-                  </>
-                ) : (
-                  <>
-                    <Upload size={17} />
-                    Save & Index Resource
-                  </>
-                )}
-
-              </button>
-
-            </div>
-
-          </form>
-
-        )}
-
+        </form>
       </section>
 
+      <section className="resource-list-section">
 
-      {/* RESOURCE LIBRARY */}
-
-      <section className="enhanced-card resource-library">
-
-        <div className="resource-library-heading">
-
+        <div className="resource-section-heading">
           <div>
-            <h2>Indexed Resources</h2>
-
+            <h2>My Uploaded Resources</h2>
             <p>
-              Your available teaching materials and indexed content.
+              Files shared with your assigned students.
             </p>
           </div>
 
-          <div className="resource-count">
-            {resources.length} Resources
-          </div>
-
+          <span className="resource-count">
+            {resources.length} Files
+          </span>
         </div>
 
+        {resources.length === 0 ? (
+          <div className="resource-empty">
+            <FileText size={40} />
 
-        <div className="resource-search">
-          <Search size={19} />
-
-          <input
-            type="search"
-            placeholder="Search by resource, subject or class..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-
-        </div>
-
-
-        {loading ? (
-
-          <div className="enhanced-loading">
-            Loading resources...
-          </div>
-
-        ) : filteredResources.length === 0 ? (
-
-          <div className="enhanced-empty-state">
-
-            <div>
-              <BookOpen size={35} />
-            </div>
-
-            <h3>
-              {resources.length
-                ? "No matching resources"
-                : "No learning resources yet"}
-            </h3>
+            <h3>No resources uploaded yet</h3>
 
             <p>
-              {resources.length
-                ? "Try searching with another keyword."
-                : "Add your first learning resource to build your EduAI knowledge base."}
+              Upload your first learning material
+              using the form above.
             </p>
-
           </div>
-
         ) : (
+          <div className="resource-card-grid">
 
-          <div className="enhanced-resource-list">
-
-            {filteredResources.map((item) => (
-
+            {resources.map((resource) => (
               <article
-                className="enhanced-resource-item"
-                key={item.id}
+                className="teacher-resource-card"
+                key={resource.id}
               >
 
-                <div className="resource-file-icon">
-                  <FileText size={23} />
+                <div className="resource-card-top">
+                  <div className="resource-file-icon">
+                    <File size={24} />
+                  </div>
+
+                  <span className="resource-file-type">
+                    {resource.originalName
+                      ?.split(".")
+                      .pop()
+                      ?.toUpperCase()}
+                  </span>
                 </div>
 
-                <div className="resource-item-details">
+                <h3>{resource.title}</h3>
 
-                  <h3>{item.title}</h3>
+                <p className="resource-description">
+                  {resource.description ||
+                    resource.originalName}
+                </p>
 
-                  <p>
-                    {item.subject} · {item.className} {item.section}
-                  </p>
+                <div className="resource-metadata">
+                  <span>
+                    {resource.subject}
+                  </span>
 
-                  <div className="resource-item-meta">
+                  <span>
+                    {resource.className} {resource.section}
+                  </span>
+                </div>
 
-                    <span>
-                      <Layers3 size={13} />
-                      {item.chunkCount || 0} chunks
-                    </span>
+                <div className="resource-file-details">
+                  <span>{formatSize(resource.fileSize)}</span>
 
-                    <span className="indexed-status">
-                      <CheckCircle2 size={13} />
-                      Indexed
-                    </span>
+                  <span>
+                    {formatDate(resource.createdAt)}
+                  </span>
+                </div>
 
-                  </div>
+                <div className="resource-card-actions">
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadResource(resource)
+                    }
+                  >
+                    <Download size={16} />
+                    Download
+                  </button>
+
+                  <button
+                    type="button"
+                    className="resource-delete-button"
+                    onClick={() =>
+                      deleteResource(resource)
+                    }
+                    aria-label="Delete resource"
+                  >
+                    <Trash2 size={17} />
+                  </button>
 
                 </div>
 
               </article>
-
             ))}
 
           </div>
-
         )}
 
       </section>

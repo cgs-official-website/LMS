@@ -1,0 +1,1002 @@
+/* =====================================================
+   INSTITUTION ADMIN - UNIFIED LMS THEME
+   Matches Teacher and Student Panel
+===================================================== */
+
+.institution-theme {
+  --ia-navy: #1D356D;
+  --ia-purple: #52366F;
+  --ia-berry: #86396E;
+  --ia-pink: #C23E73;
+  --ia-deep: #843054;
+  --ia-mint: #C4FFE6;
+
+  --ia-bg: #F7F5FA;
+  --ia-card: #FFFFFF;
+  --ia-border: #EAE5EF;
+  --ia-text: #29243A;
+  --ia-muted: #777286;
+
+  background: var(--ia-bg);
+  color: var(--ia-text);
+  font-family: "Inter", sans-serif;
+  min-height: 100vh;
+}
+
+/* Typography */
+
+.institution-theme h1,
+.institution-theme h2,
+.institution-theme h3 {
+  font-family: "Playfair Display", Georgia, serif;
+  color: var(--ia-navy);
+}
+
+.institution-theme h1 {
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.institution-theme p {
+  color: var(--ia-muted);
+}
+
+/* Sidebar */
+
+.institution-theme .sidebar {
+  background: linear-gradient(
+    180deg,
+    #1D356D 0%,
+    #352F68 55%,
+    #52366F 100%
+  );
+  color: #FFFFFF;
+  box-shadow: 5px 0 22px rgba(29, 53, 109, 0.10);
+}
+
+.institution-theme .brand-icon {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.institution-theme .brand-text h2 {
+  color: #FFFFFF;
+  font-family: "Playfair Display", serif;
+}
+
+.institution-theme .brand-text span {
+  color: #D5D9EA;
+}
+
+.institution-theme .sidebar-divider {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.institution-theme .sidebar-label {
+  color: #BFC8E0;
+}
+
+.institution-theme .nav-link {
+  color: #D8DDED;
+  border-radius: 10px;
+  transition: all 0.25s ease;
+}
+
+.institution-theme .nav-link:hover {
+  background: rgba(196, 255, 230, 0.12);
+  color: #FFFFFF;
+}
+
+.institution-theme .nav-link.active {
+  background: #C23E73;
+  color: #FFFFFF;
+  box-shadow: 0 5px 14px rgba(194, 62, 115, 0.25);
+}
+
+.institution-theme .user-avatar {
+  background: #C23E73;
+  color: #FFFFFF;
+}
+
+.institution-theme .sidebar-user {
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.institution-theme .sidebar-user-info h4 {
+  color: #FFFFFF;
+}
+
+.institution-theme .sidebar-user-info span {
+  color: #C7D1E5;
+}
+
+.institution-theme .logout-button {
+  color: #E0E4F0;
+}
+
+.institution-theme .logout-button:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+}
+
+/* Main area */
+
+.institution-theme .main-section {
+  background: var(--ia-bg);
+}
+
+/* Top navigation */
+
+.institution-theme .topbar {
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--ia-border);
+  box-shadow: 0 3px 12px rgba(29, 53, 109, 0.035);
+}
+
+.institution-theme .breadcrumb {
+  color: var(--ia-muted);
+}
+
+.institution-theme .breadcrumb strong {
+  color: var(--ia-navy);
+}
+
+.institution-theme .topbar-avatar {
+  background: #F1EAF4;
+  color: var(--ia-purple);
+}
+
+.institution-theme .topbar-user:hover {
+  background: #F8F2F7;
+}
+
+.institution-theme .notification-button {
+  background: #F5F1F7;
+  color: var(--ia-navy);
+}
+
+.institution-theme .notification-button:hover {
+  background: #EDE4F0;
+}
+
+/* Profile dropdown */
+
+.institution-theme .profile-dropdown {
+  background: #FFFFFF;
+  border: 1px solid var(--ia-border);
+  box-shadow: 0 14px 35px rgba(29, 53, 109, 0.14);
+  border-radius: 14px;
+}
+
+.institution-theme .profile-dropdown-avatar {
+  background: #F1EAF4;
+  color: var(--ia-purple);
+}
+
+.institution-theme .profile-dropdown-header {
+  border-color: var(--ia-border);
+}
+
+.institution-theme .profile-dropdown-user-info strong {
+  color: var(--ia-navy);
+}
+
+.institution-theme .profile-dropdown-user-info span {
+  color: var(--ia-muted);
+}
+
+.institution-theme .profile-dropdown-item {
+  color: var(--ia-text);
+}
+
+.institution-theme .profile-dropdown-item:hover {
+  background: #F8EDF3;
+  color: var(--ia-pink);
+}
+
+.institution-theme .profile-dropdown-item:hover svg {
+  color: var(--ia-pink);
+}
+
+/* Main content */
+
+.institution-theme .page-content {
+  padding: 30px 32px;
+}
+
+/* Institution Admin page wrapper */
+
+.institution-theme .ia,
+.institution-theme .dash {
+  color: var(--ia-text);
+  font-family: "Inter", sans-serif;
+}
+
+.institution-theme .ia h1,
+.institution-theme .dash h1 {
+  color: var(--ia-navy);
+  font-family: "Playfair Display", Georgia, serif;
+}
+
+.institution-theme .ia h2,
+.institution-theme .dash h2 {
+  color: var(--ia-navy);
+  font-family: "Playfair Display", Georgia, serif;
+}
+
+/* Hero sections */
+
+.institution-theme .ia-hero,
+.institution-theme .dash-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 32px;
+  margin-bottom: 22px;
+  border-radius: 20px;
+  background: linear-gradient(
+    115deg,
+    #EAE4F4 0%,
+    #F6E9F1 55%,
+    #F9EAF0 100%
+  );
+  border: 1px solid #EDE2EF;
+}
+
+.institution-theme .dash-hero h1 {
+  font-size: 34px;
+  color: var(--ia-navy);
+  margin-bottom: 8px;
+}
+
+.institution-theme .dash-hero p,
+.institution-theme .ia-hero p {
+  color: #6E6680;
+}
+
+.institution-theme .dash-hero .ia-btn {
+  background: var(--ia-navy);
+  border-color: var(--ia-navy);
+  color: #FFFFFF;
+}
+
+/* Cards */
+
+.institution-theme .ia-card,
+.institution-theme .ia-grid .ia-card,
+.institution-theme .dash .ia-card,
+.institution-theme .dash-stats .ia-card,
+.institution-theme .card {
+  background: #FFFFFF;
+  border: 1px solid var(--ia-border);
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(29, 53, 109, 0.045);
+  transition: all 0.25s ease;
+}
+
+.institution-theme .ia-grid .ia-card:hover,
+.institution-theme .dash .ia-card:hover,
+.institution-theme .dash-stats .ia-card:hover {
+  transform: translateY(-3px);
+  border-color: #E8D3E2;
+  box-shadow: 0 10px 25px rgba(134, 57, 110, 0.12);
+}
+
+.institution-theme .ia-grid strong,
+.institution-theme .dash-stats strong {
+  color: var(--ia-navy);
+}
+
+/* Statistics */
+
+.institution-theme .dash-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.institution-theme .dash-stats .ia-card {
+  padding: 22px;
+}
+
+.institution-theme .dash-stats strong {
+  font-size: 30px;
+  font-weight: 700;
+}
+
+/* Dashboard grids */
+
+.institution-theme .dash-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.institution-theme .dash-row.two {
+  grid-template-columns: 1fr 1fr;
+}
+
+.institution-theme .dash-row > *,
+.institution-theme .dash-actions > * {
+  min-width: 0;
+}
+
+.institution-theme .dash-list li {
+  border-color: var(--ia-border);
+}
+
+.institution-theme .dash-list a {
+  color: var(--ia-pink);
+}
+
+/* Dashboard colour tones */
+
+.institution-theme .tone-purple {
+  background: #F0E9F6;
+}
+
+.institution-theme .tone-blue {
+  background: #E9EFF9;
+}
+
+.institution-theme .tone-green {
+  background: #E7F5EE;
+}
+
+.institution-theme .tone-orange {
+  background: #FFF0E5;
+}
+
+.institution-theme .tone-pink {
+  background: #FBEAF1;
+}
+
+.institution-theme .tone-teal {
+  background: #E5F5F3;
+}
+
+/* Buttons */
+
+.institution-theme .ia .ia-btn,
+.institution-theme .ia-btn {
+  padding: 10px 18px;
+  border: 1px solid var(--ia-pink);
+  border-radius: 10px;
+  background: var(--ia-pink);
+  color: #FFFFFF;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.institution-theme .ia .ia-btn:hover,
+.institution-theme .ia-btn:hover {
+  background: var(--ia-deep);
+  border-color: var(--ia-deep);
+  box-shadow: 0 5px 14px rgba(194, 62, 115, 0.18);
+}
+
+.institution-theme .ia .ia-btn.ghost {
+  background: #FFFFFF;
+  color: var(--ia-pink);
+}
+
+.institution-theme .ia .ia-btn.ghost:hover {
+  background: #FBEAF1;
+}
+
+/* Forms */
+
+.institution-theme .ia input,
+.institution-theme .ia select,
+.institution-theme .ia textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #DED9E7;
+  border-radius: 9px;
+  background: #FFFFFF;
+  color: var(--ia-text);
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+}
+
+.institution-theme .ia input:focus,
+.institution-theme .ia select:focus,
+.institution-theme .ia textarea:focus {
+  outline: none;
+  border-color: var(--ia-purple);
+  box-shadow: 0 0 0 3px rgba(82, 54, 111, 0.10);
+}
+
+.institution-theme .ia-form {
+  gap: 14px;
+}
+
+.institution-theme .ia-form label {
+  color: var(--ia-navy);
+}
+
+/* Tables */
+
+.institution-theme .ia table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #FFFFFF;
+}
+
+.institution-theme .ia th {
+  background: #F4F0F7;
+  color: var(--ia-navy);
+  font-weight: 700;
+}
+
+.institution-theme .ia th,
+.institution-theme .ia td {
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--ia-border);
+}
+
+.institution-theme .ia tbody tr:hover {
+  background: #FBF6FA;
+}
+
+/* Tags and status */
+
+.institution-theme .ia-tag {
+  background: #E7F5EE;
+  color: #18744B;
+}
+
+.institution-theme .ia-tag.off {
+  background: #FCECEF;
+  color: #B52F51;
+}
+
+.institution-theme .ia-link {
+  color: var(--ia-pink);
+}
+
+.institution-theme .ia-error {
+  color: #C03950;
+}
+
+/* Actions */
+
+.institution-theme .dash-actions a {
+  border: 1px solid var(--ia-border);
+  background: #FFFFFF;
+  border-radius: 13px;
+  color: var(--ia-navy);
+  transition: all 0.25s ease;
+}
+
+.institution-theme .dash-actions a:hover {
+  color: var(--ia-pink);
+  background: #FBF5F9;
+  border-color: #E8D3E2;
+  box-shadow: 0 7px 18px rgba(134, 57, 110, 0.10);
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+  .institution-theme .dash-row,
+  .institution-theme .dash-row.two {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .institution-theme .dash-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .institution-theme .page-content {
+    padding: 24px 18px;
+  }
+
+  .institution-theme .dash-row,
+  .institution-theme .dash-row.two {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .institution-theme .page-content {
+    padding: 20px 14px;
+  }
+
+  .institution-theme .dash-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .institution-theme .ia-hero,
+  .institution-theme .dash-hero {
+    padding: 24px 20px;
+  }
+
+  .institution-theme .dash-hero h1 {
+    font-size: 27px;
+  }
+}
+/* =====================================
+   INSTITUTION DASHBOARD WELCOME BANNER
+===================================== */
+
+.institution-theme .dash-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 260px;
+  padding: 30px 38px;
+  margin-bottom: 24px;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid #eadce9;
+
+  background: linear-gradient(
+    110deg,
+    #eee8f5 0%,
+    #f8eaf1 52%,
+    #e5f1f5 100%
+  );
+}
+
+.institution-theme .dash-hero-content {
+  position: relative;
+  z-index: 2;
+  width: 52%;
+}
+
+.institution-theme .dash-hero-tag {
+  display: inline-block;
+  padding: 7px 13px;
+  margin-bottom: 13px;
+  border-radius: 20px;
+  background: rgba(134, 57, 110, 0.1);
+  color: #843054;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.institution-theme .dash-hero-content > p:first-of-type {
+  margin-bottom: 5px;
+  color: #6e6680;
+  font-size: 15px;
+}
+
+.institution-theme .dash-hero h1 {
+  margin: 0 0 12px;
+  color: #1d356d;
+  font-size: 36px;
+  font-weight: 800;
+}
+
+.institution-theme .dash-hero-description {
+  max-width: 470px;
+  margin-bottom: 20px;
+  color: #625b72;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.institution-theme .dash-hero .ia-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 11px 22px;
+  border-radius: 9px;
+  background: #1d356d;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.25s ease;
+}
+
+.institution-theme .dash-hero .ia-btn:hover {
+  background: #86396e;
+  transform: translateY(-2px);
+}
+
+.institution-theme .dash-hero-image {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 53%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.institution-theme .dash-hero-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.35) 12%,
+    black 35%
+  );
+
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.35) 12%,
+    black 35%
+  );
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .institution-theme .dash-hero {
+    min-height: 230px;
+    padding: 25px;
+  }
+
+  .institution-theme .dash-hero-content {
+    width: 60%;
+  }
+
+  .institution-theme .dash-hero-image {
+    width: 48%;
+  }
+
+  .institution-theme .dash-hero h1 {
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 600px) {
+  .institution-theme .dash-hero {
+    min-height: 390px;
+    align-items: flex-start;
+    padding: 25px 20px;
+  }
+
+  .institution-theme .dash-hero-content {
+    width: 100%;
+  }
+
+  .institution-theme .dash-hero h1 {
+    font-size: 27px;
+  }
+
+  .institution-theme .dash-hero-image {
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    height: 48%;
+  }
+
+  .institution-theme .dash-hero-image img {
+    object-position: center 55%;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      black 35%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      black 35%
+    );
+  }
+}
+.roles-access-page {
+  padding-bottom: 35px;
+}
+
+.roles-access-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.roles-eyebrow {
+  color: #86396e;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.roles-access-header h1 {
+  color: #1d356d;
+  margin: 8px 0;
+  font-size: 29px;
+}
+
+.roles-access-header p {
+  color: #77758b;
+  margin: 0;
+}
+
+.roles-header-icon,
+.roles-summary-icon,
+.roles-module-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5eaf3;
+  color: #86396e;
+  border-radius: 15px;
+  flex-shrink: 0;
+}
+
+.roles-header-icon {
+  width: 65px;
+  height: 65px;
+}
+
+.roles-summary-card {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 23px;
+  border-radius: 16px;
+  background: linear-gradient(110deg, #1d356d, #52366f);
+  color: white;
+  margin-bottom: 20px;
+}
+
+.roles-summary-icon {
+  background: rgba(255,255,255,.15);
+  color: white;
+  width: 55px;
+  height: 55px;
+}
+
+.roles-summary-card span {
+  font-size: 13px;
+  opacity: .85;
+}
+
+.roles-summary-card h2 {
+  font-size: 29px;
+  margin: 4px 0;
+}
+
+.roles-summary-card p {
+  font-size: 12px;
+  opacity: .8;
+  margin: 0;
+}
+
+.roles-info-box {
+  display: flex;
+  gap: 13px;
+  padding: 17px;
+  background: #f1eff9;
+  border: 1px solid #e5def0;
+  color: #52366f;
+  border-radius: 12px;
+  margin-bottom: 28px;
+}
+
+.roles-info-box p {
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.roles-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 25px 0 15px;
+}
+
+.roles-section-heading h2 {
+  color: #1d356d;
+  font-size: 18px;
+}
+
+.roles-section-heading span {
+  background: #f5eaf3;
+  color: #86396e;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.roles-module-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.roles-module-card {
+  background: white;
+  border: 1px solid #eae7f0;
+  border-radius: 15px;
+  padding: 19px;
+  transition: .2s ease;
+}
+
+.roles-module-card.enabled {
+  border-color: #c23e73;
+  box-shadow: 0 5px 18px rgba(134,57,110,.08);
+}
+
+.roles-module-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px rgba(29,53,109,.08);
+}
+
+.roles-module-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.roles-module-icon {
+  width: 45px;
+  height: 45px;
+}
+
+.roles-module-card h3 {
+  color: #1d356d;
+  font-size: 16px;
+  margin: 15px 0 7px;
+}
+
+.roles-module-card p {
+  color: #77758b;
+  font-size: 13px;
+  line-height: 1.6;
+  min-height: 40px;
+}
+
+.roles-module-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: #77758b;
+  font-size: 12px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #b8b5c2;
+}
+
+.status-dot.active {
+  background: #24a36b;
+}
+
+.roles-switch {
+  position: relative;
+  width: 43px;
+  height: 24px;
+  display: inline-block;
+}
+
+.roles-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.roles-switch span {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  background: #d5d2dd;
+  border-radius: 20px;
+  transition: .25s;
+}
+
+.roles-switch span::before {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 3px;
+  top: 3px;
+  border-radius: 50%;
+  background: white;
+  transition: .25s;
+}
+
+.roles-switch input:checked + span {
+  background: #c23e73;
+}
+
+.roles-switch input:checked + span::before {
+  transform: translateX(19px);
+}
+
+.roles-alert {
+  padding: 13px 16px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.roles-alert.success {
+  background: #e8f8ef;
+  color: #187647;
+}
+
+.roles-alert.error {
+  background: #fff0f0;
+  color: #bd3333;
+}
+
+.roles-save-bar {
+  margin-top: 30px;
+  background: white;
+  border: 1px solid #ece8f1;
+  border-radius: 15px;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.roles-save-bar strong {
+  color: #1d356d;
+}
+
+.roles-save-bar p {
+  font-size: 12px;
+  color: #77758b;
+  margin: 5px 0 0;
+}
+
+.roles-save-button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.roles-save-button:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+.ia-spin {
+  animation: rolesSpin 1s linear infinite;
+}
+
+@keyframes rolesSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media(max-width: 650px) {
+  .roles-module-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .roles-save-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .roles-save-button {
+    justify-content: center;
+  }
+
+  .roles-access-header h1 {
+    font-size: 23px;
+  }
+}
