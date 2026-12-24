@@ -4,7 +4,14 @@ node_modules/
 # Build files
 dist/
 
-# Environment variables
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
+
+# Generated files
+src/generated/
+
+# Logs
+*.log
+npm-debug.log*

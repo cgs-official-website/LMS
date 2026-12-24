@@ -1,9 +1,13 @@
+import SupportVector from "./SupportVector.jsx";
+import Assignments from "./Assignments.jsx";
 import { useEffect, useState } from "react";
 import "./App.css";
+import Modules from "./Modules.jsx";
+import { Watch, CourseDetails } from "./Course.jsx";
 
 const openDB = () => new Promise((ok, no) => { const r = indexedDB.open("lms-files", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-const putFile = async (key, file) => { const db = await openDB(); return new Promise((ok, no) => { const t = db.transaction("f", "readwrite"); t.objectStore("f").put(file, key); t.oncomplete = ok; t.onerror = () => no(t.error); }); };
-const getFile = async (key) => { const db = await openDB(); return new Promise((ok) => { const r = db.transaction("f").objectStore("f").get(key); r.onsuccess = () => ok(r.result); }); };
+const putFile = async (key, file) => { const body = new FormData(); body.append("file", file); const r = await fetch(`http://localhost:4000/api/files/${key}`, { method: "PUT", body }); if (!r.ok) throw new Error("Upload failed"); };
+const getFile = async (key) => { const r = await fetch(`http://localhost:4000/api/files/${key}`); return r.ok ? r.blob() : undefined; };
 const saveFiles = async (list) => Promise.all(list.filter((f) => f.size).map(async (f) => { const key = `${Date.now()}-${Math.random()}`; await putFile(key, f); return { key, name: f.name, type: f.type }; }));
 
 function Lesson({ f }) {
@@ -60,17 +64,32 @@ function Login({ onLogin }) {
 }
 
 const CATS = ["Computer Science", "Electronics", "Mechanical", "Civil", "Mathematics", "Management", "Accountancy", "Arts", "Design", "Agriculture"];
+const COMM = ["Communication", ["Feedback & Suggestions", "Notifications", "Help & Support"]];
 const MENU = {
-  Instructor: ["Dashboard", "Courses", "Create course", "Students", "Assignments", "Live classes", "Earnings", "Messages", "Profile"],
-  Learner: ["Dashboard", "Courses", "My learning", "Certificates", "Messages", "Profile"],
-  "Super Admin": ["Dashboard", "Requests", "Courses"],
+  Learner: [
+    ["Main Menu", ["Dashboard", "My Profile", "Explore Courses", "My Learning", "Wishlist", "My Skills & Competencies", "Learning Goals & Milestones"]],
+    ["Learning", ["Continue Learning", "Assignments", "Examinations", "Results & Progress", "Certificates", "Personal Study Planner"]],
+    ["Payments", ["My Packages", "Payment History"]],
+    COMM,
+    ["Account", ["Settings"]],
+  ],
+  Instructor: [
+    ["Main Menu", ["Dashboard", "My Profile", "My Courses", "Create Course", "My Learners"]],
+    ["Teaching", ["Assignments", "Live classes", "Examinations", "Results & Progress"]],
+    ["Payments", ["Earnings", "Payment History"]],
+    COMM,
+    ["Account", ["Settings"]],
+  ],
+  "Super Admin": [["Main Menu", ["Dashboard", "Requests", "Courses"]]],
 };
-const ICON = { Dashboard: "🏠", Courses: "📚", "Create course": "➕", Students: "👥", Assignments: "📝", "Live classes": "🎥", Earnings: "💰", Messages: "✉️", Profile: "👤", "My learning": "🎓", Requests: "✅", Certificates: "🏆" };
+const ALIAS = { "Explore Courses": "Courses", "My Courses": "Courses", "Create Course": "Create course", "My Learners": "Students", Notifications: "Messages", "My Profile": "Profile", "My Learning": "My learning", "Continue Learning": "My learning" };
+const ICON = { Dashboard: "🏠", Courses: "📚", "Explore Courses": "🔍", "My Courses": "📚", "Create Course": "➕", "My Learners": "👥", Assignments: "📝", "Live classes": "🎥", Earnings: "💰", Notifications: "🔔", "My Profile": "👤", "My Learning": "🎓", Requests: "✅", Certificates: "🏆", Wishlist: "🤍", "My Skills & Competencies": "✨", "Learning Goals & Milestones": "🎯", "Continue Learning": "▶️", Examinations: "✏️", "Results & Progress": "📊", "Personal Study Planner": "🗓️", "My Packages": "📦", "Payment History": "🧾", "Feedback & Suggestions": "💬", "Help & Support": "❓", Settings: "⚙️" };
+const SETTINGS = ["Account Settings", "Change Password", "Notification Preferences", "Learning Preferences", "Privacy Settings"];
 const TABS = ["Course information", "Summary", "Course outline", "Books and references", "Instructor bio", "Certificate", "Videos and PDFs"];
 const START = {
   courses: [
     ["Python for Beginners", "Computer Science", 0, "rfscVS0vtbw", "https://greenteapress.com/thinkpython2/thinkpython2.pdf"],
-    ["Java Programming", "Computer Science", 499, "grEKMHGYyns", "https://greenteapress.com/thinkjava7/thinkjava7.pdf"],
+    ["Java Programming", "Computer Science", 499, "grEKMHGYyns", "https://greenteapress.com/wp/think-java-2e/"],
     ["C Programming", "Computer Science", 0, "KJgsSFOSQv0"], ["C++ Programming", "Computer Science", 499, "8jLOx1hD3_o"],
     ["SQL and Databases", "Computer Science", 599, "HXV3zeQKqGY"], ["Git and GitHub", "Computer Science", 0, "RGOj5yH7evk", "https://git-scm.com/book/en/v2"],
     ["JavaScript", "Computer Science", 0, "PkZNo7MFNFg", "https://eloquentjavascript.net/Eloquent_JavaScript.pdf"], ["React Development", "Computer Science", 999, "bMknfKXIFA8"],
@@ -85,7 +104,7 @@ const START = {
   joins: [{ course: 1, status: "Approved" }], done: [], msgs: [], tasks: [], live: [], profile: {},
 };
 
-const load = () => { try { return JSON.parse(localStorage.getItem("lms3")) || START; } catch { return START; } };
+const load = () => { try { return JSON.parse((localStorage.getItem("lms3") || "null").split("https://greenteapress.com/thinkjava7/thinkjava7.pdf").join("https://greenteapress.com/wp/think-java-2e/")) || START; } catch { return START; } };
 const price = (c) => (Number(c.price) ? `₹${c.price}` : "Free");
 const day = (s, n) => { const d = new Date(s); d.setDate(d.getDate() + n); return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
 
@@ -118,6 +137,7 @@ export default function App() {
   const [page, setPage] = useState("Dashboard");
   const [open, setOpen] = useState(null);
   const [tab, setTab] = useState(TABS[0]);
+  const [setting, setSetting] = useState(SETTINGS[0]);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
   const [fee, setFee] = useState("");
@@ -133,6 +153,7 @@ export default function App() {
   const mine = role === "Learner" ? approved.map((j) => byId(j.course)) : courses;
   const go = (p) => { setPage(p); setOpen(null); setNote(""); };
   const msg = (to, text) => ({ to, text });
+  const coursePage = role === "Learner" ? "Explore Courses" : role === "Instructor" ? "My Courses" : "Courses";
 
   const request = (id) => {
     setData({ ...data, joins: [...joins, { course: id, status: "Pending" }] });
@@ -154,7 +175,7 @@ export default function App() {
         let files;
         try { files = await saveFiles(uploads); } catch { setNote("Files could not be saved."); return; }
         setData((d) => ({ ...d, courses: [...d.courses, { ...v, image, files, id: Date.now(), status: "Pending" }] }));
-        go("Courses");
+        go("My Courses");
         setNote("Course sent to Super Admin for approval.");
       };
       if (!file.size) return add("");
@@ -194,9 +215,9 @@ export default function App() {
     const info = {
       "Course information": c.about,
       "Course outline": c.outline,
-      "Books and references": [...(BOOKS[c.title] || [c.books]).map((b) => `📖 ${b}`), "", "Read the chapter for each week before watching the lecture.", "Make short notes and try the examples yourself.", "Revise all four weeks before the exam."].join("\n"),
+      "Books and references": [...(BOOKS[c.title] || [c.books]).map((b) => `${b}`), "", "Read the chapter for each week before watching the lecture.", "Make short notes and try the examples yourself.", "Revise all four weeks before the exam."].join("\n"),
       "Instructor bio": data.profile.Instructor?.about || c.by,
-      Certificate: "Certificate is given after completing the course.",
+      Certificate: c.certificate || "Certificate is given after watching the course video.",
     };
     return (
       <>
@@ -238,9 +259,9 @@ export default function App() {
     return (
       <>
         {role === "Instructor" && <label>Upload videos / PDFs<input type="file" accept="video/*,application/pdf" multiple onChange={(e) => upload(c, e.target)} /></label>}
-        {ytId(c.yt) ? <iframe src={`https://www.youtube.com/embed/${ytId(c.yt)}`} title={c.title} allowFullScreen /> : <p><a href={`https://www.youtube.com/results?search_query=${encodeURIComponent("NPTEL " + c.title)}`} target="_blank" rel="noreferrer">▶ Find NPTEL lectures on YouTube</a></p>}
+        {ytId(c.yt) ? (role === "Learner" ? <Watch key={c.id} id={ytId(c.yt)} storeKey={`${user}-${c.id}`} done={data.done.includes(`course-${c.id}`)} onDone={() => setData((d) => d.done.includes(`course-${c.id}`) ? d : { ...d, done: [...d.done, `course-${c.id}`] })} /> : <iframe src={`https://www.youtube.com/embed/${ytId(c.yt)}`} title={c.title} allowFullScreen />) : <p><a href={`https://www.youtube.com/results?search_query=${encodeURIComponent("NPTEL " + c.title)}`} target="_blank" rel="noreferrer">▶ Find NPTEL lectures on YouTube</a></p>}
         {/^https?:/.test(c.notes || "") && <p><a href={c.notes} target="_blank" rel="noreferrer">📄 Open course notes</a></p>}
-        {role === "Learner" && <p><button onClick={() => toggle(`course-${c.id}`)}>{data.done.includes(`course-${c.id}`) ? "✓ Course completed" : "Mark course as completed"}</button></p>}
+        
         {c.files.map((f) => <div key={f.key}><h4>{f.name}</h4><Lesson f={f} />{role === "Learner" && <button className="ghost" onClick={() => toggle(f.key)}>{data.done.includes(f.key) ? "✓ Completed" : "Mark as completed"}</button>}</div>)}
       </>
     );
@@ -256,10 +277,10 @@ export default function App() {
         <button onClick={() => go("Requests")}>Review requests ({pending})</button>
       </>
     );
-    switch (page) {
+    switch (ALIAS[page] || page) {
       case "Certificates": {
         const finished = mine.filter((c) => data.done.includes(`course-${c.id}`));
-        if (!cert) return list(finished.map((c) => <div className="box row" key={c.id}><b>{c.title}</b><button onClick={() => setCert(c.id)}>View certificate</button></div>), "Finish a course (Videos and PDFs tab → Mark course as completed) to get a certificate.");
+        if (!cert) return list(finished.map((c) => <div className="box row" key={c.id}><b>{c.title}</b><button onClick={() => setCert(c.id)}>View certificate</button></div>), "Watch the full course video to get a certificate.");
         const c = byId(cert);
         return (
           <>
@@ -289,7 +310,7 @@ export default function App() {
                 <h3>{role === "Learner" ? "Keep learning, keep growing" : "Manage your classroom"}</h3>
                 <p>{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
               </div>
-              <button onClick={() => go(role === "Learner" ? "Courses" : "Create course")}>{role === "Learner" ? "Explore courses" : "+ Create course"}</button>
+              <button onClick={() => go(role === "Learner" ? "Explore Courses" : "Create Course")}>{role === "Learner" ? "Explore courses" : "+ Create course"}</button>
             </div>
             <div className="stats">
               {[["📘", "Courses", mine.length], ["🎥", "Live classes", classes.length], ["📝", "Assignments", work.length], role === "Learner" ? ["⭐", "Average progress", `${avg}%`] : ["👥", "Students", approved.length]].map(([icon, name, n]) => <div className="box stat" key={name}><span>{icon}</span><div><h2>{n}</h2>{name}</div></div>)}
@@ -313,7 +334,7 @@ export default function App() {
               <aside>
                 <Calendar />
                 <div className="box"><h3>Upcoming live classes</h3>{classes.length === 0 && <p>None scheduled.</p>}{classes.map((l, i) => <div className="row" key={i}><span>{byId(l.course).title}<br /><small>{l.time.replace("T", " ")}</small></span>{l.link && <a href={l.link} target="_blank" rel="noreferrer">Join</a>}</div>)}</div>
-                <div className="box"><h3>Announcements</h3>{msgs.filter((m) => m.to === role).slice(0, 4).map((m, i) => <p key={i}>📢 {m.text}</p>)}<p>📢 New courses are open for enrolment.</p></div>
+                <div className="box"><h3>Announcements</h3>{msgs.filter((m) => m.to === role).slice(0, 4).map((m, i) => <p key={i}>{m.text}</p>)}<p>New courses are open for enrolment.</p></div>
               </aside>
             </div>
             {role === "Learner" && (
@@ -354,30 +375,38 @@ export default function App() {
             <label>Weeks<input name="weeks" type="number" min="1" defaultValue="4" required /></label>
             <label>Start date<input name="start" type="date" required /></label>
             <label>Course image<input name="image" type="file" accept="image/*" /></label>
-            <label>YouTube link<input name="yt" type="url" /></label>
-            <label>PDF notes link<input name="notes" type="url" /></label>
+            <label>YouTube link<input name="yt" type="url" required /></label>
+            <label>PDF notes link<input name="notes" type="url" required /></label>
             <label>Videos and PDFs<input name="files" type="file" accept="video/*,application/pdf" multiple /></label>
             <label>About<textarea name="about" required /></label>
             <label>Weekly outline<textarea name="outline" required /></label>
             <label>Books and references<textarea name="books" /></label>
+            <label>Certificate details<textarea name="certificate" required /></label>
             <button>Send for approval</button>
           </form>
         );
       case "Students": return list(approved.map((j) => <p className="box" key={j.course}>Learner joined {byId(j.course).title}</p>), "No students yet.");
       case "Assignments":
-        return (<><form className="box" onSubmit={submit("tasks")}>{select("course")}<input name="text" placeholder="Assignment" required /><button>Add</button></form>{tasks.map((t, i) => <p className="box" key={i}>{byId(t.course)?.title}: {t.text}</p>)}</>);
+        return <Assignments role={role} user={user} data={data} setData={setData} mine={mine} saveFiles={saveFiles} File={Lesson} />;
       case "Live classes":
         return (<><form className="box" onSubmit={submit("live")}>{select("course")}<input name="time" type="datetime-local" required /><input name="link" type="url" placeholder="Meeting link" /><button>Schedule</button></form>{live.map((l, i) => <p className="box" key={i}>{byId(l.course)?.title}: {l.time.replace("T", " ")}</p>)}</>);
       case "Earnings": return <div className="box"><h2>₹{approved.reduce((s, j) => s + Number(byId(j.course).price), 0)}</h2>From approved paid courses (demo)</div>;
       case "Messages": return list(msgs.filter((m) => m.to === role).map((m, i) => <p className="box" key={i}>{m.text}</p>), "No messages yet.");
       case "Profile":
         return (<form className="box" key={role} onSubmit={submit("profile")}><input name="name" placeholder="Name" defaultValue={data.profile[role]?.name} required /><textarea name="about" placeholder="About you" defaultValue={data.profile[role]?.about} /><button>Save</button></form>);
+      case "OldSettings":
+        return (
+          <div className="detail">
+            <div className="box tabs">{SETTINGS.map((s) => <button key={s} className={s === setting ? "on" : ""} onClick={() => setSetting(s)}>{s}</button>)}</div>
+            <div className="box"><h3>{setting}</h3><p>Coming soon.</p></div>
+          </div>
+        );
       case "Requests":
         return list([
-          ...courses.filter((c) => c.status === "Pending").map((c) => <div className="box" key={c.id}><p>Instructor wants to publish <b>{c.title}</b> ({price(c)})</p><button onClick={() => decideCourse(c, "Approved")}>Approve</button> <button className="ghost" onClick={() => decideCourse(c, "Rejected")}>Reject</button></div>),
+          ...courses.filter((c) => c.status === "Pending").map((c) => <div className="box" key={c.id}><CourseDetails c={c} />{c.files.map((f) => <Lesson key={f.key} f={f} />)}<button onClick={() => decideCourse(c, "Approved")}>Approve</button> <button className="ghost" onClick={() => decideCourse(c, "Rejected")}>Reject</button></div>),
           ...joins.filter((j) => j.status === "Pending").map((j) => <div className="box" key={"j" + j.course}><p>Learner wants to join <b>{byId(j.course).title}</b></p><button onClick={() => decideJoin(j, "Approved")}>Approve</button> <button className="ghost" onClick={() => decideJoin(j, "Rejected")}>Reject</button></div>),
         ], "No pending requests.");
-      default: return null;
+      default: return <Modules page={page} user={user} />;
     }
   }
 
@@ -385,19 +414,26 @@ export default function App() {
 
   return (
     <div className="layout">
-      <nav>
+      <nav style={{ height: "100vh", overflowY: "auto", position: "sticky", top: 0, boxSizing: "border-box" }}>
         <h1>Unified LMS</h1>
-        {MENU[role].map((m) => <button key={m} className={m === page ? "on" : ""} onClick={() => { go(m); setCert(null); }}><span>{ICON[m]}</span>{m}{m === "Requests" && pending > 0 && <em>{pending}</em>}</button>)}
+        {MENU[role].map(([group, items]) => (
+          <div key={group} style={{ display: "flex", flexDirection: "column", gap: 4, flexShrink: 0 }}>
+            <small style={{ margin: "12px 12px 2px", fontWeight: 700, textTransform: "uppercase", opacity: 0.6 }}>{group}</small>
+            {items.map((m) => <button key={m} className={m === page ? "on" : ""} style={{ textAlign: "left" }} onClick={() => { go(m); setCert(null); }}><span>{ICON[m]}</span>{m}{m === "Requests" && pending > 0 && <em>{pending}</em>}</button>)}
+          </div>
+        ))}
+        <button style={{ textAlign: "left", flexShrink: 0 }} onClick={() => setUser(null)}><span>🚪</span>Logout</button>
       </nav>
       <main>
         <header>
-          <h2>{page === "Dashboard" ? `Welcome back, ${user} 👋` : page}</h2>
-          <input placeholder="Search courses" value={q} onChange={(e) => { setQ(e.target.value); setPage("Courses"); setOpen(null); }} />
-          <span className="user">👤 {user} · {role}</span>
+          <h2>{page === "Dashboard" ? `Welcome back, ${user}` : page}</h2>
+          <input placeholder="Search courses" value={q} onChange={(e) => { setQ(e.target.value); setPage(coursePage); setOpen(null); }} />
+          <span className="user">{user} · {role}</span>
           <button className="ghost" onClick={() => setUser(null)}>Logout</button>
         </header>
         <p role="status">{note}</p>
         {content()}
+        {page === "Dashboard" && role !== "Super Admin" && <SupportVector onHelp={() => go("Help & Support")} />}
       </main>
     </div>
   );

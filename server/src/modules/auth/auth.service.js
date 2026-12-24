@@ -4,8 +4,10 @@ import jwt from "jsonwebtoken";
 import { prisma } from "../../config/database.js";
 import { env } from "../../config/environment.js";
 
+// Roles allowed for public registration
 const PUBLIC_ROLES = ["INDIVIDUAL_LEARNER", "INSTRUCTOR"];
 
+// Generate JWT token
 function createToken(user) {
   return jwt.sign(
     {
@@ -20,6 +22,7 @@ function createToken(user) {
   );
 }
 
+// Format user response
 function formatUser(user) {
   return {
     id: user.id,
@@ -31,6 +34,7 @@ function formatUser(user) {
   };
 }
 
+// Register a new public user
 export async function register(data) {
   const firstName = data.firstName.trim();
   const lastName = data.lastName.trim();
@@ -38,6 +42,7 @@ export async function register(data) {
   const password = data.password;
   const role = data.role;
 
+  // Restrict public registration roles
   if (!PUBLIC_ROLES.includes(role)) {
     throw Object.assign(
       new Error("You cannot register with this role."),
@@ -45,6 +50,7 @@ export async function register(data) {
     );
   }
 
+  // Check existing email
   const existingUser = await prisma.user.findUnique({
     where: { email },
   });
@@ -56,8 +62,10 @@ export async function register(data) {
     );
   }
 
+  // Hash password
   const passwordHash = await bcrypt.hash(password, 12);
 
+  // Create user
   const user = await prisma.user.create({
     data: {
       firstName,
@@ -67,11 +75,12 @@ export async function register(data) {
       passwordHash,
       role,
 
-      // Independent instructors require approval.
+      // Instructor accounts require approval
       isActive: role === "INDIVIDUAL_LEARNER",
     },
   });
 
+  // Instructor approval response
   if (role === "INSTRUCTOR") {
     return {
       pendingApproval: true,
@@ -80,6 +89,7 @@ export async function register(data) {
     };
   }
 
+  // Generate token for individual learner
   const token = createToken(user);
 
   return {
@@ -89,6 +99,7 @@ export async function register(data) {
   };
 }
 
+// Login existing user
 export async function login(email, password) {
   const normalizedEmail = email.trim().toLowerCase();
 
@@ -131,6 +142,7 @@ export async function login(email, password) {
   };
 }
 
+// Get currently logged-in user
 export async function getCurrentUser(userId) {
   const user = await prisma.user.findUnique({
     where: { id: userId },

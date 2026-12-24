@@ -2,16 +2,23 @@ import app from "./app.js";
 import { env } from "./config/environment.js";
 
 const server = app.listen(env.port, () => {
-  console.log(`Unified LMS server running on http://localhost:${env.port}`);
+  console.log(`Server running on http://localhost:${env.port}`);
 });
 
-process.on("SIGINT", async () => {
+// Graceful shutdown for Ctrl+C
+process.on("SIGINT", () => {
   console.log("Shutting down server...");
-  server.close();
-  process.exit(0);
+
+  server.close(() => {
+    process.exit(0);
+  });
 });
 
-process.on("SIGTERM", async () => {
-  server.close();
-  process.exit(0);
+// Graceful shutdown for termination signal
+process.on("SIGTERM", () => {
+  console.log("Shutting down server...");
+
+  server.close(() => {
+    process.exit(0);
+  });
 });
