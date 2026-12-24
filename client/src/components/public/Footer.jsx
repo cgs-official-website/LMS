@@ -21,14 +21,14 @@ function Footer() {
               training institutions, independent instructors, and learners.
             </p>
             <div className="pub-footer-contact">
-              <span><Mail size={14} style={{ verticalAlign: "middle", marginRight: 6 }} /> support@unifiedlms.edu</span>
+              <span><Mail size={14} style={{ verticalAlign: "middle", marginRight: 6 }} /> teamlms1111@gmail.com</span>
               <span><Phone size={14} style={{ verticalAlign: "middle", marginRight: 6 }} /> +91 80 4123 7890</span>
-              <span><MapPin size={14} style={{ verticalAlign: "middle", marginRight: 6 }} /> Bengaluru, India</span>
+              <span><MapPin size={14} style={{ verticalAlign: "middle", marginRight: 6 }} /> TamilNadu , India</span>
             </div>
             <div className="pub-socials" aria-label="Social channels">
               <Link to="/info/contact" aria-label="Website"><Globe size={16} /></Link>
               <Link to="/info/contact" aria-label="Community"><Share2 size={16} /></Link>
-              <a href="mailto:support@unifiedlms.edu" aria-label="Email support"><Mail size={16} /></a>
+              <a href="mailto:teamlms1111@gmail.com" aria-label="Email support"><Mail size={16} /></a>
             </div>
           </div>
 

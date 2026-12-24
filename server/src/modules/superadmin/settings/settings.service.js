@@ -8,7 +8,7 @@ const DEFAULT_SETTINGS = {
   platform: {
     platformName: "Unified LMS",
     tagline: "One Platform. Endless Learning Possibilities.",
-    supportEmail: "support@unifiedlms.edu",
+    supportEmail: "teamlms1111@gmail.com",
     primaryColor: "#0b1d3a",
     accentColor: "#10b981",
   },

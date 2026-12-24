@@ -35,16 +35,16 @@ const TOPICS = {
     subtitle: "Subscription and course purchase refund guidelines.",
     body: [
       "Eligible subscription or course payment refund requests are reviewed against transaction records stored in our payment gateway audit trail.",
-      "For assistance with billing disputes, contact support@unifiedlms.edu with your transaction code.",
+      "For assistance with billing disputes, contact teamlms1111@gmail.com with your transaction code.",
     ],
   },
   contact: {
     title: "Contact Unified LMS",
     subtitle: "Reach our platform and onboarding support team.",
     body: [
-      "Email: support@unifiedlms.edu",
+      "Email: teamlms1111@gmail.com",
       "Phone: +91 80 4123 7890 (Mon–Sat, 9:00 AM – 7:00 PM IST)",
-      "Location: Bengaluru, India",
+      "Location: TamilNadu , India",
     ],
   },
 };

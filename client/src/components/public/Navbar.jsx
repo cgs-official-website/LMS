@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { GraduationCap, Menu, Search, X } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
+import { getRoleRoute } from "../../routes/roleRoutes";
 
 const NAV_LINKS = [
   { label: "Home", href: "/#home", hash: "#home" },
@@ -10,6 +12,7 @@ const NAV_LINKS = [
 ];
 
 function Navbar({ forceSolid = false }) {
+  const { user, isAuthenticated } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(forceSolid);
@@ -103,13 +106,21 @@ function Navbar({ forceSolid = false }) {
             <Search size={17} />
           </button>
 
-          <Link to="/login" className="pub-login-link">
-            Login
-          </Link>
+          {isAuthenticated && user ? (
+            <Link to={getRoleRoute(user.role)} className="pub-signup-btn">
+              Dashboard
+            </Link>
+          ) : (
+            <>
+              <Link to="/login" className="pub-login-link">
+                Login
+              </Link>
 
-          <Link to="/register" className="pub-signup-btn">
-            Sign Up
-          </Link>
+              <Link to="/register" className="pub-signup-btn">
+                Sign Up
+              </Link>
+            </>
+          )}
 
           <button
             type="button"

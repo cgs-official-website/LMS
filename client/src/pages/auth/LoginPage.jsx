@@ -9,7 +9,7 @@ import AuthSplitLayout from "../../components/auth/AuthSplitLayout";
 import "../../styles/auth.css";
 
 function LoginPage() {
-  const { login, user } = useAuth();
+  const { login, user, loading } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -17,6 +17,15 @@ function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  if (loading) {
+    return (
+      <div className="auth-loading">
+        <div className="auth-spinner"></div>
+        <p>Checking your session...</p>
+      </div>
+    );
+  }
 
   if (user) {
     return <Navigate to={getRoleRoute(user.role)} replace />;

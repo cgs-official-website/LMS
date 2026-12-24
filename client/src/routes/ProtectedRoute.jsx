@@ -1,11 +1,12 @@
 import React from "react";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
 import { getRoleRoute } from "./roleRoutes";
 
 function ProtectedRoute({ allowedRoles }) {
   const { user, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) {
     return (
@@ -17,12 +18,13 @@ function ProtectedRoute({ allowedRoles }) {
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
+  const normalizedRole = String(user.role || "").trim().toUpperCase();
+  if (allowedRoles && !allowedRoles.includes(normalizedRole)) {
     return (
-      <Navigate to={getRoleRoute(user.role)} replace />
+      <Navigate to={getRoleRoute(normalizedRole)} replace />
     );
   }
 

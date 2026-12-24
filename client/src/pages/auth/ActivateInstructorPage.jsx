@@ -1,12 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { CheckCircle2, CreditCard, Eye, EyeOff, KeyRound } from "lucide-react";
 
 import api from "../../services/api";
+import { useAuth } from "../../context/AuthContext";
+import { getRoleRoute } from "../../routes/roleRoutes";
 import "../../styles/auth.css";
 
 function ActivateInstructorPage() {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { setSession } = useAuth();
   const token = searchParams.get("token") || "";
 
   const [verifying, setVerifying] = useState(true);
@@ -166,6 +170,11 @@ function ActivateInstructorPage() {
         password,
         confirmPassword,
       });
+      if (res.data?.token && res.data?.user) {
+        setSession(res.data.token, res.data.user);
+        navigate(getRoleRoute(res.data.user.role), { replace: true });
+        return;
+      }
       setActivatedEmail(res.data?.email || applicant?.email || "");
     } catch (err) {
       const data = err.response?.data || {};

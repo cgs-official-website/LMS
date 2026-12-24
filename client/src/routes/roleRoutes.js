@@ -9,5 +9,6 @@ export const roleRoutes = {
 };
 
 export function getRoleRoute(role) {
-  return roleRoutes[role] || "/";
+  const normalized = String(role || "").trim().toUpperCase();
+  return roleRoutes[normalized] || "/";
 }

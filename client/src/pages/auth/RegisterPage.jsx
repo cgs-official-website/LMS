@@ -1,14 +1,15 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 
 import { useAuth } from "../../context/AuthContext";
+import { getRoleRoute } from "../../routes/roleRoutes";
 import AuthSplitLayout from "../../components/auth/AuthSplitLayout";
 
 import "../../styles/auth.css";
 
 function RegisterPage() {
-  const { register } = useAuth();
+  const { register, user, loading } = useAuth();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -24,6 +25,19 @@ function RegisterPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  if (loading) {
+    return (
+      <div className="auth-loading">
+        <div className="auth-spinner"></div>
+        <p>Checking your session...</p>
+      </div>
+    );
+  }
+
+  if (user) {
+    return <Navigate to={getRoleRoute(user.role)} replace />;
+  }
 
   const handleChange = (event) => {
     setForm({
@@ -64,11 +78,13 @@ function RegisterPage() {
         return;
       }
 
-      setSuccess("Registration successful! Redirecting to login...");
+      if (result.token && result.user) {
+        navigate(getRoleRoute(result.user.role), { replace: true });
+        return;
+      }
 
-      setTimeout(() => {
-        navigate("/login");
-      }, 1500);
+      setSuccess("Registration successful! Redirecting to login...");
+      navigate("/login", { replace: true });
     } catch (err) {
       setError(
         err.response?.data?.message ||

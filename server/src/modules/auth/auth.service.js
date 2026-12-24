@@ -265,13 +265,30 @@ export async function login(email, password) {
 export async function getCurrentUser(userId) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    include: { teacherProfile: { select: { applicationStatus: true } } },
+    include: {
+      teacherProfile: { select: { applicationStatus: true } },
+      institutionAdminProfile: {
+        include: { institution: { select: { status: true } } },
+      },
+    },
   });
+
+  const instructorBlocked =
+    user?.role === "INSTRUCTOR" &&
+    ["PENDING", "REJECTED"].includes(user.teacherProfile?.applicationStatus);
+
+  const instStatus = user?.institutionAdminProfile?.institution?.status;
+  const institutionBlocked =
+    user?.role === "INSTITUTION_ADMIN" &&
+    instStatus &&
+    instStatus !== "ACTIVE";
 
   if (
     !user ||
     !user.isActive ||
-    (user.role === "INSTRUCTOR" && user.teacherProfile?.applicationStatus !== "APPROVED")
+    (user.status && user.status !== "ACTIVE") ||
+    instructorBlocked ||
+    institutionBlocked
   ) {
     throw Object.assign(
       new Error("Your account is unavailable."),
@@ -666,9 +683,11 @@ export async function activateInstructorAccount({ token, password, confirmPasswo
 
   return {
     success: true,
+    token: createToken(user),
+    user: formatUser(user),
     email: user.email,
     subscriptionPlan: activeSub.plan.name,
-    message: "Payment verified and Instructor account activated. You can now sign in.",
+    message: "Payment verified and Instructor account activated. Redirecting to your Instructor Dashboard.",
   };
 }
 

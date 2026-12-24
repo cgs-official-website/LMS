@@ -153,6 +153,16 @@ model User {
   supportReplies          SupportReply[]
   emailLogs               EmailLog[]
   instructorSubscriptions InstructorSubscription[]
+  lessonProgresses        CourseLessonProgress[]
+  courseAssignmentSubs    CourseAssignmentSubmission[]
+  courseQuizAttempts      CourseQuizAttempt[]
+  hostedLiveSessions      CourseLiveSession[]
+  courseReviews           CourseReview[]
+  courseAnnouncements     CourseAnnouncement[]
+  courseDiscussions       CourseDiscussion[]
+  courseDiscussionReplies CourseDiscussionReply[]
+  courseWishlists         CourseWishlist[]
+  courseCertificates      CourseCertificate[]
 
   @@index([activationTokenHash])
 }
@@ -525,9 +535,11 @@ model CourseCategory {
 model Course {
   id            String       @id @default(uuid())
   title         String
+  subtitle      String?
   description   String
   categoryId    String?
   type          CourseType   @default(PAID)
+  level         String       @default("ALL_LEVELS")
   price         Float        @default(0)
   durationHours Float        @default(0)
   language      String       @default("English")
@@ -541,15 +553,21 @@ model Course {
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 
-  category    CourseCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  institution Institution?       @relation(fields: [institutionId], references: [id], onDelete: SetNull)
-  instructor  User               @relation("CourseInstructor", fields: [instructorId], references: [id], onDelete: Cascade)
-  modules     CourseModule[]
-  materials   CourseMaterial[]
-  quizzes     CourseQuiz[]
-  assignments CourseAssignment[]
-  enrollments CourseEnrollment[]
-  payments    PaymentTransaction[]
+  category      CourseCategory?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  institution   Institution?         @relation(fields: [institutionId], references: [id], onDelete: SetNull)
+  instructor    User                 @relation("CourseInstructor", fields: [instructorId], references: [id], onDelete: Cascade)
+  modules       CourseModule[]
+  materials     CourseMaterial[]
+  quizzes       CourseQuiz[]
+  assignments   CourseAssignment[]
+  enrollments   CourseEnrollment[]
+  payments      PaymentTransaction[]
+  liveSessions  CourseLiveSession[]
+  reviews       CourseReview[]
+  announcements CourseAnnouncement[]
+  discussions   CourseDiscussion[]
+  wishlists     CourseWishlist[]
+  certificates  CourseCertificate[]
 
   @@index([instructorId])
   @@index([institutionId])
@@ -578,14 +596,18 @@ model CourseLesson {
   id              String   @id @default(uuid())
   moduleId        String
   title           String
+  type            String   @default("VIDEO")
   content         String?
   videoUrl        String?
+  resourceUrl     String?
   durationMinutes Int      @default(0)
+  isFreePreview   Boolean  @default(false)
   sortOrder       Int      @default(0)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
-  module CourseModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  module     CourseModule           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progresses CourseLessonProgress[]
 
   @@index([moduleId])
 }
@@ -606,17 +628,21 @@ model CourseMaterial {
 }
 
 model CourseQuiz {
-  id            String   @id @default(uuid())
-  courseId      String
-  moduleId      String?
-  title         String
-  questionCount Int      @default(0)
-  totalMarks    Float    @default(100)
-  createdAt     DateTime @default(now())
+  id              String   @id @default(uuid())
+  courseId        String
+  moduleId        String?
+  title           String
+  description     String?
+  questionCount   Int      @default(0)
+  totalMarks      Float    @default(100)
+  durationMinutes Int      @default(15)
+  passingPercent  Float    @default(60)
+  createdAt       DateTime @default(now())
 
   course    Course               @relation(fields: [courseId], references: [id], onDelete: Cascade)
   module    CourseModule?        @relation(fields: [moduleId], references: [id], onDelete: SetNull)
   questions CourseQuizQuestion[]
+  attempts  CourseQuizAttempt[]
 
   @@index([courseId])
 }
@@ -648,8 +674,9 @@ model CourseAssignment {
   attachmentUrl String?
   createdAt     DateTime  @default(now())
 
-  course Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  module CourseModule? @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  course      Course                       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  module      CourseModule?                @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  submissions CourseAssignmentSubmission[]
 
   @@index([courseId])
 }
@@ -660,14 +687,179 @@ model CourseEnrollment {
   studentId       String
   progressPercent Float     @default(0)
   enrolledAt      DateTime  @default(now())
+  lastAccessedAt  DateTime  @default(now())
   completedAt     DateTime?
 
-  course  Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  student User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course           Course                 @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  student          User                   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  lessonProgresses CourseLessonProgress[]
+  certificate      CourseCertificate?
 
   @@unique([courseId, studentId])
   @@index([studentId])
   @@index([courseId])
+}
+
+model CourseLessonProgress {
+  id           String   @id @default(uuid())
+  enrollmentId String
+  lessonId     String
+  studentId    String
+  isCompleted  Boolean  @default(true)
+  completedAt  DateTime @default(now())
+
+  enrollment CourseEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  lesson     CourseLesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  student    User             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([enrollmentId, lessonId])
+  @@index([studentId])
+  @@index([lessonId])
+}
+
+model CourseAssignmentSubmission {
+  id            String   @id @default(uuid())
+  assignmentId  String
+  studentId     String
+  content       String
+  attachmentUrl String?
+  marksAwarded  Float?
+  feedback      String?
+  submittedAt   DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  assignment CourseAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  student    User             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([assignmentId, studentId])
+  @@index([studentId])
+}
+
+model CourseQuizAttempt {
+  id          String   @id @default(uuid())
+  quizId      String
+  studentId   String
+  score       Float
+  totalMarks  Float
+  percent     Float
+  passed      Boolean
+  answers     Json?
+  submittedAt DateTime @default(now())
+
+  quiz    CourseQuiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  student User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([quizId, studentId])
+  @@index([studentId])
+}
+
+model CourseLiveSession {
+  id              String   @id @default(uuid())
+  courseId        String
+  instructorId    String
+  title           String
+  description     String?
+  platform        String   @default("ZOOM")
+  meetingUrl      String
+  scheduledAt     DateTime
+  durationMinutes Int      @default(60)
+  status          String   @default("SCHEDULED")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  course     Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  instructor User   @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+
+  @@index([courseId])
+  @@index([scheduledAt])
+}
+
+model CourseReview {
+  id        String   @id @default(uuid())
+  courseId  String
+  learnerId String
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  course  Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  learner User   @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, learnerId])
+  @@index([courseId])
+}
+
+model CourseAnnouncement {
+  id           String   @id @default(uuid())
+  courseId     String
+  instructorId String
+  title        String
+  message      String
+  createdAt    DateTime @default(now())
+
+  course     Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  instructor User   @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+
+  @@index([courseId, createdAt])
+}
+
+model CourseDiscussion {
+  id         String   @id @default(uuid())
+  courseId   String
+  authorId   String
+  title      String
+  body       String
+  isResolved Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  course  Course                  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  author  User                    @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  replies CourseDiscussionReply[]
+
+  @@index([courseId, createdAt])
+}
+
+model CourseDiscussionReply {
+  id           String   @id @default(uuid())
+  discussionId String
+  authorId     String
+  body         String
+  createdAt    DateTime @default(now())
+
+  discussion CourseDiscussion @relation(fields: [discussionId], references: [id], onDelete: Cascade)
+  author     User             @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([discussionId, createdAt])
+}
+
+model CourseWishlist {
+  id        String   @id @default(uuid())
+  courseId  String
+  learnerId String
+  createdAt DateTime @default(now())
+
+  course  Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  learner User   @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, learnerId])
+  @@index([learnerId])
+}
+
+model CourseCertificate {
+  id                String   @id @default(uuid())
+  enrollmentId      String   @unique
+  courseId          String
+  learnerId         String
+  certificateNumber String   @unique
+  issuedAt          DateTime @default(now())
+
+  enrollment CourseEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  course     Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  learner    User             @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+
+  @@index([learnerId])
 }
 
 model SubscriptionPlan {
