@@ -1,5 +1,5 @@
-import app from "./app.js";
 import { env } from "./config/environment.js";
+import app from "./app.js";
 
 const server = app.listen(env.port, () => {
   console.log(`Unified LMS server running on http://localhost:${env.port}`);

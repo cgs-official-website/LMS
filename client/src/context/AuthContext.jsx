@@ -9,13 +9,15 @@ import api from "../services/api";
 
 const AuthContext = createContext(null);
 
+const TOKEN_KEY = "unified_lms_token";
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const verifySession = async () => {
-      const token = localStorage.getItem("unified_lms_token");
+      const token = localStorage.getItem(TOKEN_KEY);
 
       if (!token) {
         setLoading(false);
@@ -26,8 +28,7 @@ export function AuthProvider({ children }) {
         const response = await api.get("/auth/me");
         setUser(response.data);
       } catch {
-        localStorage.removeItem("unified_lms_token");
-        localStorage.removeItem("unified_lms_user");
+        localStorage.removeItem(TOKEN_KEY);
         setUser(null);
       } finally {
         setLoading(false);
@@ -43,14 +44,12 @@ export function AuthProvider({ children }) {
       password,
     });
 
-    const { token, user } = response.data;
+    const { token, user: loggedInUser } = response.data;
 
-    localStorage.setItem("unified_lms_token", token);
-    localStorage.setItem("unified_lms_user", JSON.stringify(user));
+    localStorage.setItem(TOKEN_KEY, token);
+    setUser(loggedInUser);
 
-    setUser(user);
-
-    return user;
+    return loggedInUser;
   };
 
   const register = async (formData) => {
@@ -59,8 +58,7 @@ export function AuthProvider({ children }) {
   };
 
   const logout = () => {
-    localStorage.removeItem("unified_lms_token");
-    localStorage.removeItem("unified_lms_user");
+    localStorage.removeItem(TOKEN_KEY);
     setUser(null);
   };
 

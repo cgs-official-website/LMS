@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Area,
   AreaChart,
@@ -29,204 +29,51 @@ import {
   RotateCcw,
   Users,
 } from "lucide-react";
+import api from "../../services/api";
 
-const NAVY = "#0b1d3a";
-const NAVY2 = "#1d3a6b";
-const SLATE = "#475569";
+const NAVY = "#5b21b6";
+const NAVY2 = "#7c3aed";
+const SLATE = "#64748b";
 const MUTED = "#64748b";
-const LINE = "#e2e8f3";
+const LINE = "#e9e5f2";
 
-const PIE_TYPE_COLORS = [NAVY, "#64748b"];
+const PIE_TYPE_COLORS = ["#5b21b6", "#94a3b8"];
 const PIE_STATUS_COLORS = {
   Successful: "#15803d",
   Pending: "#d97706",
   Failed: "#dc2626",
+  Refunded: "#64748b",
 };
 
-const INSTITUTIONS = [
-  "Green Valley College",
-  "Sunrise Engineering College",
-  "Hill View Medical College",
-  "Metro Tech Academy",
-  "St. Xavier's Institute",
-  "Public / Individual",
-];
+const TOOLTIP_STYLE = {
+  background: "#ffffff",
+  border: "1px solid #e9e5f2",
+  borderRadius: 12,
+  color: "#1f2937",
+};
 
-// Monthly activity across 2026 per institution (drives Registrations, Monthly Revenue, Enrollments & Top Institutions)
-const MONTHLY_RAW = [
-  // Jul 2026
-  ["2026-07-01", "Jul 2026", "Green Valley College", 68, 12, 145, 98000],
-  ["2026-07-01", "Jul 2026", "Sunrise Engineering College", 84, 14, 178, 134000],
-  ["2026-07-01", "Jul 2026", "Hill View Medical College", 52, 9, 112, 118000],
-  ["2026-07-01", "Jul 2026", "Metro Tech Academy", 49, 8, 96, 72000],
-  ["2026-07-01", "Jul 2026", "St. Xavier's Institute", 41, 7, 88, 64000],
-  ["2026-07-01", "Jul 2026", "Public / Individual", 132, 11, 210, 89000],
-  // Aug 2026
-  ["2026-08-01", "Aug 2026", "Green Valley College", 74, 10, 162, 112000],
-  ["2026-08-01", "Aug 2026", "Sunrise Engineering College", 91, 15, 198, 152000],
-  ["2026-08-01", "Aug 2026", "Hill View Medical College", 60, 11, 130, 138000],
-  ["2026-08-01", "Aug 2026", "Metro Tech Academy", 58, 9, 118, 86000],
-  ["2026-08-01", "Aug 2026", "St. Xavier's Institute", 48, 8, 102, 74000],
-  ["2026-08-01", "Aug 2026", "Public / Individual", 156, 13, 248, 104000],
-  // Sep 2026
-  ["2026-09-01", "Sep 2026", "Green Valley College", 86, 12, 189, 129000],
-  ["2026-09-01", "Sep 2026", "Sunrise Engineering College", 108, 16, 232, 176000],
-  ["2026-09-01", "Sep 2026", "Hill View Medical College", 71, 10, 154, 162000],
-  ["2026-09-01", "Sep 2026", "Metro Tech Academy", 67, 11, 141, 99000],
-  ["2026-09-01", "Sep 2026", "St. Xavier's Institute", 59, 9, 126, 88000],
-  ["2026-09-01", "Sep 2026", "Public / Individual", 184, 15, 294, 126000],
-  // Oct 2026
-  ["2026-10-01", "Oct 2026", "Green Valley College", 95, 14, 210, 148000],
-  ["2026-10-01", "Oct 2026", "Sunrise Engineering College", 122, 18, 265, 198000],
-  ["2026-10-01", "Oct 2026", "Hill View Medical College", 82, 12, 176, 184000],
-  ["2026-10-01", "Oct 2026", "Metro Tech Academy", 79, 12, 164, 114000],
-  ["2026-10-01", "Oct 2026", "St. Xavier's Institute", 66, 10, 140, 96000],
-  ["2026-10-01", "Oct 2026", "Public / Individual", 214, 17, 338, 146000],
-  // Nov 2026
-  ["2026-11-01", "Nov 2026", "Green Valley College", 104, 13, 236, 164000],
-  ["2026-11-01", "Nov 2026", "Sunrise Engineering College", 136, 19, 298, 226000],
-  ["2026-11-01", "Nov 2026", "Hill View Medical College", 94, 14, 198, 208000],
-  ["2026-11-01", "Nov 2026", "Metro Tech Academy", 88, 11, 182, 128000],
-  ["2026-11-01", "Nov 2026", "St. Xavier's Institute", 75, 11, 158, 109000],
-  ["2026-11-01", "Nov 2026", "Public / Individual", 248, 19, 390, 169000],
-  // Dec 2026
-  ["2026-12-01", "Dec 2026", "Green Valley College", 118, 15, 264, 182000],
-  ["2026-12-01", "Dec 2026", "Sunrise Engineering College", 149, 21, 326, 248000],
-  ["2026-12-01", "Dec 2026", "Hill View Medical College", 106, 15, 224, 232000],
-  ["2026-12-01", "Dec 2026", "Metro Tech Academy", 96, 13, 205, 144000],
-  ["2026-12-01", "Dec 2026", "St. Xavier's Institute", 84, 12, 176, 122000],
-  ["2026-12-01", "Dec 2026", "Public / Individual", 276, 22, 434, 192000],
-].map(([date, month, institution, students, instructors, enrollments, revenue]) => ({
-  date,
-  month,
-  institution,
-  students,
-  instructors,
-  registrations: students + instructors,
-  enrollments,
-  revenue,
-}));
-
-// Courses catalog (drives Courses count, Courses by Type, and Course Categories)
-const COURSES_RAW = [
-  ["Business Studies", "Green Valley College", "Management", "Paid", 4500, "2026-07-10"],
-  ["Marketing Basics", "Green Valley College", "Marketing", "Free", 0, "2026-08-02"],
-  ["Financial Accounting", "Green Valley College", "Management", "Paid", 3800, "2026-09-14"],
-  ["Corporate Communication", "Green Valley College", "Management", "Free", 0, "2026-11-05"],
-  ["Data Structures & Algorithms", "Sunrise Engineering College", "Programming", "Paid", 5200, "2026-07-18"],
-  ["Applied Thermodynamics", "Sunrise Engineering College", "Engineering", "Paid", 4800, "2026-08-25"],
-  ["Embedded Systems Lab", "Sunrise Engineering College", "Engineering", "Paid", 5600, "2026-10-08"],
-  ["Engineering Mathematics", "Sunrise Engineering College", "Engineering", "Free", 0, "2026-09-19"],
-  ["Full-Stack Web Engineering", "Sunrise Engineering College", "Web Development", "Paid", 6200, "2026-12-02"],
-  ["Human Anatomy I", "Hill View Medical College", "Medicine", "Paid", 6500, "2026-07-11"],
-  ["Clinical Physiology", "Hill View Medical College", "Medicine", "Paid", 6500, "2026-09-28"],
-  ["Medical Ethics & Care", "Hill View Medical College", "Medicine", "Free", 0, "2026-10-20"],
-  ["Pharmacology Foundations", "Hill View Medical College", "Medicine", "Paid", 5900, "2026-12-04"],
-  ["Cloud & DevOps Practice", "Metro Tech Academy", "Programming", "Paid", 4999, "2026-08-12"],
-  ["React & TypeScript Bootcamp", "Metro Tech Academy", "Web Development", "Paid", 4200, "2026-09-21"],
-  ["UI/UX Prototyping", "Metro Tech Academy", "Design", "Free", 0, "2026-11-11"],
-  ["Data Science with Python", "Metro Tech Academy", "Data Science", "Paid", 5400, "2026-12-01"],
-  ["Applied Statistics", "St. Xavier's Institute", "Data Science", "Free", 0, "2026-07-22"],
-  ["Digital Brand Strategy", "St. Xavier's Institute", "Marketing", "Paid", 3200, "2026-10-14"],
-  ["Operations & Supply Chain", "St. Xavier's Institute", "Management", "Paid", 4100, "2026-11-24"],
-  ["Python for Beginners", "Public / Individual", "Programming", "Paid", 1999, "2026-07-05"],
-  ["React: The Complete Guide", "Public / Individual", "Web Development", "Paid", 3499, "2026-08-16"],
-  ["Intro to Statistics", "Public / Individual", "Data Science", "Free", 0, "2026-09-09"],
-  ["UI/UX Design Essentials", "Public / Individual", "Design", "Free", 0, "2026-10-11"],
-  ["Digital Marketing Mastery", "Public / Individual", "Marketing", "Paid", 2499, "2026-11-18"],
-  ["Machine Learning Primer", "Public / Individual", "Data Science", "Paid", 3999, "2026-12-07"],
-].map(([title, institution, category, type, price, createdAt], idx) => ({
-  id: idx + 1,
-  title,
-  institution,
-  category,
-  type,
-  price,
-  createdAt,
-}));
-
-// Recent Enrollments & Payment Status records
-const ENROLLMENTS_RAW = [
-  ["ENR-4021", "Aarav Sharma", "aarav.s@sunrise.edu", "Full-Stack Web Engineering", "Sunrise Engineering College", "Paid", 6200, "Successful", "2026-12-15"],
-  ["ENR-4020", "Diya Menon", "diya.m@hillview.edu", "Pharmacology Foundations", "Hill View Medical College", "Paid", 5900, "Successful", "2026-12-14"],
-  ["ENR-4019", "Rohan Verma", "rohan.v@gmail.com", "Machine Learning Primer", "Public / Individual", "Paid", 3999, "Pending", "2026-12-13"],
-  ["ENR-4018", "Sneha Iyer", "sneha@greenvalley.edu", "Financial Accounting", "Green Valley College", "Paid", 3800, "Successful", "2026-12-12"],
-  ["ENR-4017", "Vikram Joshi", "vikram@metrotech.edu", "UI/UX Prototyping", "Metro Tech Academy", "Free", 0, "Successful", "2026-12-11"],
-  ["ENR-4016", "Meera Nair", "meera.n@xaviers.edu", "Operations & Supply Chain", "St. Xavier's Institute", "Paid", 4100, "Failed", "2026-12-10"],
-  ["ENR-4015", "Kabir Khan", "kabir@gmail.com", "Digital Marketing Mastery", "Public / Individual", "Paid", 2499, "Successful", "2026-12-08"],
-  ["ENR-4014", "Ananya Gupta", "ananya@metrotech.edu", "Data Science with Python", "Metro Tech Academy", "Paid", 5400, "Successful", "2026-12-05"],
-  ["ENR-4013", "Karthik Vel", "karthik@sunrise.edu", "Data Structures & Algorithms", "Sunrise Engineering College", "Paid", 5200, "Failed", "2026-11-29"],
-  ["ENR-4012", "Pooja Reddy", "pooja@hillview.edu", "Human Anatomy I", "Hill View Medical College", "Paid", 6500, "Successful", "2026-11-26"],
-  ["ENR-4011", "Siddharth Rao", "sid@greenvalley.edu", "Corporate Communication", "Green Valley College", "Free", 0, "Successful", "2026-11-21"],
-  ["ENR-4010", "Neha Kulkarni", "neha@xaviers.edu", "Digital Brand Strategy", "St. Xavier's Institute", "Paid", 3200, "Pending", "2026-11-18"],
-  ["ENR-4009", "Arjun Das", "arjun@gmail.com", "React: The Complete Guide", "Public / Individual", "Paid", 3499, "Successful", "2026-11-12"],
-  ["ENR-4008", "Divya Krishnan", "divya@metrotech.edu", "React & TypeScript Bootcamp", "Metro Tech Academy", "Paid", 4200, "Successful", "2026-10-28"],
-  ["ENR-4007", "Pranav Nair", "pranav@sunrise.edu", "Embedded Systems Lab", "Sunrise Engineering College", "Paid", 5600, "Pending", "2026-10-19"],
-  ["ENR-4006", "Lakshmi Bhat", "lakshmi@hillview.edu", "Medical Ethics & Care", "Hill View Medical College", "Free", 0, "Successful", "2026-10-14"],
-  ["ENR-4005", "Harish Patel", "harish@greenvalley.edu", "Business Studies", "Green Valley College", "Paid", 4500, "Successful", "2026-09-25"],
-  ["ENR-4004", "Tara Singh", "tara@gmail.com", "Intro to Statistics", "Public / Individual", "Free", 0, "Successful", "2026-09-16"],
-  ["ENR-4003", "Nikhil Jain", "nikhil@metrotech.edu", "Cloud & DevOps Practice", "Metro Tech Academy", "Paid", 4999, "Failed", "2026-08-24"],
-  ["ENR-4002", "Swati Mishra", "swati@xaviers.edu", "Applied Statistics", "St. Xavier's Institute", "Free", 0, "Successful", "2026-08-09"],
-  ["ENR-4001", "Aditya Bose", "aditya@sunrise.edu", "Applied Thermodynamics", "Sunrise Engineering College", "Paid", 4800, "Successful", "2026-07-22"],
-].map(([id, student, email, course, institution, type, amount, status, date]) => ({
-  id,
-  student,
-  email,
-  course,
-  institution,
-  type,
-  amount,
-  status,
-  date,
-}));
-
-const INITIAL_REPORTS = [
-  {
-    id: "RPT-2026-014",
-    title: "Monthly Revenue & Enrollments Overview",
-    format: "PDF",
-    scope: "All Institutions · Jul 2026 – Dec 2026",
-    createdAt: "15 Dec 2026, 11:20 AM",
-    status: "Downloaded",
-    downloads: 4,
-    snapshot: null,
-  },
-  {
-    id: "RPT-2026-013",
-    title: "Institution Performance & Payout Audit",
-    format: "Excel",
-    scope: "All Institutions · Oct 2026 – Dec 2026",
-    createdAt: "12 Dec 2026, 04:05 PM",
-    status: "Downloaded",
-    downloads: 2,
-    snapshot: null,
-  },
-  {
-    id: "RPT-2026-012",
-    title: "Sunrise Engineering College Activity Export",
-    format: "CSV",
-    scope: "Sunrise Engineering College · Jul 2026 – Dec 2026",
-    createdAt: "09 Dec 2026, 10:42 AM",
-    status: "Generated",
-    downloads: 0,
-    snapshot: null,
-  },
-  {
-    id: "RPT-2026-011",
-    title: "Course Categories & Payment Status Summary",
-    format: "PDF",
-    scope: "All Institutions · Sep 2026 – Dec 2026",
-    createdAt: "02 Dec 2026, 02:15 PM",
-    status: "Downloaded",
-    downloads: 1,
-    snapshot: null,
-  },
-];
+const isoDay = (d) => d.toISOString().slice(0, 10);
+const daysAgoIso = (days) => {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  return isoDay(d);
+};
+const monthsAgoIso = (months) => {
+  const d = new Date();
+  d.setMonth(d.getMonth() - months);
+  return isoDay(d);
+};
+const currentQuarterStartIso = () => {
+  const now = new Date();
+  const qStartMonth = Math.floor(now.getMonth() / 3) * 3;
+  return isoDay(new Date(Date.UTC(now.getFullYear(), qStartMonth, 1)));
+};
 
 const PRESETS = [
-  { id: "6m", label: "Last 6 Months", from: "2026-07-01", to: "2026-12-31" },
-  { id: "q4", label: "Q4 2026", from: "2026-10-01", to: "2026-12-31" },
-  { id: "30d", label: "Last 30 Days", from: "2026-11-16", to: "2026-12-31" },
+  { id: "all", label: "All Time", from: "", to: "" },
+  { id: "6m", label: "Last 6 Months", from: monthsAgoIso(6), to: isoDay(new Date()) },
+  { id: "q4", label: "This Quarter", from: currentQuarterStartIso(), to: isoDay(new Date()) },
+  { id: "30d", label: "Last 30 Days", from: daysAgoIso(30), to: isoDay(new Date()) },
   { id: "custom", label: "Custom", from: "", to: "" },
 ];
 
@@ -237,13 +84,10 @@ const shortRupees = (n) => {
   if (n >= 1000) return `₹${Math.round(n / 1000)}k`;
   return `₹${n}`;
 };
-const niceDate = (d) => new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
-const monthOverlap = (monthStart, from, to) => {
-  const [y, m] = monthStart.split("-").map(Number);
-  const lastDay = new Date(y, m, 0).getDate();
-  const monthEnd = `${monthStart.slice(0, 7)}-${String(lastDay).padStart(2, "0")}`;
-  return (!from || monthEnd >= from) && (!to || monthStart <= to);
-};
+const niceDate = (d) =>
+  d
+    ? new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
+    : "–";
 
 function safeCell(v) {
   let s = String(v ?? "");
@@ -270,7 +114,6 @@ function triggerDownload(filename, blob) {
   URL.revokeObjectURL(url);
 }
 
-// Minimal valid PDF 1.4 generator with automatic pagination (Helvetica, ASCII safe)
 function buildPdfBlob(lines) {
   const clean = (s) =>
     String(s ?? "")
@@ -287,9 +130,8 @@ function buildPdfBlob(lines) {
 
   const objects = [];
   const pageObjIds = [];
-  // 1: Catalog, 2: Pages, 3: Helvetica, 4: Helvetica-Bold
   objects.push("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
-  objects.push(""); // placeholder for Pages
+  objects.push("");
   objects.push("3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n");
   objects.push("4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n");
 
@@ -304,7 +146,7 @@ function buildPdfBlob(lines) {
       const isHeading = line.startsWith("## ");
       const text = isHeading ? line.slice(3) : line;
       if (idx === 0 && !isHeading) {
-        streamLines.push(`/F2 14 Tf`);
+        streamLines.push("/F2 14 Tf");
         streamLines.push(`(${clean(text)}) Tj`);
         streamLines.push("/F1 10 Tf");
       } else {
@@ -345,10 +187,6 @@ function buildPdfBlob(lines) {
   return new Blob(parts, { type: "application/pdf" });
 }
 
-function buildReportSnapshot({ scopeLabel, kpis, monthlySeries, topInstitutions, recentEnrollments }) {
-  return { scopeLabel, kpis, monthlySeries, topInstitutions, recentEnrollments };
-}
-
 function exportSnapshot(format, snap) {
   const stamp = new Date().toLocaleDateString("en-CA");
   const { scopeLabel, kpis, monthlySeries, topInstitutions, recentEnrollments } = snap;
@@ -364,14 +202,14 @@ function exportSnapshot(format, snap) {
       ["Enrollments", kpis.enrollments],
       ["Revenue (INR)", kpis.revenue],
       [],
-      ["Month", "Registrations", "Enrollments", "Revenue (INR)"],
-      ...monthlySeries.map((m) => [m.month, m.registrations, m.enrollments, m.revenue]),
+      ["Month", "Registrations", "Revenue (INR)"],
+      ...monthlySeries.map((m) => [m.month, m.registrations, m.revenue]),
       [],
-      ["Top Institutions", "Courses", "Users", "Enrollments", "Revenue (INR)"],
-      ...topInstitutions.map((t) => [t.institution, t.courses, t.users, t.enrollments, t.revenue]),
+      ["Top Institutions", "Courses", "Users", "Revenue (INR)"],
+      ...topInstitutions.map((t) => [t.name, t.courses, t.students + t.teachers, t.revenue]),
       [],
-      ["Enrollment ID", "Student", "Course", "Institution", "Type", "Amount (INR)", "Status", "Date"],
-      ...recentEnrollments.map((e) => [e.id, e.student, e.course, e.institution, e.type, e.amount, e.status, e.date]),
+      ["Enrollment ID", "Student", "Course", "Institution", "Type", "Amount (INR)", "Date"],
+      ...recentEnrollments.map((e) => [e.id, e.student, e.course, e.institution, e.type, e.amount, e.date]),
     ];
     const csvText = rows.map((r) => r.map(safeCell).join(",")).join("\n");
     triggerDownload(`lms-reports-${stamp}.csv`, new Blob([csvText], { type: "text/csv;charset=utf-8;" }));
@@ -390,25 +228,24 @@ function exportSnapshot(format, snap) {
         </table>
         <h3>Monthly Performance</h3>
         <table border="1">
-          <tr><th>Month</th><th>Registrations</th><th>Enrollments</th><th>Revenue (INR)</th></tr>
-          ${monthlySeries.map((m) => `<tr><td>${escapeHtml(m.month)}</td><td>${m.registrations}</td><td>${m.enrollments}</td><td>${m.revenue}</td></tr>`).join("")}
+          <tr><th>Month</th><th>Registrations</th><th>Revenue (INR)</th></tr>
+          ${monthlySeries.map((m) => `<tr><td>${escapeHtml(m.month)}</td><td>${m.registrations}</td><td>${m.revenue}</td></tr>`).join("")}
         </table>
         <h3>Top Institutions</h3>
         <table border="1">
-          <tr><th>Institution</th><th>Courses</th><th>Users</th><th>Enrollments</th><th>Revenue (INR)</th></tr>
-          ${topInstitutions.map((t) => `<tr><td>${escapeHtml(t.institution)}</td><td>${t.courses}</td><td>${t.users}</td><td>${t.enrollments}</td><td>${t.revenue}</td></tr>`).join("")}
+          <tr><th>Institution</th><th>Courses</th><th>Users</th><th>Revenue (INR)</th></tr>
+          ${topInstitutions.map((t) => `<tr><td>${escapeHtml(t.name)}</td><td>${t.courses}</td><td>${t.students + t.teachers}</td><td>${t.revenue}</td></tr>`).join("")}
         </table>
         <h3>Recent Enrollments</h3>
         <table border="1">
-          <tr><th>ID</th><th>Student</th><th>Course</th><th>Institution</th><th>Type</th><th>Amount (INR)</th><th>Status</th><th>Date</th></tr>
-          ${recentEnrollments.map((e) => `<tr><td>${escapeHtml(e.id)}</td><td>${escapeHtml(e.student)}</td><td>${escapeHtml(e.course)}</td><td>${escapeHtml(e.institution)}</td><td>${escapeHtml(e.type)}</td><td>${e.amount}</td><td>${escapeHtml(e.status)}</td><td>${escapeHtml(e.date)}</td></tr>`).join("")}
+          <tr><th>ID</th><th>Student</th><th>Course</th><th>Institution</th><th>Type</th><th>Amount (INR)</th><th>Date</th></tr>
+          ${recentEnrollments.map((e) => `<tr><td>${escapeHtml(e.id)}</td><td>${escapeHtml(e.student)}</td><td>${escapeHtml(e.course)}</td><td>${escapeHtml(e.institution)}</td><td>${escapeHtml(e.type)}</td><td>${e.amount}</td><td>${escapeHtml(e.date)}</td></tr>`).join("")}
         </table>
       </body></html>`;
     triggerDownload(`lms-reports-${stamp}.xls`, new Blob([html], { type: "application/vnd.ms-excel;charset=utf-8;" }));
     return;
   }
 
-  // PDF
   const lines = [
     "Unified LMS - Super Admin Reports Overview",
     `Scope: ${scopeLabel}`,
@@ -417,21 +254,25 @@ function exportSnapshot(format, snap) {
     `Total Users: ${kpis.users.toLocaleString("en-IN")} | Institutions: ${kpis.institutions} | Courses: ${kpis.courses}`,
     `Total Enrollments: ${kpis.enrollments.toLocaleString("en-IN")} | Total Revenue: ${pdfRupees(kpis.revenue)}`,
     "## Monthly Registrations & Revenue",
-    ...monthlySeries.map((m) => `${m.month}: ${m.registrations} registrations, ${m.enrollments} enrollments, ${pdfRupees(m.revenue)}`),
+    ...monthlySeries.map((m) => `${m.month}: ${m.registrations} registrations, ${pdfRupees(m.revenue)}`),
     "## Top Institutions",
-    ...topInstitutions.map((t, i) => `${i + 1}. ${t.institution} - ${t.courses} courses, ${t.users} users, ${t.enrollments} enrollments, ${pdfRupees(t.revenue)}`),
+    ...topInstitutions.map((t, i) => `${i + 1}. ${t.name} - ${t.courses} courses, ${t.students + t.teachers} users, ${pdfRupees(t.revenue)}`),
     "## Recent Enrollments",
-    ...recentEnrollments.slice(0, 12).map((e) => `${e.id} | ${e.student} | ${e.course} | ${e.status} | ${e.amount ? pdfRupees(e.amount) : "Free"} | ${e.date}`),
+    ...recentEnrollments.slice(0, 12).map((e) => `${e.id} | ${e.student} | ${e.course} | ${e.amount ? pdfRupees(e.amount) : "Free"} | ${e.date}`),
   ];
   triggerDownload(`lms-reports-${stamp}.pdf`, buildPdfBlob(lines));
 }
 
 export default function Reports() {
-  const [preset, setPreset] = useState("6m");
-  const [dateFrom, setDateFrom] = useState("2026-07-01");
-  const [dateTo, setDateTo] = useState("2026-12-31");
-  const [institution, setInstitution] = useState("All");
-  const [reportsLog, setReportsLog] = useState(INITIAL_REPORTS);
+  const [preset, setPreset] = useState("all");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [institutionId, setInstitutionId] = useState("");
+  const [institutionsList, setInstitutionsList] = useState([]);
+  const [overview, setOverview] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [reportsLog, setReportsLog] = useState([]);
   const [toast, setToast] = useState("");
 
   const notify = (msg) => {
@@ -439,190 +280,134 @@ export default function Reports() {
     setTimeout(() => setToast(""), 4500);
   };
 
+  useEffect(() => {
+    api
+      .get("/superadmin/organizations", { params: { limit: 100 } })
+      .then((res) => setInstitutionsList(res.data?.data || []))
+      .catch(() => {});
+  }, []);
+
+  const loadReports = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const params = {};
+      if (dateFrom) params.from = dateFrom;
+      if (dateTo) params.to = dateTo;
+      if (institutionId) params.institutionId = institutionId;
+      const res = await api.get("/superadmin/reports/overview", { params });
+      setOverview(res.data?.data || null);
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || "Failed to load reports from PostgreSQL.");
+    } finally {
+      setLoading(false);
+    }
+  }, [dateFrom, dateTo, institutionId]);
+
+  useEffect(() => {
+    loadReports();
+  }, [loadReports]);
+
   const applyPreset = (id) => {
     setPreset(id);
     const p = PRESETS.find((x) => x.id === id);
-    if (p && p.from) {
+    if (p && id !== "custom") {
       setDateFrom(p.from);
       setDateTo(p.to);
     }
   };
 
   const resetFilters = () => {
-    setPreset("6m");
-    setDateFrom("2026-07-01");
-    setDateTo("2026-12-31");
-    setInstitution("All");
+    setPreset("all");
+    setDateFrom("");
+    setDateTo("");
+    setInstitutionId("");
   };
 
-  // Filtered monthly rows
-  const filteredMonthly = useMemo(
-    () =>
-      MONTHLY_RAW.filter(
-        (r) =>
-          (institution === "All" || r.institution === institution) &&
-          monthOverlap(r.date, dateFrom, dateTo)
-      ),
-    [institution, dateFrom, dateTo]
+  const kpis = useMemo(
+    () => ({
+      users: overview?.summary?.totalUsers ?? 0,
+      institutions: overview?.summary?.totalInstitutions ?? 0,
+      courses: overview?.summary?.totalCourses ?? 0,
+      enrollments: overview?.summary?.totalEnrollments ?? 0,
+      revenue: overview?.summary?.totalRevenue ?? 0,
+    }),
+    [overview]
   );
 
-  // Filtered courses (courses active/created up to dateTo and within range when dateFrom is set)
-  const filteredCourses = useMemo(
-    () =>
-      COURSES_RAW.filter(
-        (c) =>
-          (institution === "All" || c.institution === institution) &&
-          (!dateFrom || c.createdAt >= dateFrom) &&
-          (!dateTo || c.createdAt <= dateTo)
-      ),
-    [institution, dateFrom, dateTo]
-  );
-
-  // Filtered enrollments
-  const filteredEnrollments = useMemo(
-    () =>
-      ENROLLMENTS_RAW.filter(
-        (e) =>
-          (institution === "All" || e.institution === institution) &&
-          (!dateFrom || e.date >= dateFrom) &&
-          (!dateTo || e.date <= dateTo)
-      ),
-    [institution, dateFrom, dateTo]
-  );
-
-  // Summary KPIs
-  const kpis = useMemo(() => {
-    const users = filteredMonthly.reduce((s, r) => s + r.registrations, 0);
-    const enrollments = filteredMonthly.reduce((s, r) => s + r.enrollments, 0);
-    const revenue = filteredMonthly.reduce((s, r) => s + r.revenue, 0);
-    const instSet = new Set(
-      filteredMonthly.filter((r) => r.institution !== "Public / Individual").map((r) => r.institution)
-    );
-    return {
-      users,
-      institutions: instSet.size,
-      courses: filteredCourses.length,
-      enrollments,
-      revenue,
-    };
-  }, [filteredMonthly, filteredCourses]);
-
-  // Chart 1 & 3: Monthly User Registrations & Monthly Revenue
   const monthlySeries = useMemo(() => {
-    const byMonth = new Map();
-    for (const r of filteredMonthly) {
-      const cur = byMonth.get(r.month) || {
-        date: r.date,
-        month: r.month,
-        students: 0,
-        instructors: 0,
-        registrations: 0,
-        enrollments: 0,
-        revenue: 0,
-      };
-      cur.students += r.students;
-      cur.instructors += r.instructors;
-      cur.registrations += r.registrations;
-      cur.enrollments += r.enrollments;
-      cur.revenue += r.revenue;
-      byMonth.set(r.month, cur);
-    }
-    return [...byMonth.values()].sort((a, b) => a.date.localeCompare(b.date));
-  }, [filteredMonthly]);
+    const regMap = new Map((overview?.users?.monthlyTrend || []).map((m) => [m.month, m]));
+    const revMap = new Map((overview?.revenue?.monthlyRevenue || []).map((m) => [m.month, m]));
+    const months = [...new Set([...regMap.keys(), ...revMap.keys()])].sort();
+    return months.map((m) => ({
+      month: m,
+      students: regMap.get(m)?.students ?? 0,
+      instructors: regMap.get(m)?.instructors ?? 0,
+      registrations: regMap.get(m)?.total ?? 0,
+      revenue: revMap.get(m)?.revenue ?? 0,
+    }));
+  }, [overview]);
 
-  // Chart 2: Courses by Type (Paid vs Free)
   const coursesByType = useMemo(() => {
-    const paid = filteredCourses.filter((c) => c.type === "Paid").length;
-    const free = filteredCourses.filter((c) => c.type === "Free").length;
+    const paid = overview?.courses?.byType?.PAID ?? 0;
+    const free = overview?.courses?.byType?.FREE ?? 0;
     return [
       { name: "Paid Courses", value: paid },
       { name: "Free Courses", value: free },
     ].filter((d) => d.value > 0);
-  }, [filteredCourses]);
+  }, [overview]);
 
-  // Chart 4: Course Categories
-  const categorySeries = useMemo(() => {
-    const map = new Map();
-    for (const c of filteredCourses) {
-      const cur = map.get(c.category) || { category: c.category, courses: 0, paid: 0, free: 0 };
-      cur.courses += 1;
-      if (c.type === "Paid") cur.paid += 1;
-      else cur.free += 1;
-      map.set(c.category, cur);
-    }
-    return [...map.values()].sort((a, b) => b.courses - a.courses);
-  }, [filteredCourses]);
+  const categorySeries = useMemo(() => overview?.courses?.byCategory || [], [overview]);
 
-  // Chart 5: Payment Status (from filtered enrollments with payments or all enrollments)
   const paymentStatusData = useMemo(() => {
-    const counts = { Successful: 0, Pending: 0, Failed: 0 };
-    const amounts = { Successful: 0, Pending: 0, Failed: 0 };
-    for (const e of filteredEnrollments) {
-      counts[e.status] = (counts[e.status] || 0) + 1;
-      amounts[e.status] = (amounts[e.status] || 0) + e.amount;
-    }
-    return ["Successful", "Pending", "Failed"]
-      .map((name) => ({ name, value: counts[name], amount: amounts[name] }))
-      .filter((d) => d.value > 0);
-  }, [filteredEnrollments]);
+    const byStatus = overview?.revenue?.byStatus || {};
+    const labelMap = { SUCCESSFUL: "Successful", PENDING: "Pending", FAILED: "Failed", REFUNDED: "Refunded" };
+    return Object.entries(byStatus)
+      .filter(([, v]) => v.count > 0)
+      .map(([k, v]) => ({ name: labelMap[k] || k, value: v.count, amount: v.amount }));
+  }, [overview]);
 
-  // Table 2: Top Institutions
-  const topInstitutions = useMemo(() => {
-    const map = new Map();
-    for (const r of filteredMonthly) {
-      const cur = map.get(r.institution) || {
-        institution: r.institution,
-        users: 0,
-        enrollments: 0,
-        revenue: 0,
-        courses: 0,
-      };
-      cur.users += r.registrations;
-      cur.enrollments += r.enrollments;
-      cur.revenue += r.revenue;
-      map.set(r.institution, cur);
-    }
-    for (const c of filteredCourses) {
-      const cur = map.get(c.institution) || {
-        institution: c.institution,
-        users: 0,
-        enrollments: 0,
-        revenue: 0,
-        courses: 0,
-      };
-      cur.courses += 1;
-      map.set(c.institution, cur);
-    }
-    return [...map.values()].sort((a, b) => b.revenue - a.revenue);
-  }, [filteredMonthly, filteredCourses]);
+  const topInstitutions = useMemo(
+    () => [...(overview?.institutions || [])].sort((a, b) => b.revenue - a.revenue),
+    [overview]
+  );
 
   const maxInstRevenue = useMemo(
-    () => Math.max(1, ...topInstitutions.map((t) => t.revenue)),
+    () => Math.max(1, ...topInstitutions.map((t) => t.revenue || 0)),
     [topInstitutions]
   );
 
-  const scopeLabel = `${institution === "All" ? "All Institutions" : institution} · ${
-    dateFrom ? niceDate(dateFrom) : "Start"
-  } – ${dateTo ? niceDate(dateTo) : "Now"}`;
+  const recentEnrollments = useMemo(
+    () =>
+      (overview?.recentEnrollments || []).map((e) => ({
+        id: e.id.slice(0, 8).toUpperCase(),
+        student: e.student?.name || "Learner",
+        course: e.course?.title || "Course",
+        institution: e.course?.institution?.name || "Public / Individual",
+        type: e.course?.type === "FREE" ? "Free" : "Paid",
+        amount: e.course?.type === "FREE" ? 0 : Number(e.course?.price || 0),
+        date: e.enrolledAt ? String(e.enrolledAt).slice(0, 10) : "",
+      })),
+    [overview]
+  );
+
+  const selectedInstName =
+    institutionsList.find((i) => i.id === institutionId)?.name || "All Institutions";
+  const scopeLabel = `${selectedInstName} · ${dateFrom ? niceDate(dateFrom) : "Start"} – ${
+    dateTo ? niceDate(dateTo) : "Now"
+  }`;
 
   const currentSnapshot = useMemo(
-    () =>
-      buildReportSnapshot({
-        scopeLabel,
-        kpis,
-        monthlySeries,
-        topInstitutions,
-        recentEnrollments: filteredEnrollments,
-      }),
-    [scopeLabel, kpis, monthlySeries, topInstitutions, filteredEnrollments]
+    () => ({ scopeLabel, kpis, monthlySeries, topInstitutions, recentEnrollments }),
+    [scopeLabel, kpis, monthlySeries, topInstitutions, recentEnrollments]
   );
 
   const handleExport = (format) => {
     exportSnapshot(format, currentSnapshot);
-    const id = `RPT-2026-${String(reportsLog.length + 11).padStart(3, "0")}`;
+    const id = `RPT-${new Date().getFullYear()}-${String(reportsLog.length + 1).padStart(3, "0")}`;
     const newEntry = {
       id,
-      title: `LMS Overview Report (${institution === "All" ? "Platform-wide" : institution})`,
+      title: `LMS Overview Report (${selectedInstName})`,
       format,
       scope: scopeLabel,
       createdAt: new Date().toLocaleString("en-IN", {
@@ -641,10 +426,10 @@ export default function Reports() {
   };
 
   const handleGenerateOnly = () => {
-    const id = `RPT-2026-${String(reportsLog.length + 11).padStart(3, "0")}`;
+    const id = `RPT-${new Date().getFullYear()}-${String(reportsLog.length + 1).padStart(3, "0")}`;
     const newEntry = {
       id,
-      title: `Custom Snapshot (${institution === "All" ? "All Institutions" : institution})`,
+      title: `Custom Snapshot (${selectedInstName})`,
       format: "PDF",
       scope: scopeLabel,
       createdAt: new Date().toLocaleString("en-IN", {
@@ -665,9 +450,7 @@ export default function Reports() {
   const handleRedownload = (item) => {
     exportSnapshot(item.format, item.snapshot || currentSnapshot);
     setReportsLog((prev) =>
-      prev.map((r) =>
-        r.id === item.id ? { ...r, status: "Downloaded", downloads: r.downloads + 1 } : r
-      )
+      prev.map((r) => (r.id === item.id ? { ...r, status: "Downloaded", downloads: r.downloads + 1 } : r))
     );
     notify(`Downloaded ${item.id} (${item.format}).`);
   };
@@ -681,9 +464,7 @@ export default function Reports() {
       <div className="rp-top">
         <div>
           <h1>Reports Overview</h1>
-          <p className="rp-sub">
-            Platform analytics across users, institutions, courses, enrollments and revenue.
-          </p>
+          <p className="rp-sub">Live PostgreSQL analytics across users, institutions, courses, enrollments and revenue.</p>
         </div>
         <div className="rp-exports">
           <button type="button" className="rp-btn" onClick={handleGenerateOnly}>
@@ -706,13 +487,15 @@ export default function Reports() {
           <CheckCircle2 size={16} /> {toast}
         </div>
       )}
+      {error && (
+        <div className="rp-toast" role="alert" style={{ background: "#fef2f2", borderColor: "#fecaca", color: "#b91c1c" }}>
+          {error}
+        </div>
+      )}
 
-      {/* Working Date & Institution Filters */}
       <div className="rp-filter-card">
         <div className="rp-presets">
-          <span className="rp-filter-label">
-            <Calendar size={15} /> Period
-          </span>
+          <span className="rp-filter-label"><Calendar size={15} /> Period</span>
           <div className="rp-preset-pills">
             {PRESETS.map((p) => (
               <button
@@ -753,19 +536,11 @@ export default function Reports() {
             />
           </label>
           <label htmlFor="rp-inst">
-            <span className="rp-inline-lbl">
-              <Filter size={13} /> Institution
-            </span>
-            <select
-              id="rp-inst"
-              value={institution}
-              onChange={(e) => setInstitution(e.target.value)}
-            >
-              <option value="All">All Institutions</option>
-              {INSTITUTIONS.map((inst) => (
-                <option key={inst} value={inst}>
-                  {inst}
-                </option>
+            <span className="rp-inline-lbl"><Filter size={13} /> Institution</span>
+            <select id="rp-inst" value={institutionId} onChange={(e) => setInstitutionId(e.target.value)}>
+              <option value="">All Institutions</option>
+              {institutionsList.map((inst) => (
+                <option key={inst.id} value={inst.id}>{inst.name}</option>
               ))}
             </select>
           </label>
@@ -775,419 +550,285 @@ export default function Reports() {
         </div>
       </div>
 
-      {/* Summary KPI Cards */}
-      <div className="rp-kpis">
-        <div className="rp-kpi">
-          <div className="rp-kpi-head">
-            <span>Total Users</span>
-            <span className="rp-ico">
-              <Users size={18} />
-            </span>
-          </div>
-          <b>{kpis.users.toLocaleString("en-IN")}</b>
-          <small>New student &amp; instructor registrations</small>
-        </div>
-        <div className="rp-kpi">
-          <div className="rp-kpi-head">
-            <span>Institutions</span>
-            <span className="rp-ico">
-              <Building2 size={18} />
-            </span>
-          </div>
-          <b>{kpis.institutions}</b>
-          <small>{institution === "All" ? "Active onboarded partners" : institution}</small>
-        </div>
-        <div className="rp-kpi">
-          <div className="rp-kpi-head">
-            <span>Courses</span>
-            <span className="rp-ico">
-              <BookOpen size={18} />
-            </span>
-          </div>
-          <b>{kpis.courses}</b>
-          <small>
-            {filteredCourses.filter((c) => c.type === "Paid").length} paid ·{" "}
-            {filteredCourses.filter((c) => c.type === "Free").length} free
-          </small>
-        </div>
-        <div className="rp-kpi">
-          <div className="rp-kpi-head">
-            <span>Enrollments</span>
-            <span className="rp-ico">
-              <GraduationCap size={18} />
-            </span>
-          </div>
-          <b>{kpis.enrollments.toLocaleString("en-IN")}</b>
-          <small>Course enrollments in period</small>
-        </div>
-        <div className="rp-kpi accent">
-          <div className="rp-kpi-head">
-            <span>Revenue</span>
-            <span className="rp-ico">
-              <IndianRupee size={18} />
-            </span>
-          </div>
-          <b>{rupees(kpis.revenue)}</b>
-          <small>Gross platform collections</small>
-        </div>
-      </div>
-
-      {/* Charts Row 1: User Registrations & Monthly Revenue */}
-      <div className="rp-grid-2">
-        <div className="rp-card">
-          <div className="rp-card-head">
-            <div>
-              <h2>User Registrations</h2>
-              <p>Monthly student and instructor sign-ups</p>
+      {loading && !overview ? (
+        <div className="rp-empty">Loading live PostgreSQL reports...</div>
+      ) : (
+        <>
+          <div className="rp-kpis">
+            <div className="rp-kpi">
+              <div className="rp-kpi-head"><span>Total Users</span><span className="rp-ico"><Users size={18} /></span></div>
+              <b>{kpis.users.toLocaleString("en-IN")}</b>
+              <small>Registered platform accounts</small>
             </div>
-            <span className="rp-tag">{monthlySeries.length} months</span>
-          </div>
-          <div className="rp-chart">
-            {monthlySeries.length ? (
-              <ResponsiveContainer width="100%" height={270}>
-                <AreaChart data={monthlySeries} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="rpRegGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor={NAVY2} stopOpacity={0.28} />
-                      <stop offset="95%" stopColor={NAVY2} stopOpacity={0.02} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke={LINE} vertical={false} />
-                  <XAxis dataKey="month" tick={{ fill: MUTED, fontSize: 12 }} axisLine={{ stroke: LINE }} tickLine={false} />
-                  <YAxis tick={{ fill: MUTED, fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <Tooltip
-                    contentStyle={{ borderRadius: 12, border: `1px solid ${LINE}`, boxShadow: "0 8px 24px rgba(11,29,58,.1)" }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Area
-                    type="monotone"
-                    dataKey="students"
-                    name="Students"
-                    stroke={NAVY}
-                    strokeWidth={2.5}
-                    fill="url(#rpRegGrad)"
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="instructors"
-                    name="Instructors"
-                    stroke="#64748b"
-                    strokeWidth={2}
-                    fill="transparent"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="rp-empty">No registration data for this filter.</div>
-            )}
-          </div>
-        </div>
-
-        <div className="rp-card">
-          <div className="rp-card-head">
-            <div>
-              <h2>Monthly Revenue</h2>
-              <p>Revenue trend across selected period</p>
+            <div className="rp-kpi">
+              <div className="rp-kpi-head"><span>Institutions</span><span className="rp-ico"><Building2 size={18} /></span></div>
+              <b>{kpis.institutions}</b>
+              <small>{selectedInstName}</small>
             </div>
-            <span className="rp-tag">{rupees(kpis.revenue)}</span>
-          </div>
-          <div className="rp-chart">
-            {monthlySeries.length ? (
-              <ResponsiveContainer width="100%" height={270}>
-                <BarChart data={monthlySeries} margin={{ top: 10, right: 16, left: 4, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={LINE} vertical={false} />
-                  <XAxis dataKey="month" tick={{ fill: MUTED, fontSize: 12 }} axisLine={{ stroke: LINE }} tickLine={false} />
-                  <YAxis tickFormatter={shortRupees} tick={{ fill: MUTED, fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <Tooltip
-                    formatter={(val) => [rupees(val), "Revenue"]}
-                    contentStyle={{ borderRadius: 12, border: `1px solid ${LINE}`, boxShadow: "0 8px 24px rgba(11,29,58,.1)" }}
-                  />
-                  <Bar dataKey="revenue" name="Revenue" fill={NAVY2} radius={[8, 8, 0, 0]} maxBarSize={44} />
-                </BarChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="rp-empty">No revenue data for this filter.</div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Charts Row 2: Course Categories, Courses by Type, Payment Status */}
-      <div className="rp-grid-3">
-        <div className="rp-card rp-span-wide">
-          <div className="rp-card-head">
-            <div>
-              <h2>Course Categories</h2>
-              <p>Distribution of courses across subject areas</p>
+            <div className="rp-kpi">
+              <div className="rp-kpi-head"><span>Courses</span><span className="rp-ico"><BookOpen size={18} /></span></div>
+              <b>{kpis.courses}</b>
+              <small>{overview?.courses?.byType?.PAID ?? 0} paid · {overview?.courses?.byType?.FREE ?? 0} free</small>
             </div>
-            <span className="rp-tag">{categorySeries.length} categories</span>
-          </div>
-          <div className="rp-chart">
-            {categorySeries.length ? (
-              <ResponsiveContainer width="100%" height={260}>
-                <BarChart data={categorySeries} margin={{ top: 10, right: 16, left: 0, bottom: 10 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={LINE} vertical={false} />
-                  <XAxis dataKey="category" tick={{ fill: MUTED, fontSize: 11 }} axisLine={{ stroke: LINE }} tickLine={false} />
-                  <YAxis allowDecimals={false} tick={{ fill: MUTED, fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <Tooltip
-                    contentStyle={{ borderRadius: 12, border: `1px solid ${LINE}`, boxShadow: "0 8px 24px rgba(11,29,58,.1)" }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="paid" name="Paid" stackId="a" fill={NAVY} radius={[0, 0, 0, 0]} maxBarSize={38} />
-                  <Bar dataKey="free" name="Free" stackId="a" fill="#94a3b8" radius={[8, 8, 0, 0]} maxBarSize={38} />
-                </BarChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="rp-empty">No courses match the selected filters.</div>
-            )}
-          </div>
-        </div>
-
-        <div className="rp-card">
-          <div className="rp-card-head">
-            <div>
-              <h2>Courses by Type</h2>
-              <p>Paid vs Free split</p>
+            <div className="rp-kpi">
+              <div className="rp-kpi-head"><span>Enrollments</span><span className="rp-ico"><GraduationCap size={18} /></span></div>
+              <b>{kpis.enrollments.toLocaleString("en-IN")}</b>
+              <small>Course enrollments in period</small>
+            </div>
+            <div className="rp-kpi accent">
+              <div className="rp-kpi-head"><span>Revenue</span><span className="rp-ico"><IndianRupee size={18} /></span></div>
+              <b>{rupees(kpis.revenue)}</b>
+              <small>Verified successful payments</small>
             </div>
           </div>
-          <div className="rp-chart">
-            {coursesByType.length ? (
-              <ResponsiveContainer width="100%" height={260}>
-                <PieChart>
-                  <Pie
-                    data={coursesByType}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="46%"
-                    innerRadius={56}
-                    outerRadius={86}
-                    paddingAngle={4}
-                  >
-                    {coursesByType.map((entry, idx) => (
-                      <Cell key={entry.name} fill={PIE_TYPE_COLORS[idx % PIE_TYPE_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    formatter={(val, name) => [`${val} courses`, name]}
-                    contentStyle={{ borderRadius: 12, border: `1px solid ${LINE}` }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                </PieChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="rp-empty">No courses in this range.</div>
-            )}
-          </div>
-        </div>
 
-        <div className="rp-card">
-          <div className="rp-card-head">
-            <div>
-              <h2>Payment Status</h2>
-              <p>Transaction outcome breakdown</p>
-            </div>
-          </div>
-          <div className="rp-chart">
-            {paymentStatusData.length ? (
-              <ResponsiveContainer width="100%" height={260}>
-                <PieChart>
-                  <Pie
-                    data={paymentStatusData}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="46%"
-                    innerRadius={56}
-                    outerRadius={86}
-                    paddingAngle={4}
-                  >
-                    {paymentStatusData.map((entry) => (
-                      <Cell key={entry.name} fill={PIE_STATUS_COLORS[entry.name] || SLATE} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    formatter={(val, name, item) => [
-                      `${val} transactions (${rupees(item?.payload?.amount || 0)})`,
-                      name,
-                    ]}
-                    contentStyle={{ borderRadius: 12, border: `1px solid ${LINE}` }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                </PieChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="rp-empty">No transactions in this range.</div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Tables: Recent Enrollments & Top Institutions */}
-      <div className="rp-grid-2">
-        <div className="rp-card rp-table-card">
-          <div className="rp-card-head">
-            <div>
-              <h2>Recent Enrollments</h2>
-              <p>Latest learner course registrations and payment status</p>
-            </div>
-            <span className="rp-tag">{filteredEnrollments.length} records</span>
-          </div>
-          <div className="rp-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Student</th>
-                  <th>Course</th>
-                  <th>Institution</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                  <th>Date</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredEnrollments.slice(0, 8).map((e) => (
-                  <tr key={e.id}>
-                    <td>
-                      <b>{e.student}</b>
-                      <small>{e.id}</small>
-                    </td>
-                    <td>{e.course}</td>
-                    <td>{e.institution}</td>
-                    <td>{e.amount ? rupees(e.amount) : "Free"}</td>
-                    <td>
-                      <span className={`rp-badge ${e.status}`}>{e.status}</span>
-                    </td>
-                    <td className="rp-nowrap">{niceDate(e.date)}</td>
-                  </tr>
-                ))}
-                {!filteredEnrollments.length && (
-                  <tr>
-                    <td colSpan={6} className="rp-empty-cell">
-                      No enrollments match your selected date or institution filters.
-                    </td>
-                  </tr>
+          <div className="rp-grid-2">
+            <div className="rp-card">
+              <div className="rp-card-head">
+                <div><h2>User Registrations</h2><p>Monthly student and instructor sign-ups</p></div>
+                <span className="rp-tag">{monthlySeries.length} months</span>
+              </div>
+              <div className="rp-chart">
+                {monthlySeries.length ? (
+                  <ResponsiveContainer width="100%" height={270}>
+                    <AreaChart data={monthlySeries} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="rpRegGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor={NAVY2} stopOpacity={0.28} />
+                          <stop offset="95%" stopColor={NAVY2} stopOpacity={0.02} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke={LINE} vertical={false} />
+                      <XAxis dataKey="month" tick={{ fill: MUTED, fontSize: 12 }} axisLine={{ stroke: LINE }} tickLine={false} />
+                      <YAxis allowDecimals={false} tick={{ fill: MUTED, fontSize: 12 }} axisLine={false} tickLine={false} />
+                      <Tooltip contentStyle={TOOLTIP_STYLE} />
+                      <Legend wrapperStyle={{ fontSize: 12 }} />
+                      <Area type="monotone" dataKey="students" name="Students" stroke={NAVY} strokeWidth={2.5} fill="url(#rpRegGrad)" />
+                      <Area type="monotone" dataKey="instructors" name="Instructors" stroke="#64748b" strokeWidth={2} fill="transparent" />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="rp-empty">No registration data for this filter.</div>
                 )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="rp-card rp-table-card">
-          <div className="rp-card-head">
-            <div>
-              <h2>Top Institutions</h2>
-              <p>Ranked by revenue contribution in the selected period</p>
+              </div>
             </div>
-            <span className="rp-tag">{topInstitutions.length} entries</span>
-          </div>
-          <div className="rp-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Institution</th>
-                  <th>Courses</th>
-                  <th>Users</th>
-                  <th>Enrollments</th>
-                  <th>Revenue</th>
-                </tr>
-              </thead>
-              <tbody>
-                {topInstitutions.map((t, i) => (
-                  <tr key={t.institution}>
-                    <td>
-                      <b>
-                        #{i + 1} {t.institution}
-                      </b>
-                      <div className="rp-bar-track">
-                        <div
-                          className="rp-bar-fill"
-                          style={{ width: `${Math.round((t.revenue / maxInstRevenue) * 100)}%` }}
-                        />
-                      </div>
-                    </td>
-                    <td>{t.courses}</td>
-                    <td>{t.users.toLocaleString("en-IN")}</td>
-                    <td>{t.enrollments.toLocaleString("en-IN")}</td>
-                    <td className="rp-nowrap">
-                      <b>{rupees(t.revenue)}</b>
-                    </td>
-                  </tr>
-                ))}
-                {!topInstitutions.length && (
-                  <tr>
-                    <td colSpan={5} className="rp-empty-cell">
-                      No institution data available for this filter.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
 
-      {/* Reports Summary (Generated & Downloaded Reports) */}
-      <div className="rp-card rp-table-card">
-        <div className="rp-card-head">
-          <div>
-            <h2>Reports Summary</h2>
-            <p>History of generated and downloaded Super Admin reports</p>
+            <div className="rp-card">
+              <div className="rp-card-head">
+                <div><h2>Monthly Revenue</h2><p>Verified revenue trend across selected period</p></div>
+                <span className="rp-tag">{rupees(kpis.revenue)}</span>
+              </div>
+              <div className="rp-chart">
+                {monthlySeries.some((m) => m.revenue > 0) ? (
+                  <ResponsiveContainer width="100%" height={270}>
+                    <BarChart data={monthlySeries} margin={{ top: 10, right: 16, left: 4, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke={LINE} vertical={false} />
+                      <XAxis dataKey="month" tick={{ fill: MUTED, fontSize: 12 }} axisLine={{ stroke: LINE }} tickLine={false} />
+                      <YAxis tickFormatter={shortRupees} tick={{ fill: MUTED, fontSize: 12 }} axisLine={false} tickLine={false} />
+                      <Tooltip formatter={(val) => [rupees(val), "Revenue"]} contentStyle={TOOLTIP_STYLE} />
+                      <Bar dataKey="revenue" name="Revenue" fill={NAVY2} radius={[8, 8, 0, 0]} maxBarSize={44} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="rp-empty">No revenue transactions recorded yet.</div>
+                )}
+              </div>
+            </div>
           </div>
-          <div className="rp-summary-stats">
-            <span className="rp-stat-pill">
-              Generated: <b>{generatedCount}</b>
-            </span>
-            <span className="rp-stat-pill">
-              Downloaded Reports: <b>{downloadedCount}</b> ({totalDownloads} total downloads)
-            </span>
+
+          <div className="rp-grid-3">
+            <div className="rp-card rp-span-wide">
+              <div className="rp-card-head">
+                <div><h2>Course Categories</h2><p>Distribution of courses across subject areas</p></div>
+                <span className="rp-tag">{categorySeries.length} categories</span>
+              </div>
+              <div className="rp-chart">
+                {categorySeries.length ? (
+                  <ResponsiveContainer width="100%" height={260}>
+                    <BarChart data={categorySeries} margin={{ top: 10, right: 16, left: 0, bottom: 10 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke={LINE} vertical={false} />
+                      <XAxis dataKey="category" tick={{ fill: MUTED, fontSize: 11 }} axisLine={{ stroke: LINE }} tickLine={false} />
+                      <YAxis allowDecimals={false} tick={{ fill: MUTED, fontSize: 12 }} axisLine={false} tickLine={false} />
+                      <Tooltip contentStyle={TOOLTIP_STYLE} />
+                      <Legend wrapperStyle={{ fontSize: 12 }} />
+                      <Bar dataKey="paid" name="Paid" stackId="a" fill={NAVY} maxBarSize={38} />
+                      <Bar dataKey="free" name="Free" stackId="a" fill="#a78bfa" radius={[8, 8, 0, 0]} maxBarSize={38} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="rp-empty">No courses created yet.</div>
+                )}
+              </div>
+            </div>
+
+            <div className="rp-card">
+              <div className="rp-card-head"><div><h2>Courses by Type</h2><p>Paid vs Free split</p></div></div>
+              <div className="rp-chart">
+                {coursesByType.length ? (
+                  <ResponsiveContainer width="100%" height={260}>
+                    <PieChart>
+                      <Pie data={coursesByType} dataKey="value" nameKey="name" cx="50%" cy="46%" innerRadius={56} outerRadius={86} paddingAngle={4}>
+                        {coursesByType.map((entry, idx) => (
+                          <Cell key={entry.name} fill={PIE_TYPE_COLORS[idx % PIE_TYPE_COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip formatter={(val, name) => [`${val} courses`, name]} contentStyle={TOOLTIP_STYLE} />
+                      <Legend wrapperStyle={{ fontSize: 12 }} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="rp-empty">No courses in this range.</div>
+                )}
+              </div>
+            </div>
+
+            <div className="rp-card">
+              <div className="rp-card-head"><div><h2>Payment Status</h2><p>Transaction outcome breakdown</p></div></div>
+              <div className="rp-chart">
+                {paymentStatusData.length ? (
+                  <ResponsiveContainer width="100%" height={260}>
+                    <PieChart>
+                      <Pie data={paymentStatusData} dataKey="value" nameKey="name" cx="50%" cy="46%" innerRadius={56} outerRadius={86} paddingAngle={4}>
+                        {paymentStatusData.map((entry) => (
+                          <Cell key={entry.name} fill={PIE_STATUS_COLORS[entry.name] || SLATE} />
+                        ))}
+                      </Pie>
+                      <Tooltip formatter={(val, name, item) => [`${val} transactions (${rupees(item?.payload?.amount || 0)})`, name]} contentStyle={TOOLTIP_STYLE} />
+                      <Legend wrapperStyle={{ fontSize: 12 }} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="rp-empty">No transactions in this range.</div>
+                )}
+              </div>
+            </div>
           </div>
-        </div>
-        <div className="rp-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Report ID</th>
-                <th>Report Name</th>
-                <th>Filter Scope</th>
-                <th>Format</th>
-                <th>Generated At</th>
-                <th>Status</th>
-                <th>Downloads</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {reportsLog.map((r) => (
-                <tr key={r.id}>
-                  <td className="rp-nowrap">
-                    <b>{r.id}</b>
-                  </td>
-                  <td>{r.title}</td>
-                  <td>{r.scope}</td>
-                  <td>
-                    <span className="rp-fmt">{r.format}</span>
-                  </td>
-                  <td className="rp-nowrap">{r.createdAt}</td>
-                  <td>
-                    <span className={`rp-badge ${r.status}`}>{r.status}</span>
-                  </td>
-                  <td>{r.downloads}</td>
-                  <td>
-                    <button
-                      type="button"
-                      className="rp-dl-btn"
-                      onClick={() => handleRedownload(r)}
-                    >
-                      <Download size={14} /> Download
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+
+          <div className="rp-grid-2">
+            <div className="rp-card rp-table-card">
+              <div className="rp-card-head">
+                <div><h2>Recent Enrollments</h2><p>Latest learner course enrollments in PostgreSQL</p></div>
+                <span className="rp-tag">{recentEnrollments.length} records</span>
+              </div>
+              <div className="rp-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th>Course</th>
+                      <th>Institution</th>
+                      <th>Type</th>
+                      <th>Amount</th>
+                      <th>Date</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recentEnrollments.map((e) => (
+                      <tr key={e.id + e.date}>
+                        <td><b>{e.student}</b><small>{e.id}</small></td>
+                        <td>{e.course}</td>
+                        <td>{e.institution}</td>
+                        <td>{e.type}</td>
+                        <td>{e.amount ? rupees(e.amount) : "Free"}</td>
+                        <td className="rp-nowrap">{niceDate(e.date)}</td>
+                      </tr>
+                    ))}
+                    {!recentEnrollments.length && (
+                      <tr><td colSpan={6} className="rp-empty-cell">No course enrollments recorded yet.</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="rp-card rp-table-card">
+              <div className="rp-card-head">
+                <div><h2>Top Institutions</h2><p>Ranked by revenue contribution in PostgreSQL</p></div>
+                <span className="rp-tag">{topInstitutions.length} entries</span>
+              </div>
+              <div className="rp-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Institution</th>
+                      <th>Courses</th>
+                      <th>Users</th>
+                      <th>Plan</th>
+                      <th>Revenue</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {topInstitutions.map((t, i) => (
+                      <tr key={t.id}>
+                        <td>
+                          <b>#{i + 1} {t.name}</b>
+                          <div className="rp-bar-track">
+                            <div className="rp-bar-fill" style={{ width: `${Math.round((t.revenue / maxInstRevenue) * 100)}%` }} />
+                          </div>
+                        </td>
+                        <td>{t.courses}</td>
+                        <td>{(t.students + t.teachers).toLocaleString("en-IN")}</td>
+                        <td>{t.currentPlan || "None"}</td>
+                        <td className="rp-nowrap"><b>{rupees(t.revenue)}</b></td>
+                      </tr>
+                    ))}
+                    {!topInstitutions.length && (
+                      <tr><td colSpan={5} className="rp-empty-cell">No institutions found in database.</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div className="rp-card rp-table-card">
+            <div className="rp-card-head">
+              <div><h2>Reports Summary</h2><p>Session export and generation log</p></div>
+              <div className="rp-summary-stats">
+                <span className="rp-stat-pill">Generated: <b>{generatedCount}</b></span>
+                <span className="rp-stat-pill">Downloaded Reports: <b>{downloadedCount}</b> ({totalDownloads} total downloads)</span>
+              </div>
+            </div>
+            <div className="rp-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Report ID</th>
+                    <th>Report Name</th>
+                    <th>Filter Scope</th>
+                    <th>Format</th>
+                    <th>Generated At</th>
+                    <th>Status</th>
+                    <th>Downloads</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {reportsLog.map((r) => (
+                    <tr key={r.id}>
+                      <td className="rp-nowrap"><b>{r.id}</b></td>
+                      <td>{r.title}</td>
+                      <td>{r.scope}</td>
+                      <td><span className="rp-fmt">{r.format}</span></td>
+                      <td className="rp-nowrap">{r.createdAt}</td>
+                      <td><span className={`rp-badge ${r.status}`}>{r.status}</span></td>
+                      <td>{r.downloads}</td>
+                      <td>
+                        <button type="button" className="rp-dl-btn" onClick={() => handleRedownload(r)}>
+                          <Download size={14} /> Download
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                  {!reportsLog.length && (
+                    <tr><td colSpan={8} className="rp-empty-cell">Click Generate Report or Export PDF / Excel / CSV to create a report from PostgreSQL data.</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
