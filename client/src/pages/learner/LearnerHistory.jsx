@@ -14,7 +14,7 @@ const TYPE_META = {
   LESSON: { icon: CheckCircle2, color: "#269B72", bg: "#E5F6EE", label: "Lesson" },
   QUIZ: { icon: HelpCircle, color: "#52366F", bg: "#F2ECF7", label: "Quiz" },
   ASSIGNMENT: { icon: ClipboardList, color: "#C23E73", bg: "#FBEAF1", label: "Assignment" },
-  ENROLLMENT: { icon: BookOpen, color: "#1D356D", bg: "#EAEFF9", label: "Enrollment" },
+  ENROLLMENT: { icon: BookOpen, color: "#5B21B6", bg: "#EFE9FA", label: "Enrollment" },
 };
 
 function LearnerHistory() {
@@ -69,7 +69,7 @@ function LearnerHistory() {
                   alignItems: "center",
                   gap: 14,
                   padding: "14px 0",
-                  borderBottom: "1px solid #F1F4F9",
+                  borderBottom: "1px solid #E9E5F2",
                 }}
               >
                 <div
@@ -87,7 +87,7 @@ function LearnerHistory() {
                   <Icon size={18} />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <strong style={{ display: "block", fontSize: 13.5, color: "#1D356D" }}>{ev.title}</strong>
+                  <strong style={{ display: "block", fontSize: 13.5, color: "#2E1065" }}>{ev.title}</strong>
                   <small style={{ color: "#748096" }}>
                     {ev.courseTitle} · {ev.detail}
                   </small>

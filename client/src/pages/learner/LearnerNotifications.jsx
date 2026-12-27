@@ -66,7 +66,7 @@ function LearnerNotifications() {
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
-                <strong style={{ color: "#1D356D", fontSize: 14 }}>{item.title}</strong>
+                <strong style={{ color: "#2E1065", fontSize: 14 }}>{item.title}</strong>
                 <small style={{ color: "#7E8A9F" }}>{formatDate(item.createdAt)}</small>
               </div>
               <p style={{ margin: "6px 0 8px", color: "#4A5670", fontSize: 13.5, lineHeight: 1.6 }}>

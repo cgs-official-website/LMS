@@ -62,7 +62,7 @@ function LearnerLiveClasses() {
                 <span className={`dash-badge ${STATUS_BADGE[s.status] || "badge-neutral"}`}>{s.status}</span>
                 <span className="dash-pill">{s.platform.replace("_", " ")}</span>
               </div>
-              <h3 style={{ fontSize: 16, color: "#1D356D", margin: 0 }}>{s.title}</h3>
+              <h3 style={{ fontSize: 16, color: "#2E1065", margin: 0 }}>{s.title}</h3>
               <span className="dash-pill accent" style={{ alignSelf: "flex-start" }}>{s.course.title}</span>
               <small style={{ color: "#52366F", fontWeight: 600 }}>Hosted by {s.instructor.name}</small>
               {s.description && <p style={{ fontSize: 13, color: "#606D85", margin: 0 }}>{s.description}</p>}

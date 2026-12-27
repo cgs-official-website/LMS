@@ -166,7 +166,7 @@ function LearnerDashboard() {
                       <span style={{ color: "#748096" }}>
                         {item.completedLessons}/{item.totalLessons} lessons
                       </span>
-                      <strong style={{ color: "#1D356D" }}>{item.progressPercent}%</strong>
+                      <strong style={{ color: "#2E1065" }}>{item.progressPercent}%</strong>
                     </div>
                     <div className="dash-progress-track">
                       <div
@@ -212,14 +212,14 @@ function LearnerDashboard() {
             <div style={{ width: "100%", height: 270 }}>
               <ResponsiveContainer>
                 <BarChart data={progressChart} margin={{ top: 10, right: 12, left: -16, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#EDF1F7" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E9E5F2" vertical={false} />
                   <XAxis dataKey="course" tick={{ fill: "#748096", fontSize: 11 }} axisLine={false} tickLine={false} />
                   <YAxis domain={[0, 100]} tick={{ fill: "#748096", fontSize: 12 }} axisLine={false} tickLine={false} />
                   <Tooltip
                     formatter={(v) => `${v}%`}
-                    contentStyle={{ borderRadius: 12, border: "1px solid #E6EAF2" }}
+                    contentStyle={{ borderRadius: 12, border: "1px solid #E9E5F2" }}
                   />
-                  <Bar dataKey="progress" name="Completion" fill="#1D356D" radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="progress" name="Completion" fill="#5B21B6" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -250,7 +250,7 @@ function LearnerDashboard() {
                     alignItems: "center",
                     gap: 12,
                     padding: "10px 0",
-                    borderBottom: "1px solid #F1F4F9",
+                    borderBottom: "1px solid #E9E5F2",
                   }}
                 >
                   <div
@@ -268,7 +268,7 @@ function LearnerDashboard() {
                     <Award size={19} />
                   </div>
                   <div style={{ minWidth: 0, flex: 1 }}>
-                    <strong style={{ display: "block", fontSize: 13, color: "#1D356D" }}>
+                    <strong style={{ display: "block", fontSize: 13, color: "#2E1065" }}>
                       {cert.courseTitle}
                     </strong>
                     <small style={{ color: "#7E8A9F" }}>
@@ -300,12 +300,12 @@ function LearnerDashboard() {
                     display: "flex",
                     gap: 10,
                     padding: "10px 0",
-                    borderBottom: "1px solid #F1F4F9",
+                    borderBottom: "1px solid #E9E5F2",
                   }}
                 >
                   <Bell size={16} color={n.isRead ? "#94A3B8" : "#C23E73"} style={{ marginTop: 2, flexShrink: 0 }} />
                   <div style={{ minWidth: 0 }}>
-                    <strong style={{ display: "block", fontSize: 12.5, color: "#1D356D" }}>
+                    <strong style={{ display: "block", fontSize: 12.5, color: "#2E1065" }}>
                       {n.title}
                     </strong>
                     <small style={{ color: "#7E8A9F" }}>{formatDate(n.createdAt)}</small>

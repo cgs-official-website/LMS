@@ -91,7 +91,7 @@ function LearnerPayments() {
                       <strong style={{ color: "#52366F", fontSize: 12 }}>{t.referenceCode}</strong>
                     </td>
                     <td>
-                      <strong style={{ color: "#1D356D" }}>{t.courseTitle}</strong>
+                      <strong style={{ color: "#2E1065" }}>{t.courseTitle}</strong>
                       <div style={{ fontSize: 11, color: "#7D889D" }}>{t.category}</div>
                     </td>
                     <td>{t.instructorName}</td>
@@ -100,7 +100,7 @@ function LearnerPayments() {
                       <span className="dash-badge badge-success">{t.status}</span>
                     </td>
                     <td>{formatDate(t.createdAt)}</td>
-                    <td style={{ textAlign: "right", fontWeight: 800, color: "#1D356D" }}>
+                    <td style={{ textAlign: "right", fontWeight: 800, color: "#2E1065" }}>
                       {formatMoney(t.amount)}
                     </td>
                   </tr>

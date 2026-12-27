@@ -204,7 +204,7 @@ function LearnerCoursePlayer() {
           <Link to={course.isEnrolled ? "/learner/my-courses" : "/learner/explore"} className="inst-builder-back">
             <ArrowLeft size={14} /> {course.isEnrolled ? "Back to My Learning" : "Back to Explore"}
           </Link>
-          <h1 style={{ fontFamily: '"DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', fontSize: 26, color: "#1D356D", margin: 0 }}>
+          <h1 style={{ fontFamily: '"DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', fontSize: 26, color: "#2E1065", margin: 0 }}>
             {course.title}
           </h1>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 6, flexWrap: "wrap", fontSize: 12.5, color: "#6B768B" }}>
@@ -264,7 +264,7 @@ function LearnerCoursePlayer() {
                           <Play size={28} fill="#FFFFFF" />
                         </div>
                         <h3 style={{ color: "#FFFFFF", margin: "0 0 6px" }}>{activeLesson.title}</h3>
-                        <p style={{ color: "rgba(235,241,255,0.78)", fontSize: 13, margin: 0 }}>
+                        <p style={{ color: "rgba(237,233,254,0.85)", fontSize: 13, margin: 0 }}>
                           Video lecture ({activeLesson.durationMinutes || 0} min). Read the lesson notes below and mark complete when finished.
                         </p>
                       </div>
@@ -277,7 +277,7 @@ function LearnerCoursePlayer() {
                     <span className="dash-pill accent">{activeLesson.type}</span>
                     <small style={{ color: "#748096" }}>{activeLesson.durationMinutes || 0} min</small>
                   </div>
-                  <h2 style={{ fontFamily: '"DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', fontSize: 22, color: "#1D356D", margin: "10px 0 4px" }}>
+                  <h2 style={{ fontFamily: '"DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', fontSize: 22, color: "#2E1065", margin: "10px 0 4px" }}>
                     {activeLesson.title}
                   </h2>
 
@@ -346,7 +346,7 @@ function LearnerCoursePlayer() {
               <div className="lrn-video-stage" style={{ padding: 36, textAlign: "center" }}>
                 <Lock size={38} color="#F49BBF" style={{ marginBottom: 14 }} />
                 <h3 style={{ color: "#FFFFFF", margin: "0 0 8px" }}>Enroll to unlock this lesson</h3>
-                <p style={{ color: "rgba(235,241,255,0.8)", fontSize: 13.5, maxWidth: 420, margin: "0 0 18px" }}>
+                <p style={{ color: "rgba(237,233,254,0.85)", fontSize: 13.5, maxWidth: 420, margin: "0 0 18px" }}>
                   Get full access to all {allLessons.length} lessons, instructor announcements, and your completion certificate.
                 </p>
                 <button
@@ -404,11 +404,11 @@ function LearnerCoursePlayer() {
 
             {activeTab === "overview" && (
               <div>
-                <h3 style={{ color: "#1D356D", fontSize: 16, marginTop: 0 }}>About This Course</h3>
+                <h3 style={{ color: "#2E1065", fontSize: 16, marginTop: 0 }}>About This Course</h3>
                 <p style={{ color: "#4A5670", lineHeight: 1.75, fontSize: 14 }}>{course.description}</p>
                 {course.learningObjectives?.length > 0 && (
                   <div style={{ marginTop: 18 }}>
-                    <h4 style={{ color: "#1D356D", fontSize: 14, margin: "0 0 10px" }}>What You Will Learn</h4>
+                    <h4 style={{ color: "#2E1065", fontSize: 14, margin: "0 0 10px" }}>What You Will Learn</h4>
                     <ul style={{ margin: 0, paddingLeft: 20, color: "#3B4963", fontSize: 13.5, lineHeight: 1.8 }}>
                       {course.learningObjectives.map((obj, idx) => (
                         <li key={idx}>{obj}</li>
@@ -447,14 +447,14 @@ function LearnerCoursePlayer() {
                   <form
                     onSubmit={handleSubmitReview}
                     style={{
-                      background: "#F8FAFD",
-                      border: "1px solid #EAEFF6",
+                      background: "#F8F7FC",
+                      border: "1px solid #E9E5F2",
                       borderRadius: 12,
                       padding: 18,
                       marginBottom: 20,
                     }}
                   >
-                    <h4 style={{ margin: "0 0 10px", fontSize: 14, color: "#1D356D" }}>
+                    <h4 style={{ margin: "0 0 10px", fontSize: 14, color: "#2E1065" }}>
                       {course.myReview ? "Update Your Rating" : "Rate This Course"}
                     </h4>
                     {reviewMsg && <div className="dash-alert success">{reviewMsg}</div>}
@@ -481,7 +481,7 @@ function LearnerCoursePlayer() {
                     <div className="inst-review-item" key={r.id}>
                       <div className="inst-review-head">
                         <div>
-                          <strong style={{ color: "#1D356D" }}>
+                          <strong style={{ color: "#2E1065" }}>
                             {r.learnerName} {r.isMine && <span className="dash-pill accent">You</span>}
                           </strong>
                           <div style={{ marginTop: 4 }}>
@@ -507,9 +507,9 @@ function LearnerCoursePlayer() {
                 <div>
                   <form
                     onSubmit={handleAskQuestion}
-                    style={{ background: "#F8FAFD", border: "1px solid #EAEFF6", borderRadius: 12, padding: 16, marginBottom: 18 }}
+                    style={{ background: "#F8F7FC", border: "1px solid #E9E5F2", borderRadius: 12, padding: 16, marginBottom: 18 }}
                   >
-                    <h4 style={{ margin: "0 0 10px", fontSize: 14, color: "#1D356D" }}>Ask a Question</h4>
+                    <h4 style={{ margin: "0 0 10px", fontSize: 14, color: "#2E1065" }}>Ask a Question</h4>
                     <input
                       className="dash-input"
                       placeholder="Short question title..."
@@ -549,10 +549,10 @@ function LearnerCoursePlayer() {
                         <h4>{d.title}</h4>
                         <p>{d.body}</p>
                         {d.replies?.length > 0 && (
-                          <div style={{ borderLeft: "3px solid #DCE3F0", paddingLeft: 12, marginTop: 10, display: "flex", flexDirection: "column", gap: 8 }}>
+                          <div style={{ borderLeft: "3px solid #E9E5F2", paddingLeft: 12, marginTop: 10, display: "flex", flexDirection: "column", gap: 8 }}>
                             {d.replies.map((r) => (
                               <div key={r.id} style={{ background: "#FFFFFF", padding: "8px 12px", borderRadius: 8 }}>
-                                <strong style={{ fontSize: 12, color: "#1D356D" }}>
+                                <strong style={{ fontSize: 12, color: "#2E1065" }}>
                                   {r.author.name} {r.author.role === "INSTRUCTOR" && <span className="dash-pill accent">Instructor</span>}
                                 </strong>
                                 <p style={{ margin: "3px 0 0", fontSize: 12.5 }}>{r.body}</p>
@@ -585,8 +585,8 @@ function LearnerCoursePlayer() {
           title="Complete Course Enrollment"
           subtitle="Secure checkout (records transaction & receipt in your Payment History)"
         >
-          <div style={{ padding: "14px 16px", background: "#F8FAFD", borderRadius: 12, marginBottom: 16 }}>
-            <strong style={{ color: "#1D356D", display: "block" }}>{course.title}</strong>
+          <div style={{ padding: "14px 16px", background: "#F8F7FC", borderRadius: 12, marginBottom: 16 }}>
+            <strong style={{ color: "#2E1065", display: "block" }}>{course.title}</strong>
             <small style={{ color: "#748096" }}>By {course.instructorName}</small>
             <div style={{ fontSize: 22, fontWeight: 800, color: "#C23E73", marginTop: 8 }}>
               {formatCurrency(course.price)}
@@ -622,7 +622,7 @@ function LearnerCoursePlayer() {
         {/* Right Syllabus */}
         <aside className="lrn-syllabus-card">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-            <strong style={{ fontSize: 15, color: "#1D356D" }}>Course Content</strong>
+            <strong style={{ fontSize: 15, color: "#2E1065" }}>Course Content</strong>
             <span style={{ fontSize: 12, fontWeight: 700, color: "#C23E73" }}>
               {completedCount}/{allLessons.length}
             </span>

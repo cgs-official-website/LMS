@@ -83,7 +83,7 @@ function LearnerWishlist() {
               <div className="dash-course-card-body">
                 <div className="dash-course-meta-row">
                   <span className="dash-pill">{formatLevel(item.level)}</span>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 700, color: "#1D356D" }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 700, color: "#2E1065" }}>
                     <Star size={13} fill={item.averageRating ? "#E5A53B" : "transparent"} color="#E5A53B" />
                     {item.averageRating || "New"}
                   </span>

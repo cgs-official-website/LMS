@@ -143,7 +143,7 @@ function LearnerCertificates() {
 
                 <div className="lrn-cert-sheet-footer">
                   <div>
-                    <strong style={{ display: "block", color: "#1D356D" }}>{selected.instructorName}</strong>
+                    <strong style={{ display: "block", color: "#2E1065" }}>{selected.instructorName}</strong>
                     <span>Course Instructor</span>
                   </div>
                   <div style={{ textAlign: "center" }}>
@@ -151,7 +151,7 @@ function LearnerCertificates() {
                     <span>Certificate ID</span>
                   </div>
                   <div style={{ textAlign: "right" }}>
-                    <strong style={{ display: "block", color: "#1D356D" }}>{formatDate(selected.issuedAt)}</strong>
+                    <strong style={{ display: "block", color: "#2E1065" }}>{formatDate(selected.issuedAt)}</strong>
                     <span>Date Issued</span>
                   </div>
                 </div>

@@ -1,4 +1,5 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { useEffect } from "react";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import { CourseProvider } from "./context/CourseContext";
 import { SupportProvider } from "./context/SupportContext";
@@ -60,6 +61,34 @@ const DEDICATED_PORTAL_ROLES = new Set([
   "INDIVIDUAL_LEARNER",
 ]);
 
+function ScrollManager() {
+  const { pathname, hash, search, key } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      const targetId = hash.slice(1);
+      const scrollToTarget = (attempt = 0) => {
+        const target = document.getElementById(targetId);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+        if (attempt < 12) {
+          window.requestAnimationFrame(() => scrollToTarget(attempt + 1));
+        }
+      };
+
+      const rafId = window.requestAnimationFrame(() => scrollToTarget(0));
+      return () => window.cancelAnimationFrame(rafId);
+    }
+
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    return undefined;
+  }, [pathname, hash, search, key]);
+
+  return null;
+}
+
 function DashboardRedirect() {
   const { user } = useAuth();
 
@@ -72,7 +101,9 @@ function DashboardRedirect() {
 
 function AppRoutes() {
   return (
-    <Routes>
+    <>
+      <ScrollManager />
+      <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/courses" element={<PublicCoursesPage />} />
       <Route path="/services" element={<OurServicesPage />} />
@@ -152,6 +183,7 @@ function AppRoutes() {
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </>
   );
 }
 

@@ -693,6 +693,19 @@ body {
 
 .pub-section {
   padding: 84px 0;
+  scroll-margin-top: 84px;
+}
+
+#home,
+#services,
+#courses,
+#about,
+#live-classes,
+#subscription-plans,
+#service-registration,
+#instructor-register,
+.pub-why-card[id] {
+  scroll-margin-top: 84px;
 }
 
 .pub-section-white {

@@ -86,7 +86,7 @@ function LearnerQuizzes() {
                   </span>
                 )}
               </div>
-              <h3 style={{ fontSize: 17, color: "#1D356D", margin: 0 }}>{q.title}</h3>
+              <h3 style={{ fontSize: 17, color: "#2E1065", margin: 0 }}>{q.title}</h3>
               {q.description && <p style={{ fontSize: 13, color: "#606D85", margin: 0 }}>{q.description}</p>}
               <div style={{ fontSize: 12, color: "#748096", display: "flex", gap: 12, flexWrap: "wrap" }}>
                 <span>{q.questionCount} questions</span>
@@ -126,8 +126,8 @@ function LearnerQuizzes() {
         {activeQuiz && !result && (
           <form onSubmit={handleSubmit}>
             {activeQuiz.questions.map((q, idx) => (
-              <div key={q.id} style={{ padding: "14px 16px", background: "#F8FAFD", borderRadius: 12, border: "1px solid #EAEEF6", marginBottom: 14 }}>
-                <strong style={{ display: "block", fontSize: 14, color: "#1D356D", marginBottom: 10 }}>
+              <div key={q.id} style={{ padding: "14px 16px", background: "#F8F7FC", borderRadius: 12, border: "1px solid #E9E5F2", marginBottom: 14 }}>
+                <strong style={{ display: "block", fontSize: 14, color: "#2E1065", marginBottom: 10 }}>
                   {idx + 1}. {q.question}{" "}
                   <small style={{ color: "#748096", fontWeight: 500 }}>({q.marks} mk)</small>
                 </strong>
@@ -141,7 +141,7 @@ function LearnerQuizzes() {
                         gap: 10,
                         padding: "9px 12px",
                         borderRadius: 9,
-                        border: `1px solid ${answers[q.id] === opt ? "#C23E73" : "#DFE5F0"}`,
+                        border: `1px solid ${answers[q.id] === opt ? "#C23E73" : "#E9E5F2"}`,
                         background: answers[q.id] === opt ? "#FBF1F6" : "#FFFFFF",
                         cursor: "pointer",
                         fontSize: 13,
@@ -184,8 +184,8 @@ function LearnerQuizzes() {
             </div>
 
             {result.breakdown.map((b, idx) => (
-              <div key={b.questionId} style={{ padding: "12px 14px", borderRadius: 10, border: "1px solid #EAEEF6", marginBottom: 10 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 600, fontSize: 13.5, color: "#1D356D" }}>
+              <div key={b.questionId} style={{ padding: "12px 14px", borderRadius: 10, border: "1px solid #E9E5F2", marginBottom: 10 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 600, fontSize: 13.5, color: "#2E1065" }}>
                   {b.isCorrect ? <CheckCircle2 size={16} color="#269B72" /> : <XCircle size={16} color="#E05252" />}
                   {idx + 1}. {b.question}
                 </div>

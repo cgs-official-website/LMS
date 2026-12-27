@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  ArrowRight,
+  BookOpen,
+  Building2,
+  CreditCard,
+  Layers,
+  Sparkles,
+  UserCheck,
+  Users,
+} from "lucide-react";
 import api from "../../services/api";
+import { useAuth } from "../../context/AuthContext";
 import { useNotifications } from "../../context/NotificationContext";
 import { Stats, Table, money } from "./ui";
 
@@ -25,6 +36,7 @@ const niceDateTime = (d) =>
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { notifications, unreadCount, liveTick, markAsRead } = useNotifications();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -128,9 +140,43 @@ export default function Dashboard() {
     date: niceDate(t.createdAt),
   }));
 
+  const firstName = user?.firstName || user?.name || "Super Admin";
+
   return (
     <>
-      <h1>Dashboard</h1>
+      <section className="sa-hero-banner">
+        <div>
+          <span className="sa-hero-eyebrow">
+            <Sparkles size={12} /> Super Admin Workspace
+          </span>
+          <h1>Welcome back, {firstName}!</h1>
+          <p>
+            Managing{" "}
+            <strong>{summary?.totalInstitutions ?? 0}</strong> organizations,{" "}
+            <strong>{summary?.totalStudents ?? 0}</strong> students,{" "}
+            <strong>{summary?.totalInstructors ?? 0}</strong> instructors, and{" "}
+            <strong>{summary?.totalCourses ?? 0}</strong> courses across Unified LMS.
+          </p>
+        </div>
+        <div className="sa-hero-actions">
+          <button
+            type="button"
+            className="sa-btn-mint"
+            onClick={() => navigate("/superadmin/organizations")}
+          >
+            <Building2 size={15} />
+            Organizations{pendingInstitutions.length > 0 ? ` (${pendingInstitutions.length} pending)` : ""}
+          </button>
+          <button
+            type="button"
+            className="sa-btn-ghost-light"
+            onClick={() => navigate("/superadmin/courses")}
+          >
+            Manage Courses <ArrowRight size={15} />
+          </button>
+        </div>
+      </section>
+
       {toast && (
         <div className="card sa-toast-ok" role="status">
           {toast}
@@ -147,15 +193,24 @@ export default function Dashboard() {
         <>
           <Stats
             items={[
-              ["Organizations", summary?.totalInstitutions ?? 0],
-              ["Students", summary?.totalStudents ?? 0],
-              ["Instructors", summary?.totalInstructors ?? 0],
-              ["Courses", summary?.totalCourses ?? 0],
-              ["Active Subscriptions", summary?.activeSubscriptions ?? 0],
-              ["Revenue", money(summary?.totalRevenue ?? 0)],
+              ["Organizations", summary?.totalInstitutions ?? 0, "Partner institutions", Building2, "violet"],
+              ["Students", summary?.totalStudents ?? 0, "Active learners", Users, "emerald"],
+              ["Instructors", summary?.totalInstructors ?? 0, "Approved educators", UserCheck, "pink"],
+              ["Courses", summary?.totalCourses ?? 0, "Catalog & pending", BookOpen, "plum"],
+              ["Active Subscriptions", summary?.activeSubscriptions ?? 0, "Current plans", Layers, "violet"],
+              ["Revenue", money(summary?.totalRevenue ?? 0), "Verified payments", CreditCard, "amber"],
             ]}
           />
-          <h3>Pending Institution Requests ({pendingInstitutions.length})</h3>
+          <div className="sa-sec-head">
+            <h3>Pending Institution Requests ({pendingInstitutions.length})</h3>
+            <button
+              type="button"
+              className="sa-live-all-btn"
+              onClick={() => navigate("/superadmin/organizations")}
+            >
+              View Organizations
+            </button>
+          </div>
           <Table
             cols={[
               ["name", "Institution"],
@@ -190,7 +245,7 @@ export default function Dashboard() {
             )}
           />
           <div className="sa-live-head">
-            <h3>Live Activity & Notifications ({unreadCount} unread)</h3>
+            <h3>Live Activity &amp; Notifications ({unreadCount} unread)</h3>
             <button
               type="button"
               className="sa-live-all-btn"
@@ -236,27 +291,51 @@ export default function Dashboard() {
               <p className="sa-live-empty">No recent activity notifications.</p>
             )}
           </div>
-          <h3>Recent sign-ups</h3>
-          <Table
-            cols={[
-              ["name", "Name"],
-              ["type", "Type"],
-              ["date", "Date"],
-            ]}
-            rows={recentSignups}
-          />
-          <h3>Recent transactions</h3>
-          <Table
-            cols={[
-              ["code", "Transaction ID"],
-              ["party", "User / Institution"],
-              ["type", "Type"],
-              ["amount", "Amount"],
-              ["status", "Status"],
-              ["date", "Date"],
-            ]}
-            rows={recentTransactions}
-          />
+          <div className="sa-dash-split">
+            <div>
+              <div className="sa-sec-head">
+                <h3>Recent Sign-ups</h3>
+                <button
+                  type="button"
+                  className="sa-live-all-btn"
+                  onClick={() => navigate("/superadmin/users")}
+                >
+                  All Users
+                </button>
+              </div>
+              <Table
+                cols={[
+                  ["name", "Name"],
+                  ["type", "Type"],
+                  ["date", "Date"],
+                ]}
+                rows={recentSignups}
+              />
+            </div>
+            <div>
+              <div className="sa-sec-head">
+                <h3>Recent Transactions</h3>
+                <button
+                  type="button"
+                  className="sa-live-all-btn"
+                  onClick={() => navigate("/superadmin/payments")}
+                >
+                  All Payments
+                </button>
+              </div>
+              <Table
+                cols={[
+                  ["code", "Transaction ID"],
+                  ["party", "User / Institution"],
+                  ["type", "Type"],
+                  ["amount", "Amount"],
+                  ["status", "Status"],
+                  ["date", "Date"],
+                ]}
+                rows={recentTransactions}
+              />
+            </div>
+          </div>
         </>
       )}
     </>

@@ -112,7 +112,7 @@ function LearnerMyCourses() {
                     <span style={{ color: "#6B768B" }}>
                       {item.completedLessons}/{item.totalLessons} lessons done
                     </span>
-                    <strong style={{ color: item.progressPercent >= 100 ? "#21865D" : "#1D356D" }}>
+                    <strong style={{ color: item.progressPercent >= 100 ? "#21865D" : "#2E1065" }}>
                       {item.progressPercent}%
                     </strong>
                   </div>

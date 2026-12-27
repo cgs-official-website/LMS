@@ -89,7 +89,7 @@ function LearnerAssignments() {
                     <span className="dash-pill">Max {a.maxMarks} marks</span>
                     {a.dueDate && <span className="dash-pill">Due {formatDate(a.dueDate)}</span>}
                   </div>
-                  <h3 style={{ fontSize: 17, color: "#1D356D", margin: "4px 0 6px" }}>{a.title}</h3>
+                  <h3 style={{ fontSize: 17, color: "#2E1065", margin: "4px 0 6px" }}>{a.title}</h3>
                   <p style={{ fontSize: 13.5, color: "#526078", lineHeight: 1.6, margin: 0 }}>{a.description}</p>
                 </div>
 

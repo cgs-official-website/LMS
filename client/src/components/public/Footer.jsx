@@ -34,7 +34,7 @@ function Footer() {
 
           <div className="pub-footer-col">
             <h4>Company</h4>
-            <a href="/#about">About Us</a>
+            <Link to="/#about">About Us</Link>
             <Link to="/services">Our Services</Link>
             <Link to="/info/contact">Contact Us</Link>
           </div>
@@ -42,7 +42,7 @@ function Footer() {
           <div className="pub-footer-col">
             <h4>Explore</h4>
             <Link to="/courses">Courses</Link>
-            <a href="/#live-classes">Live Classes</a>
+            <Link to="/#live-classes">Live Classes</Link>
             <Link to="/subscription-plans">Subscription Plans</Link>
           </div>
 
