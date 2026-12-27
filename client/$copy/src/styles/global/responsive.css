@@ -1,0 +1,38 @@
+@media (max-width: 1024px) {
+  .common-page-header {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 768px) {
+  h1 {
+    font-size: 26px;
+  }
+
+  h2 {
+    font-size: 22px;
+  }
+
+  .common-card {
+    padding: 16px;
+  }
+
+  .common-page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .common-btn {
+    padding: 10px 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  h1 {
+    font-size: 23px;
+  }
+
+  .common-card {
+    border-radius: var(--radius-medium);
+  }
+}

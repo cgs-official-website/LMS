@@ -1,0 +1,18 @@
+body { background: #f5f3ff; }
+.layout nav { background: #312e81; color: #fff; }
+.layout nav h1, .layout nav small { color: #fff; }
+.layout nav button { background: transparent; color: #e0e7ff; }
+.layout nav button.on, .layout nav button:hover { background: #6366f1; color: #fff; }
+.layout nav button span, .stat > span { display: none; }
+.hero { background: linear-gradient(135deg, #4f46e5, #0f766e); }
+.stat { border-top: 5px solid #4f46e5; }
+.stat:nth-child(2) { border-top-color: #0f766e; }
+.stat:nth-child(3) { border-top-color: #d97706; }
+.stat:nth-child(4) { border-top-color: #be185d; }
+.mod { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.mod label { display: block; margin-bottom: 12px; }
+.mod input, .mod textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; }
+.record { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid #e0e7ff; padding: 10px 0; }
+.record p { margin: 2px 0; }
+.subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.support { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-bottom: 16px; }

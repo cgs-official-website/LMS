@@ -1,3 +1,4 @@
+import Profile from "./Profile.jsx";
 import SupportVector from "./SupportVector.jsx";
 import Assignments from "./Assignments.jsx";
 import { useEffect, useState } from "react";
@@ -393,7 +394,7 @@ export default function App() {
       case "Earnings": return <div className="box"><h2>₹{approved.reduce((s, j) => s + Number(byId(j.course).price), 0)}</h2>From approved paid courses (demo)</div>;
       case "Messages": return list(msgs.filter((m) => m.to === role).map((m, i) => <p className="box" key={i}>{m.text}</p>), "No messages yet.");
       case "Profile":
-        return (<form className="box" key={role} onSubmit={submit("profile")}><input name="name" placeholder="Name" defaultValue={data.profile[role]?.name} required /><textarea name="about" placeholder="About you" defaultValue={data.profile[role]?.about} /><button>Save</button></form>);
+        return <Profile key={role} role={role} user={user} saved={data.profile[role]} onSubmit={submit("profile")} />;
       case "OldSettings":
         return (
           <div className="detail">

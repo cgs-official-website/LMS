@@ -1,0 +1,107 @@
+:root {
+  /* =================================
+     COMMON FONTS
+  ================================= */
+
+  --font-heading: "Playfair Display", serif;
+  --font-body: "Inter", sans-serif;
+
+
+  /* =================================
+     MAIN BRAND COLOURS
+  ================================= */
+
+  --brand-primary: #1D356D;
+  --brand-secondary: #52366F;
+
+  --brand-accent: #86396E;
+  --brand-pink: #C23E73;
+  --brand-dark: #843054;
+
+  --brand-hover: #C4FFE6;
+
+
+  /* =================================
+     GLOBAL BACKGROUND
+  ================================= */
+
+  --page-background: #F7F8FA;
+  --surface-background: #FFFFFF;
+
+  --surface-secondary: #F1F3F7;
+
+
+  /* =================================
+     TEXT COLOURS
+  ================================= */
+
+  --text-primary: #25283A;
+  --text-secondary: #74798A;
+  --text-muted: #9A9EAB;
+
+  --text-white: #FFFFFF;
+
+
+  /* =================================
+     BORDER COLOURS
+  ================================= */
+
+  --border-color: #E5E7ED;
+  --border-light: #F0F1F5;
+
+
+  /* =================================
+     STATUS COLOURS
+  ================================= */
+
+  --success: #269B72;
+  --warning: #E5A53B;
+  --danger: #E05252;
+  --info: #438BC5;
+
+
+  /* =================================
+     BORDER RADIUS
+  ================================= */
+
+  --radius-small: 6px;
+  --radius-medium: 10px;
+  --radius-large: 14px;
+  --radius-xl: 20px;
+
+
+  /* =================================
+     SHADOWS
+  ================================= */
+
+  --shadow-small:
+    0 2px 8px rgba(20, 30, 60, 0.05);
+
+  --shadow-medium:
+    0 5px 18px rgba(20, 30, 60, 0.08);
+
+  --shadow-large:
+    0 10px 30px rgba(20, 30, 60, 0.12);
+
+
+  /* =================================
+     SPACING
+  ================================= */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+
+  /* =================================
+     TRANSITIONS
+  ================================= */
+
+  --transition-fast: 0.2s ease;
+  --transition-normal: 0.3s ease;
+}

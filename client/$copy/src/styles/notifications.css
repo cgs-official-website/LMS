@@ -1,0 +1,255 @@
+.notification-container {
+  position: relative;
+  display: inline-flex;
+}
+
+.notification-trigger {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 12px;
+  background: #f1edf8;
+  color: #52366f;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notification-trigger:hover {
+  background: #e7def2;
+}
+
+.notification-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  border-radius: 20px;
+  background: #c23e73;
+  color: white;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notification-panel {
+  position: absolute;
+  top: 55px;
+  right: 0;
+  width: 370px;
+  max-height: 480px;
+  background: white;
+  border: 1px solid #eee8f3;
+  border-radius: 16px;
+  box-shadow: 0 12px 35px rgba(29, 53, 109, 0.15);
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px;
+  border-bottom: 1px solid #eee8f3;
+}
+
+.notification-header h3 {
+  margin: 0;
+  color: #1d356d;
+  font-size: 17px;
+}
+
+.notification-header span {
+  color: #777;
+  font-size: 12px;
+}
+
+.notification-close {
+  border: none;
+  background: transparent;
+  color: #777;
+  cursor: pointer;
+}
+
+.mark-all-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 12px 16px;
+  border: none;
+  background: transparent;
+  color: #52366f;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.notification-list {
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.notification-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 18px;
+  border-bottom: 1px solid #f0edf3;
+}
+
+.notification-item.unread {
+  background: #f8f5fc;
+}
+
+.notification-item-content {
+  min-width: 0;
+}
+
+.notification-item strong {
+  display: block;
+  color: #1d356d;
+  font-size: 13px;
+}
+
+.notification-item p {
+  margin: 5px 0;
+  color: #666;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.notification-item small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #999;
+  font-size: 10px;
+}
+
+.mark-read-button {
+  align-self: center;
+  white-space: nowrap;
+  border: none;
+  background: transparent;
+  color: #86396e;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.notification-empty {
+  padding: 35px 15px;
+  text-align: center;
+  color: #999;
+  font-size: 13px;
+}
+
+.notification-error {
+  margin: 10px 16px;
+  color: #c23e73;
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .notification-panel {
+    position: fixed;
+    top: 70px;
+    right: 10px;
+    left: 10px;
+    width: auto;
+  }
+}
+/* Notification container in top navigation */
+.notification-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* Notification bell */
+.notification-trigger {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 12px;
+  background: #f4f1f8;
+  color: #52366f;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.notification-trigger:hover,
+.notification-trigger.active {
+  background: #e9e0f0;
+}
+
+/* Unread badge */
+.notification-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: #c23e73;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* Popup positioning */
+.notification-panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  left: auto;
+  width: 380px;
+  max-width: min(380px, calc(100vw - 24px));
+  max-height: min(520px, calc(100vh - 100px));
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid #ece8f0;
+  border-radius: 18px;
+  box-shadow: 0 12px 40px rgba(29, 53, 109, 0.18);
+  z-index: 2000;
+  overflow: hidden;
+}
+
+/* Scrollable notification content */
+.notification-list {
+  overflow-y: auto;
+  max-height: 360px;
+  min-height: 80px;
+}
+
+/* Notification header */
+.notification-header {
+  flex-shrink: 0;
+}
+
+/* Mobile layout */
+@media (max-width: 480px) {
+  .notification-panel {
+    position: fixed;
+    top: 72px;
+    right: 12px;
+    width: calc(100vw - 24px);
+    max-width: 380px;
+  }
+}
