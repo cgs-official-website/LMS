@@ -11,6 +11,7 @@ import {
   LayoutGrid,
   LifeBuoy,
   LogOut,
+  Mail,
   Menu,
   Moon,
   RefreshCw,
@@ -21,8 +22,8 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { useCourses } from "../context/CourseContext";
-import { useSupport } from "../context/SupportContext";
+import { useAuth } from "../context/AuthContext";
+import { useNotifications } from "../context/NotificationContext";
 import "../styles/superadmin.css";
 
 const NAV_ITEMS = [
@@ -31,18 +32,47 @@ const NAV_ITEMS = [
   { to: "courses", label: "Courses", icon: BookOpen },
   { to: "users", label: "Users", icon: Users },
   { to: "instructors", label: "Instructors", icon: UserCheck },
+  { to: "notifications", label: "Notifications", icon: Bell },
   { to: "plans", label: "Plans", icon: Layers },
   { to: "payments", label: "Payments", icon: CreditCard },
   { to: "reports", label: "Reports", icon: BarChart3 },
   { to: "support", label: "Support", icon: LifeBuoy },
+  { to: "email-templates", label: "Email Templates", icon: Mail },
   { to: "settings", label: "Settings", icon: Settings },
 ];
+
+const formatNotifTime = (iso) => {
+  if (!iso) return "";
+  return new Date(iso).toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
 
 export default function SuperAdminLayout() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { courses } = useCourses();
-  const { reports } = useSupport();
+  const { user, logout } = useAuth();
+  const {
+    notifications,
+    unreadCount,
+    streamConnected,
+    latestAlert,
+    dismissLatestAlert,
+    fetchNotifications,
+    markAsRead,
+    markAllAsRead,
+  } = useNotifications();
+
+  const displayName = user?.name || "Super Admin";
+  const initials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("") || "SA";
 
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -102,36 +132,23 @@ export default function SuperAdminLayout() {
     return NAV_ITEMS.filter((item) => item.label.toLowerCase().includes(q));
   }, [query]);
 
-  const pendingCourses = useMemo(
-    () => courses.filter((c) => c.status === "Pending").length,
-    [courses]
-  );
-  const openReports = useMemo(
-    () => reports.filter((r) => r.status === "Open" || r.status === "In Review").length,
-    [reports]
+  const recentNotifications = useMemo(
+    () => notifications.slice(0, 8),
+    [notifications]
   );
 
-  const notifications = useMemo(
-    () => [
-      {
-        id: "courses",
-        title: `${pendingCourses} course${pendingCourses === 1 ? "" : "s"} awaiting review`,
-        meta: "Course Management",
-        to: "/superadmin/courses",
-      },
-      {
-        id: "reports",
-        title: `${openReports} institution report${openReports === 1 ? "" : "s"} need attention`,
-        meta: "Support & Reports",
-        to: "/superadmin/support",
-      },
-    ],
-    [pendingCourses, openReports]
-  );
-
-  const handleRefresh = () => {
+  const handleRefresh = async () => {
     setRefreshing(true);
+    await fetchNotifications({}, { silent: true }).catch(() => {});
     setTimeout(() => setRefreshing(false), 650);
+  };
+
+  const handleNotifClick = async (item) => {
+    if (!item.isRead) {
+      await markAsRead(item.id).catch(() => {});
+    }
+    setNotifOpen(false);
+    navigate(item.actionUrl || "/superadmin/notifications");
   };
 
   const handleSearchKeyDown = (e) => {
@@ -144,7 +161,8 @@ export default function SuperAdminLayout() {
   };
 
   const handleLogout = () => {
-    navigate("/");
+    logout();
+    navigate("/login", { replace: true });
   };
 
   return (
@@ -163,7 +181,9 @@ export default function SuperAdminLayout() {
             <span className="sa-logo">
               <GraduationCap size={19} />
             </span>
-            <span className="sa-brand-name">Unified LMS</span>
+            <span className="sa-brand-name">
+              Unified <span className="sa-brand-accent">LMS</span>
+            </span>
           </div>
           <button
             type="button"
@@ -190,16 +210,19 @@ export default function SuperAdminLayout() {
             <NavLink key={to} to={`/superadmin/${to}`}>
               <Icon size={18} className="sa-nav-ico" />
               <span>{label}</span>
+              {to === "notifications" && unreadCount > 0 && (
+                <span className="sa-side-badge">{unreadCount > 99 ? "99+" : unreadCount}</span>
+              )}
             </NavLink>
           ))}
         </nav>
 
         <div className="sa-side-foot">
           <div className="sa-side-user">
-            <span className="sa-side-av">S</span>
+            <span className="sa-side-av">{initials[0]}</span>
             <div>
-              <b>Super Admin</b>
-              <span>SUPER ADMIN</span>
+              <b>{displayName}</b>
+              <span>{user?.email || "SUPER ADMIN"}</span>
             </div>
           </div>
           <button
@@ -291,48 +314,143 @@ export default function SuperAdminLayout() {
                 type="button"
                 className="sa-icon-btn"
                 onClick={() => setNotifOpen((o) => !o)}
-                title="Notifications"
+                title={streamConnected ? "Live Notifications (Connected)" : "Notifications"}
                 aria-label="Notifications"
               >
                 <Bell size={18} />
-                {(pendingCourses > 0 || openReports > 0) && <span className="sa-dot" />}
+                {unreadCount > 0 && (
+                  <span className="sa-notif-badge">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                )}
               </button>
 
               {notifOpen && (
                 <div className="sa-notif-pop">
                   <div className="sa-notif-head">
-                    <b>Notifications</b>
-                    <span>{pendingCourses + openReports} active</span>
+                    <div className="sa-notif-head-title">
+                      <b>Notifications</b>
+                      <span
+                        className={`sa-stream-dot${streamConnected ? " on" : ""}`}
+                        title={streamConnected ? "Real-time stream connected" : "Connecting"}
+                      />
+                    </div>
+                    <div className="sa-notif-head-actions">
+                      {unreadCount > 0 && (
+                        <button
+                          type="button"
+                          className="sa-notif-markall"
+                          onClick={() => markAllAsRead().catch(() => {})}
+                        >
+                          Mark all read
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  {notifications.map((n) => (
+
+                  <div className="sa-notif-scroll">
+                    {recentNotifications.length ? (
+                      recentNotifications.map((n) => (
+                        <button
+                          key={n.id}
+                          type="button"
+                          className={`sa-notif-item${n.isRead ? "" : " unread"}`}
+                          onClick={() => handleNotifClick(n)}
+                        >
+                          <div className="sa-notif-item-top">
+                            <b>{n.title}</b>
+                            {n.requestStatus && (
+                              <span
+                                className={`sa-notif-pill p-${String(n.requestStatus).toLowerCase()}`}
+                              >
+                                {n.requestStatus}
+                              </span>
+                            )}
+                          </div>
+                          <span className="sa-notif-msg">{n.message}</span>
+                          <div className="sa-notif-meta">
+                            <span>
+                              {n.actorName || n.actorEmail || "System"}
+                              {n.actorEmail && n.actorName ? ` • ${n.actorEmail}` : ""}
+                            </span>
+                            <time>{formatNotifTime(n.createdAt)}</time>
+                          </div>
+                        </button>
+                      ))
+                    ) : (
+                      <div className="sa-notif-empty">No notifications yet.</div>
+                    )}
+                  </div>
+
+                  <div className="sa-notif-foot">
                     <button
-                      key={n.id}
                       type="button"
-                      className="sa-notif-item"
+                      className="sa-notif-history-btn"
                       onClick={() => {
-                        navigate(n.to);
                         setNotifOpen(false);
+                        navigate("/superadmin/notifications");
                       }}
                     >
-                      <b>{n.title}</b>
-                      <span>{n.meta}</span>
+                      View Notification History
                     </button>
-                  ))}
+                  </div>
                 </div>
               )}
             </div>
 
             <div className="sa-profile">
               <div className="sa-profile-text">
-                <b>Super Admin</b>
-                <span>Unified LMS</span>
+                <b>{displayName}</b>
+                <span>{user?.email || "Unified LMS"}</span>
               </div>
-              <span className="sa-profile-av">SA</span>
+              <span className="sa-profile-av">{initials}</span>
             </div>
           </div>
         </header>
 
         <main className="sa-main">
+          {latestAlert && (
+            <div className="sa-live-toast" role="status" aria-live="polite">
+              <div className="sa-live-toast-body">
+                <div className="sa-live-toast-top">
+                  <strong>{latestAlert.title}</strong>
+                  {latestAlert.requestStatus && (
+                    <span
+                      className={`sa-notif-pill p-${String(latestAlert.requestStatus).toLowerCase()}`}
+                    >
+                      {latestAlert.requestStatus}
+                    </span>
+                  )}
+                </div>
+                <p>{latestAlert.message}</p>
+                <small>
+                  {latestAlert.actorName || "User"}
+                  {latestAlert.actorEmail ? ` (${latestAlert.actorEmail})` : ""} •{" "}
+                  {formatNotifTime(latestAlert.createdAt)}
+                </small>
+              </div>
+              <div className="sa-live-toast-actions">
+                <button
+                  type="button"
+                  className="sa-live-view"
+                  onClick={() => {
+                    dismissLatestAlert();
+                    handleNotifClick(latestAlert);
+                  }}
+                >
+                  View
+                </button>
+                <button
+                  type="button"
+                  className="sa-live-close"
+                  aria-label="Dismiss notification"
+                  onClick={dismissLatestAlert}
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            </div>
+          )}
           <Outlet />
         </main>
       </div>

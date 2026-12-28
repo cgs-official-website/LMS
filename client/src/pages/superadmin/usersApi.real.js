@@ -1,33 +1,55 @@
-// API helper for the Users module. Adjust getToken() to however your login stores the JWT.
-const BASE = `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/superadmin/users`;
-const getToken = () => localStorage.getItem("token");
+import api from "../../services/api";
 
-async function request(path, options = {}) {
-  const token = getToken();
-  const res = await fetch(BASE + path, {
-    credentials: "include",
-    ...options,
-    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-  });
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    const err = new Error(body.message || `Request failed (${res.status})`);
-    err.status = res.status;
-    err.errors = body.errors || {};
-    throw err;
-  }
-  return res;
+const cleanParams = (params = {}) =>
+  Object.fromEntries(Object.entries(params).filter(([, v]) => v !== "" && v != null));
+
+function wrapError(err) {
+  const msg = err.response?.data?.message || err.message || "Request failed";
+  const wrapped = new Error(msg);
+  wrapped.status = err.response?.status;
+  wrapped.errors = err.response?.data?.errors || {};
+  throw wrapped;
 }
-const query = (f) => new URLSearchParams(Object.entries(f).filter(([, v]) => v !== "" && v != null)).toString();
-const json = (method, body) => ({ method, body: JSON.stringify(body) });
 
 export const realApi = {
-  list: (f) => request(`?${query(f)}`).then((r) => r.json()),
-  summary: () => request("/summary").then((r) => r.json()),
-  meta: () => request("/meta").then((r) => r.json()),
-  create: (d) => request("", json("POST", d)).then((r) => r.json()),
-  update: (id, d) => request(`/${id}`, json("PUT", d)).then((r) => r.json()),
-  setStatus: (id, status) => request(`/${id}/status`, json("PATCH", { status })).then((r) => r.json()),
-  remove: (id) => request(`/${id}`, { method: "DELETE" }),
-  exportCsv: (f) => request(`/export?${query(f)}`).then((r) => r.blob()),
+  list: (f) =>
+    api
+      .get("/superadmin/users", { params: cleanParams(f) })
+      .then((r) => r.data)
+      .catch(wrapError),
+  summary: () =>
+    api
+      .get("/superadmin/users/summary")
+      .then((r) => r.data)
+      .catch(wrapError),
+  meta: () =>
+    api
+      .get("/superadmin/users/meta")
+      .then((r) => r.data)
+      .catch(wrapError),
+  create: (d) =>
+    api
+      .post("/superadmin/users", d)
+      .then((r) => r.data)
+      .catch(wrapError),
+  update: (id, d) =>
+    api
+      .put(`/superadmin/users/${id}`, d)
+      .then((r) => r.data)
+      .catch(wrapError),
+  setStatus: (id, status) =>
+    api
+      .patch(`/superadmin/users/${id}/status`, { status })
+      .then((r) => r.data)
+      .catch(wrapError),
+  remove: (id) =>
+    api
+      .delete(`/superadmin/users/${id}`)
+      .then((r) => r.data)
+      .catch(wrapError),
+  exportCsv: (f) =>
+    api
+      .get("/superadmin/users/export", { params: cleanParams(f), responseType: "blob" })
+      .then((r) => r.data)
+      .catch(wrapError),
 };

@@ -23,6 +23,14 @@ import { roleRoutes } from "./routes/roleRoutes";
 import LandingPage from "./pages/public/LandingPage";
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
+import PublicCoursesPage from "./pages/public/PublicCoursesPage";
+import OurServicesPage from "./pages/public/OurServicesPage";
+import SubscriptionPlansPage from "./pages/public/SubscriptionPlansPage";
+import InstitutionRegisterPage from "./pages/public/InstitutionRegisterPage";
+import InstructorRegisterPage from "./pages/public/InstructorRegisterPage";
+import PolicyInfoPage from "./pages/public/PolicyInfoPage";
+import ActivateInstructorPage from "./pages/auth/ActivateInstructorPage";
+import { NotificationProvider } from "./context/NotificationContext";
 import RoleDashboard from "./pages/RoleDashboard";
 import PanelLayout from "./components/common/PanelLayout";
 import TeacherLayout from "./layouts/TeacherLayout";
@@ -161,10 +169,17 @@ function AppRoutes() {
       {/* PUBLIC PAGES */}
 
       <Route path="/" element={<LandingPage />} />
+<Route path="/courses" element={<PublicCoursesPage />} />
+<Route path="/services" element={<OurServicesPage />} />
+<Route path="/our-services" element={<OurServicesPage />} />
+<Route path="/subscription-plans" element={<SubscriptionPlansPage />} />
+<Route path="/register-institution" element={<InstitutionRegisterPage />} />
+<Route path="/register-instructor" element={<InstructorRegisterPage />} />
+<Route path="/info/:topic" element={<PolicyInfoPage />} />
 
-      <Route path="/login" element={<LoginPage />} />
-
-      <Route path="/register" element={<RegisterPage />} />
+<Route path="/login" element={<LoginPage />} />
+<Route path="/register" element={<RegisterPage />} />
+<Route path="/activate-instructor" element={<ActivateInstructorPage />} />
 
 
       {/* COMMON AUTHENTICATED ROUTES */}
@@ -537,14 +552,16 @@ function AppRoutes() {
 
 export default function App() {
   return (
-    <CourseProvider>
-      <SupportProvider>
-        <BrowserRouter>
-          <AuthProvider>
-            <AppRoutes />
-          </AuthProvider>
-        </BrowserRouter>
-      </SupportProvider>
-    </CourseProvider>
+    <BrowserRouter>
+      <AuthProvider>
+        <NotificationProvider>
+          <CourseProvider>
+            <SupportProvider>
+              <AppRoutes />
+            </SupportProvider>
+          </CourseProvider>
+        </NotificationProvider>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }

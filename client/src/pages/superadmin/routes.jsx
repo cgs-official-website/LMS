@@ -5,12 +5,13 @@ import Organizations from "./Organizations";
 import Plans from "./Plans";
 import Payments from "./Payments";
 import Users from "./Users";
-import ContentReview from "./ContentReview";
 import Support from "./Support";
 import Reports from "./Reports";
 import Settings from "./Settings";
 import Instructors from "./Instructors";
 import Courses from "./Courses";
+import EmailTemplates from "./EmailTemplates";
+import Notifications from "./Notifications";
 
 
 export const superAdminRoutes = (
@@ -26,5 +27,7 @@ export const superAdminRoutes = (
     <Route path="reports" element={<Reports />} />
     <Route path="settings" element={<Settings />} />
     <Route path="courses" element={<Courses />} />
+    <Route path="email-templates" element={<EmailTemplates />} />
+    <Route path="notifications" element={<Notifications />} />
   </Route>
 );

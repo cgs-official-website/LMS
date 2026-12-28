@@ -1,3 +1,4 @@
+
 import React, {
   createContext,
   useContext,
@@ -8,6 +9,9 @@ import React, {
 import api from "../services/api";
 
 const AuthContext = createContext(null);
+
+const TOKEN_KEY = "unified_lms_token";
+const USER_KEY = "unified_lms_user";
 
 // Supports both direct user response and { user: {...} }
 const extractUser = (response) => {
@@ -26,9 +30,8 @@ export function AuthProvider({ children }) {
 
     if (currentUser) {
       setUser(currentUser);
-
       localStorage.setItem(
-        "unified_lms_user",
+        USER_KEY,
         JSON.stringify(currentUser)
       );
     }
@@ -39,7 +42,7 @@ export function AuthProvider({ children }) {
   // Verify existing login session
   useEffect(() => {
     const verifySession = async () => {
-      const token = localStorage.getItem("unified_lms_token");
+      const token = localStorage.getItem(TOKEN_KEY);
 
       if (!token) {
         setLoading(false);
@@ -49,11 +52,13 @@ export function AuthProvider({ children }) {
       try {
         await fetchCurrentUser();
       } catch (error) {
-        console.error("Session verification failed:", error);
+        console.error(
+          "Session verification failed:",
+          error
+        );
 
-        localStorage.removeItem("unified_lms_token");
-        localStorage.removeItem("unified_lms_user");
-
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
         setUser(null);
       } finally {
         setLoading(false);
@@ -70,27 +75,53 @@ export function AuthProvider({ children }) {
       password,
     });
 
-    const { token } = response.data;
+    const { token, user: loggedInUser } = response.data;
 
-    localStorage.setItem("unified_lms_token", token);
+    if (!token) {
+      throw new Error("Login successful but authentication token was not returned.");
+    }
 
-    // Fetch complete user profile, including institution details
-    const currentUser = await fetchCurrentUser();
+    localStorage.setItem(TOKEN_KEY, token);
 
-    return currentUser;
+    if (loggedInUser) {
+      setUser(loggedInUser);
+      localStorage.setItem(
+        USER_KEY,
+        JSON.stringify(loggedInUser)
+      );
+    }
+
+    // Fetch complete profile, including institution details.
+    try {
+      const currentUser = await fetchCurrentUser();
+
+      if (currentUser) {
+        return currentUser;
+      }
+    } catch (error) {
+      console.warn(
+        "Could not fetch complete user profile:",
+        error
+      );
+    }
+
+    return loggedInUser ?? null;
   };
 
   // Register
   const register = async (formData) => {
-    const response = await api.post("/auth/register", formData);
+    const response = await api.post(
+      "/auth/register",
+      formData
+    );
+
     return response.data;
   };
 
   // Logout
   const logout = () => {
-    localStorage.removeItem("unified_lms_token");
-    localStorage.removeItem("unified_lms_user");
-
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
     setUser(null);
   };
 
@@ -115,7 +146,9 @@ export function useAuth() {
   const context = useContext(AuthContext);
 
   if (!context) {
-    throw new Error("useAuth must be used inside AuthProvider");
+    throw new Error(
+      "useAuth must be used inside AuthProvider"
+    );
   }
 
   return context;

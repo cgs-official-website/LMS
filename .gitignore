@@ -1,3 +1,4 @@
+
 # Dependencies
 node_modules/
 
@@ -15,3 +16,10 @@ src/generated/
 # Logs
 *.log
 npm-debug.log*
+
+# Uploaded files
+server/uploads/
+
+# Database backups
+*.dump
+*.backup

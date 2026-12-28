@@ -1,3 +1,4 @@
+
 import { prisma } from "../../config/database.js";
 
 function createError(message, status = 400) {
@@ -93,7 +94,6 @@ export async function createCourse(req, res, next) {
       throw createError("Please select an assigned class and subject.");
     }
 
-    // Verify that this teaching assignment belongs to the teacher.
     const teaching = await prisma.teacherSubject.findFirst({
       where: {
         id: selectedTeachingId,
@@ -289,13 +289,13 @@ export async function createCourseLesson(req, res, next) {
       throw createError("Chapter not found.", 404);
     }
 
-    const lastLesson = await prisma.courseLesson.findFirst({
+    const lastLesson = await prisma.teacherCourseLesson.findFirst({
       where: { chapterId },
       orderBy: { position: "desc" },
       select: { position: true },
     });
 
-    const lesson = await prisma.courseLesson.create({
+    const lesson = await prisma.teacherCourseLesson.create({
       data: {
         title: title.trim(),
         description: description || null,
@@ -344,7 +344,7 @@ export async function createLessonMaterial(req, res, next) {
       throw createError("Material title and file URL are required.");
     }
 
-    const lesson = await prisma.courseLesson.findFirst({
+    const lesson = await prisma.teacherCourseLesson.findFirst({
       where: {
         id: lessonId,
         chapter: {
@@ -359,7 +359,7 @@ export async function createLessonMaterial(req, res, next) {
       throw createError("Lesson not found.", 404);
     }
 
-    const material = await prisma.courseMaterial.create({
+    const material = await prisma.teacherCourseMaterial.create({
       data: {
         title: title.trim(),
         fileUrl: materialUrl,
@@ -431,6 +431,7 @@ export async function publishCourse(req, res, next) {
     next(error);
   }
 }
+
 // =============================================
 // STUDENT: LIST PUBLISHED ACADEMIC COURSES
 // =============================================

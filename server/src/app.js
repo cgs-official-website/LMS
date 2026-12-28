@@ -17,9 +17,15 @@ import examinationRoutes from "./modules/examinations/examination.routes.js";
 import studentAssessmentRoutes from "./modules/examinations/examination.student.routes.js";
 import gradingRoutes from "./modules/examinations/examination.grading.routes.js";
 
-// Support module
+// Support & public learning modules
 import supportRoutes from "./modules/support/support.routes.js";
 import publicLearningRoutes from "./modules/public-learning/public-learning.routes.js";
+
+// Super Admin & platform modules
+import superadminRoutes from "./modules/superadmin/superadmin.routes.js";
+import institutionAdminRoutes from "./modules/institutionadmin/institutionadmin.routes.js";
+import publicRoutes from "./modules/public/public.routes.js";
+
 // Error handler
 import { errorHandler } from "./middleware/errorMiddleware.js";
 
@@ -53,18 +59,26 @@ app.use(express.urlencoded({ extended: true }));
 // HEALTH CHECK
 // --------------------------------------------------
 
-app.get("/api/health", (req, res) => {
-  res.json({
+const healthCheck = (req, res) => {
+  res.status(200).json({
     status: "ok",
     message: "Unified LMS API is running",
+    port: Number(process.env.PORT) || 5000,
+    uptime: Math.floor(process.uptime()),
+    timestamp: new Date().toISOString(),
   });
-});
+};
+
+app.get(["/", "/health", "/api/health"], healthCheck);
 
 // --------------------------------------------------
 // AUTHENTICATION
 // --------------------------------------------------
 
 app.use("/api/auth", authRoutes);
+app.use("/api/public", publicRoutes);
+app.use("/api/superadmin", superadminRoutes);
+app.use("/api/institution-admin", institutionAdminRoutes);
 
 // --------------------------------------------------
 // STUDENT MODULES

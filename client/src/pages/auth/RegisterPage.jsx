@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, GraduationCap } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 
 import { useAuth } from "../../context/AuthContext";
+import AuthSplitLayout from "../../components/auth/AuthSplitLayout";
 
 import "../../styles/auth.css";
 
@@ -55,21 +56,11 @@ function RegisterPage() {
         lastName: form.lastName,
         email: form.email,
         password: form.password,
-        role: form.role,
+        role: "INDIVIDUAL_LEARNER",
       });
 
       if (result.pendingApproval) {
         setSuccess(result.message);
-
-        setForm({
-          firstName: "",
-          lastName: "",
-          email: "",
-          password: "",
-          confirmPassword: "",
-          role: "INSTRUCTOR",
-        });
-
         return;
       }
 
@@ -89,99 +80,72 @@ function RegisterPage() {
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-card register-card">
-        <Link to="/" className="auth-brand">
-          <span className="auth-brand-icon">U</span>
-          <span>
-            Unified<span>LMS</span>
-          </span>
-        </Link>
+    <AuthSplitLayout
+      mode="register"
+      title="Create Account"
+      subtitle="Join Unified LMS and start your learning journey."
+    >
+      {error && <div className="auth-error">{error}</div>}
+      {success && <div className="auth-success">{success}</div>}
 
-        <div className="auth-heading">
-          <div className="auth-icon">
-            <GraduationCap size={28} />
-          </div>
-
-          <h1>Create Your Account</h1>
-          <p>Join Unified LMS and start learning.</p>
-        </div>
-
-        {error && (
-          <div className="auth-error">{error}</div>
-        )}
-
-        {success && (
-          <div className="auth-success">{success}</div>
-        )}
-
-        <form onSubmit={handleSubmit}>
-          <div className="auth-name-grid">
-            <div className="auth-field">
-              <label>First Name</label>
-              <input
-                name="firstName"
-                value={form.firstName}
-                onChange={handleChange}
-                placeholder="First name"
-                maxLength={50}
-                required
-              />
-            </div>
-
-            <div className="auth-field">
-              <label>Last Name</label>
-              <input
-                name="lastName"
-                value={form.lastName}
-                onChange={handleChange}
-                placeholder="Last name"
-                maxLength={50}
-                required
-              />
-            </div>
-          </div>
-
+      <form onSubmit={handleSubmit}>
+        <div className="auth-name-grid">
           <div className="auth-field">
-            <label>Email Address</label>
+            <label htmlFor="reg-firstName">First Name</label>
             <input
-              type="email"
-              name="email"
-              value={form.email}
+              id="reg-firstName"
+              name="firstName"
+              autoComplete="given-name"
+              value={form.firstName}
               onChange={handleChange}
-              placeholder="Enter your email"
+              placeholder="First name"
+              maxLength={50}
               required
             />
           </div>
 
           <div className="auth-field">
-            <label>I want to register as</label>
-
-            <select
-              name="role"
-              value={form.role}
+            <label htmlFor="reg-lastName">Last Name</label>
+            <input
+              id="reg-lastName"
+              name="lastName"
+              autoComplete="family-name"
+              value={form.lastName}
               onChange={handleChange}
-            >
-              <option value="INDIVIDUAL_LEARNER">
-                Individual Learner
-              </option>
-
-              <option value="INSTRUCTOR">
-                Independent Instructor
-              </option>
-            </select>
+              placeholder="Last name"
+              maxLength={50}
+              required
+            />
           </div>
+        </div>
 
+        <div className="auth-field">
+          <label htmlFor="reg-email">Email Address</label>
+          <input
+            id="reg-email"
+            type="email"
+            name="email"
+            autoComplete="email"
+            value={form.email}
+            onChange={handleChange}
+            placeholder="Enter your email"
+            required
+          />
+        </div>
+
+        <div className="auth-name-grid">
           <div className="auth-field">
-            <label>Password</label>
+            <label htmlFor="reg-password">Password</label>
 
             <div className="password-input">
               <input
+                id="reg-password"
                 type={showPassword ? "text" : "password"}
                 name="password"
+                autoComplete="new-password"
                 value={form.password}
                 onChange={handleChange}
-                placeholder="Minimum 8 characters"
+                placeholder="Min 8 characters"
                 required
               />
 
@@ -190,46 +154,35 @@ function RegisterPage() {
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label="Toggle password visibility"
               >
-                {showPassword ? (
-                  <EyeOff size={19} />
-                ) : (
-                  <Eye size={19} />
-                )}
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
               </button>
             </div>
           </div>
 
           <div className="auth-field">
-            <label>Confirm Password</label>
+            <label htmlFor="reg-confirmPassword">Confirm Password</label>
             <input
+              id="reg-confirmPassword"
               type="password"
               name="confirmPassword"
+              autoComplete="new-password"
               value={form.confirmPassword}
               onChange={handleChange}
-              placeholder="Re-enter your password"
+              placeholder="Re-enter password"
               required
             />
           </div>
+        </div>
 
-          <button
-            type="submit"
-            className="auth-submit"
-            disabled={submitting}
-          >
-            {submitting ? "Creating account..." : "Create Account"}
-          </button>
-        </form>
+        <button type="submit" className="auth-submit" disabled={submitting}>
+          {submitting ? "Creating account..." : "Create Account"}
+        </button>
+      </form>
 
-        <p className="auth-switch">
-          Already have an account?{" "}
-          <Link to="/login">Login</Link>
-        </p>
-
-        <Link to="/" className="auth-back">
-          ← Back to Home
-        </Link>
-      </div>
-    </div>
+      <p className="auth-switch">
+        Already have an account? <Link to="/login">Login</Link>
+      </p>
+    </AuthSplitLayout>
   );
 }
 

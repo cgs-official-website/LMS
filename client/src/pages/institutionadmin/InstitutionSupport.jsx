@@ -1,3 +1,4 @@
+
 import { useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -5,6 +6,7 @@ import {
   CheckCircle2,
   Clock,
   FileText,
+  Lock,
   MessageSquareText,
   Paperclip,
   Search,
@@ -16,6 +18,8 @@ import {
 
 import { useSupport } from "../../context/SupportContext";
 import { useAuth } from "../../context/AuthContext";
+import { useOutletContext } from "react-router-dom";
+import { PANEL_MODULES } from "../../data/subscriptionCatalog";
 import {
   REPORT_CATEGORIES,
   REPORT_PRIORITIES,
@@ -28,7 +32,9 @@ const MAX_INLINE_BYTES = 512 * 1024;
 const formatBytes = (bytes) => {
   if (!bytes) return "0 B";
   if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  if (bytes < 1024 * 1024) {
+    return `${(bytes / 1024).toFixed(1)} KB`;
+  }
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 };
 
@@ -62,38 +68,16 @@ function readAttachment(file) {
         const result =
           typeof reader.result === "string" ? reader.result : "";
 
-        if (
-          file.type.startsWith("text/") ||
-          /\.(txt|csv|json|log|md)$/i.test(file.name)
-        ) {
-          const textReader = new FileReader();
-
-          textReader.onload = () =>
-            resolve({
-              ...base,
-              dataUrl: result,
-              sampleText:
-                typeof textReader.result === "string"
-                  ? textReader.result
-                  : "",
-            });
-
-          textReader.onerror = () =>
-            resolve({ ...base, dataUrl: result });
-
-          textReader.readAsText(file);
-        } else {
-          resolve({ ...base, dataUrl: result });
-        }
+        resolve({
+          ...base,
+          dataUrl: result,
+        });
       };
 
       reader.onerror = () => resolve(base);
       reader.readAsDataURL(file);
     } else {
-      resolve({
-        ...base,
-        objectUrl: URL.createObjectURL(file),
-      });
+      resolve(base);
     }
   });
 }
@@ -101,24 +85,26 @@ function readAttachment(file) {
 export default function InstitutionSupport() {
   const { user } = useAuth();
 
+  const outlet = useOutletContext() || {};
+  const { subscriptionCtx, isModuleEnabled } = outlet;
+
   const {
     reports = [],
+    institutionAdmins = [],
+    loading,
+    error,
     submitReport,
   } = useSupport();
 
-  // Get the logged-in admin's information.
-  const adminName =
-    user?.name ||
-    `${user?.firstName || ""} ${user?.lastName || ""}`.trim();
-
-  const adminEmail = user?.email || "";
-
-  // Institution details should come from the authenticated user profile.
-  const institutionName =
-    user?.institutionAdminProfile?.institution?.name ||
-    user?.institution?.name ||
-    user?.institutionName ||
+  const profileInstitutionId =
+    user?.institutionAdminProfile?.institutionId ||
+    user?.institutionId ||
+    user?.institution?.id ||
     "";
+
+  const [selectedInstId, setSelectedInstId] = useState(
+    profileInstitutionId
+  );
 
   const [subject, setSubject] = useState("");
   const [category, setCategory] = useState("");
@@ -127,48 +113,90 @@ export default function InstitutionSupport() {
   const [attachments, setAttachments] = useState([]);
 
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
   const [toast, setToast] = useState("");
   const [toastType, setToastType] = useState("success");
 
   const [selectedReport, setSelectedReport] = useState(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
-  const [submitting, setSubmitting] = useState(false);
 
-  // Only show reports belonging to the logged-in institution.
-  const myReports = useMemo(() => {
-    if (!institutionName) return [];
+  const activeProfile = useMemo(
+    () =>
+      institutionAdmins.find(
+        (admin) => admin.institutionId === selectedInstId
+      ) ||
+      institutionAdmins.find(
+        (admin) => admin.institutionId === profileInstitutionId
+      ) ||
+      institutionAdmins[0] ||
+      null,
+    [institutionAdmins, selectedInstId, profileInstitutionId]
+  );
 
-    return reports.filter(
-      (report) => report.institution === institutionName
-    );
-  }, [reports, institutionName]);
+  const institutionId =
+    selectedInstId ||
+    activeProfile?.institutionId ||
+    profileInstitutionId;
 
-  // Summary cards.
-  const summary = useMemo(() => ({
-    total: myReports.length,
+  const institutionName =
+    activeProfile?.institution ||
+    user?.institutionAdminProfile?.institution?.name ||
+    user?.institution?.name ||
+    user?.institutionName ||
+    "";
 
-    open: myReports.filter(
-      (r) => String(r.status).toLowerCase() === "open"
-    ).length,
+  const adminName =
+    activeProfile?.adminName ||
+    user?.name ||
+    `${user?.firstName || ""} ${user?.lastName || ""}`.trim();
 
-    inProgress: myReports.filter((r) =>
-      ["in progress", "in review"].includes(
-        String(r.status).toLowerCase()
-      )
-    ).length,
+  const adminEmail =
+    user?.email || activeProfile?.adminEmail || "";
 
-    resolved: myReports.filter((r) =>
-      ["resolved", "closed"].includes(
-        String(r.status).toLowerCase()
-      )
-    ).length,
-  }), [myReports]);
+  const myReports = useMemo(
+    () =>
+      reports.filter((report) => {
+        if (institutionId) {
+          return report.institutionId === institutionId;
+        }
 
-  // Search and filter.
+        return (
+          report.institution === institutionName &&
+          Boolean(institutionName)
+        );
+      }),
+    [reports, institutionId, institutionName]
+  );
+
+  const summary = useMemo(
+    () => ({
+      total: myReports.length,
+
+      open: myReports.filter(
+        (report) =>
+          String(report.status).toLowerCase() === "open"
+      ).length,
+
+      inProgress: myReports.filter((report) =>
+        ["in progress", "in review"].includes(
+          String(report.status).toLowerCase()
+        )
+      ).length,
+
+      resolved: myReports.filter((report) =>
+        ["resolved", "closed"].includes(
+          String(report.status).toLowerCase()
+        )
+      ).length,
+    }),
+    [myReports]
+  );
+
   const filteredReports = useMemo(() => {
     return myReports.filter((report) => {
       const searchText = [
+        report.reportCode,
         report.id,
         report.subject,
         report.category,
@@ -198,16 +226,21 @@ export default function InstitutionSupport() {
     }, 5000);
   };
 
-  const handleFiles = async (e) => {
-    const files = Array.from(e.target.files || []);
+  const handleFiles = async (event) => {
+    const files = Array.from(event.target.files || []);
 
     if (!files.length) return;
 
-    const parsed = await Promise.all(files.map(readAttachment));
+    const parsed = await Promise.all(
+      files.map(readAttachment)
+    );
 
-    setAttachments((previous) => [...previous, ...parsed]);
+    setAttachments((previous) => [
+      ...previous,
+      ...parsed,
+    ]);
 
-    e.target.value = "";
+    event.target.value = "";
   };
 
   const removeAttachment = (id) => {
@@ -216,19 +249,14 @@ export default function InstitutionSupport() {
     );
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
 
     const validationErrors = {};
 
-    if (!institutionName) {
+    if (!institutionId) {
       validationErrors.institution =
         "Institution details are not available. Please refresh your profile.";
-    }
-
-    if (!adminName) {
-      validationErrors.adminName =
-        "Admin details are not available.";
     }
 
     if (subject.trim().length < 5) {
@@ -253,10 +281,8 @@ export default function InstitutionSupport() {
     try {
       setSubmitting(true);
 
-      const created = submitReport({
-        institution: institutionName,
-        adminName,
-        adminEmail,
+      const created = await submitReport({
+        institutionId,
         category,
         subject: subject.trim(),
         description: description.trim(),
@@ -276,11 +302,13 @@ export default function InstitutionSupport() {
       setErrors({});
 
       showMessage(
-        `Report ${created.id} submitted successfully.`
+        `Report ${created.reportCode || created.id} submitted successfully.`
       );
-    } catch (error) {
+    } catch (submitError) {
       showMessage(
-        error.message || "Something went wrong.",
+        submitError.response?.data?.message ||
+          submitError.message ||
+          "Unable to submit your report.",
         "error"
       );
     } finally {
@@ -293,10 +321,21 @@ export default function InstitutionSupport() {
       .toLowerCase()
       .replace(/\s+/g, "-");
 
+  const hasPlanRecord =
+    subscriptionCtx && subscriptionCtx.status !== "NONE";
+
+  const supportRestricted =
+    hasPlanRecord &&
+    (!subscriptionCtx.hasActiveSubscription ||
+      (subscriptionCtx.enabledModules?.length > 0 &&
+        typeof isModuleEnabled === "function" &&
+        !isModuleEnabled(
+          subscriptionCtx.enabledModules,
+          "Institution Admin Panel: Help & Support"
+        )));
+
   return (
     <div className="institution-support">
-
-      {/* HEADER */}
       <div className="is-page-header">
         <div>
           <span className="is-eyebrow">
@@ -317,7 +356,175 @@ export default function InstitutionSupport() {
         </div>
       </div>
 
-      {/* MESSAGE */}
+      {hasPlanRecord && (
+        <div className="card" style={{ marginBottom: 20 }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "flex-start",
+              gap: 12,
+              flexWrap: "wrap",
+              marginBottom: 14,
+            }}
+          >
+            <div>
+              <h2 style={{ margin: 0, fontSize: 18 }}>
+                Active Plan: {subscriptionCtx.planName} (
+                {subscriptionCtx.status})
+              </h2>
+
+              <p
+                style={{
+                  margin: "4px 0 0",
+                  color: "#64748b",
+                  fontSize: 13,
+                }}
+              >
+                {subscriptionCtx.billingDuration} ·{" "}
+                {subscriptionCtx.daysRemaining ?? 0} days remaining
+                {subscriptionCtx.expiryDate
+                  ? ` (Expires ${String(
+                      subscriptionCtx.expiryDate
+                    ).slice(0, 10)})`
+                  : ""}
+              </p>
+            </div>
+
+            <span className="sp-tag">
+              ₹
+              {Number(
+                subscriptionCtx.price || 0
+              ).toLocaleString("en-IN")}
+            </span>
+          </div>
+
+          <div className="sa-usage-grid">
+            {[
+              {
+                label: "Students Capacity",
+                used: subscriptionCtx.usage?.students,
+                limit: subscriptionCtx.limits?.students,
+                remaining: subscriptionCtx.remaining?.students,
+              },
+              {
+                label: "Teachers Capacity",
+                used: subscriptionCtx.usage?.teachers,
+                limit: subscriptionCtx.limits?.teachers,
+                remaining: subscriptionCtx.remaining?.teachers,
+              },
+              {
+                label: "Courses Capacity",
+                used: subscriptionCtx.usage?.courses,
+                limit: subscriptionCtx.limits?.courses,
+                remaining: subscriptionCtx.remaining?.courses,
+              },
+              {
+                label: "Storage Used",
+                used: subscriptionCtx.usage?.storageGb,
+                limit: subscriptionCtx.limits?.storageGb,
+                remaining: subscriptionCtx.remaining?.storageGb,
+                storage: true,
+              },
+            ].map((item) => (
+              <div className="sa-usage-tile" key={item.label}>
+                <span>{item.label}</span>
+                <b>
+                  {item.used ?? 0} / {item.limit ?? 0}
+                  {item.storage ? " GB" : ""}
+                </b>
+                <small>
+                  {item.remaining ?? 0}
+                  {item.storage ? " GB" : ""} remaining
+                </small>
+              </div>
+            ))}
+          </div>
+
+          <details style={{ marginTop: 14 }}>
+            <summary
+              style={{
+                cursor: "pointer",
+                fontWeight: 700,
+                fontSize: 13.5,
+              }}
+            >
+              View Enabled vs Restricted Panel Modules
+            </summary>
+
+            <div
+              className="sa-panel-groups"
+              style={{ marginTop: 12 }}
+            >
+              {Object.entries(PANEL_MODULES).map(
+                ([panel, items]) => (
+                  <div className="sa-panel-group" key={panel}>
+                    <div className="sa-panel-group-head">
+                      <strong>{panel}</strong>
+                    </div>
+
+                    <div
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: 6,
+                        marginTop: 6,
+                      }}
+                    >
+                      {items.map((item) => {
+                        const scoped = `${panel}: ${item}`;
+
+                        const enabled = isModuleEnabled?.(
+                          subscriptionCtx.enabledModules,
+                          scoped
+                        );
+
+                        return (
+                          <span
+                            key={scoped}
+                            style={{
+                              fontSize: 12,
+                              padding: "3px 9px",
+                              borderRadius: 99,
+                              background: enabled
+                                ? "#dcfce7"
+                                : "#f1f5f9",
+                              color: enabled
+                                ? "#166534"
+                                : "#64748b",
+                              fontWeight: 600,
+                            }}
+                          >
+                            {enabled ? "✓" : "🔒"} {item}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )
+              )}
+            </div>
+          </details>
+        </div>
+      )}
+
+      {supportRestricted && (
+        <div
+          className="sp-toast"
+          role="alert"
+          style={{
+            background: "#fffbeb",
+            borderColor: "#fde68a",
+            color: "#92400e",
+          }}
+        >
+          <Lock size={16} />
+          Help &amp; Support module is restricted under your
+          current subscription plan ({subscriptionCtx.planName} ·{" "}
+          {subscriptionCtx.status}).
+        </div>
+      )}
+
       {toast && (
         <div className={`is-toast ${toastType}`}>
           {toastType === "success" ? (
@@ -337,9 +544,21 @@ export default function InstitutionSupport() {
         </div>
       )}
 
-      {/* SUMMARY */}
-      <div className="is-summary-grid">
+      {(error || errors.form) && (
+        <div
+          className="sp-toast"
+          role="alert"
+          style={{
+            background: "#fef2f2",
+            borderColor: "#fecaca",
+            color: "#b91c1c",
+          }}
+        >
+          {error || errors.form}
+        </div>
+      )}
 
+      <div className="is-summary-grid">
         <div className="is-summary-card">
           <div className="is-summary-icon purple">
             <FileText size={21} />
@@ -383,15 +602,10 @@ export default function InstitutionSupport() {
             <small>Completed reports</small>
           </div>
         </div>
-
       </div>
 
-      {/* MAIN CONTENT */}
       <div className="is-content-grid">
-
-        {/* REPORT FORM */}
         <section className="is-card is-form-card">
-
           <div className="is-card-heading">
             <div className="is-heading-icon">
               <Send size={19} />
@@ -406,15 +620,13 @@ export default function InstitutionSupport() {
           </div>
 
           <form onSubmit={handleSubmit} noValidate>
-
             <div className="is-form-grid">
-
-              {/* INSTITUTION */}
-              <label className="is-field">
+              <label className="is-field is-full">
                 <span>Institution Name *</span>
 
                 <div className="is-input-with-icon">
                   <Building2 size={17} />
+
                   <input
                     value={institutionName}
                     readOnly
@@ -429,30 +641,24 @@ export default function InstitutionSupport() {
                 )}
               </label>
 
-              {/* ADMIN NAME */}
-              <label className="is-field">
-                <span>Admin Name *</span>
+              <label className="is-field is-full">
+                <span>Admin Name</span>
 
                 <input
                   value={adminName}
                   readOnly
                   placeholder="Admin details unavailable"
                 />
-
-                {errors.adminName && (
-                  <small className="is-error">
-                    {errors.adminName}
-                  </small>
-                )}
               </label>
 
-              {/* SUBJECT */}
               <label className="is-field is-full">
                 <span>Report Title / Subject *</span>
 
                 <input
                   value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
+                  onChange={(event) =>
+                    setSubject(event.target.value)
+                  }
                   placeholder="Enter your report title"
                 />
 
@@ -463,13 +669,14 @@ export default function InstitutionSupport() {
                 )}
               </label>
 
-              {/* CATEGORY */}
               <label className="is-field">
                 <span>Category *</span>
 
                 <select
                   value={category}
-                  onChange={(e) => setCategory(e.target.value)}
+                  onChange={(event) =>
+                    setCategory(event.target.value)
+                  }
                 >
                   <option value="">Select category</option>
 
@@ -487,13 +694,14 @@ export default function InstitutionSupport() {
                 )}
               </label>
 
-              {/* PRIORITY */}
               <label className="is-field">
                 <span>Priority *</span>
 
                 <select
                   value={priority}
-                  onChange={(e) => setPriority(e.target.value)}
+                  onChange={(event) =>
+                    setPriority(event.target.value)
+                  }
                 >
                   {REPORT_PRIORITIES.map((item) => (
                     <option key={item} value={item}>
@@ -503,14 +711,15 @@ export default function InstitutionSupport() {
                 </select>
               </label>
 
-              {/* DESCRIPTION */}
               <label className="is-field is-full">
                 <span>Description *</span>
 
                 <textarea
                   rows="5"
                   value={description}
-                  onChange={(e) => setDescription(e.target.value)}
+                  onChange={(event) =>
+                    setDescription(event.target.value)
+                  }
                   placeholder="Describe the issue, affected users, courses and steps to reproduce..."
                 />
 
@@ -521,11 +730,12 @@ export default function InstitutionSupport() {
                     </small>
                   )}
 
-                  <small>{description.length} characters</small>
+                  <small>
+                    {description.length} characters
+                  </small>
                 </div>
               </label>
 
-              {/* ATTACHMENTS */}
               <div className="is-field is-full">
                 <span>File Attachments</span>
 
@@ -582,7 +792,6 @@ export default function InstitutionSupport() {
                   </div>
                 )}
               </div>
-
             </div>
 
             <div className="is-form-footer">
@@ -594,19 +803,16 @@ export default function InstitutionSupport() {
               <button
                 type="submit"
                 className="is-submit-btn"
-                disabled={submitting || !institutionName}
+                disabled={submitting || !institutionId}
               >
                 <Send size={16} />
                 {submitting ? "Submitting..." : "Submit Report"}
               </button>
             </div>
-
           </form>
         </section>
 
-        {/* REPORT HISTORY */}
         <section className="is-card is-history-card">
-
           <div className="is-card-heading is-history-heading">
             <div>
               <h2>Submitted Reports</h2>
@@ -620,22 +826,24 @@ export default function InstitutionSupport() {
             </span>
           </div>
 
-          {/* SEARCH */}
           <div className="is-report-toolbar">
-
             <div className="is-search-box">
               <Search size={17} />
 
               <input
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(event) =>
+                  setSearch(event.target.value)
+                }
                 placeholder="Search reports..."
               />
             </div>
 
             <select
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(event) =>
+                setStatusFilter(event.target.value)
+              }
             >
               <option value="All">All Status</option>
               <option value="Open">Open</option>
@@ -644,65 +852,69 @@ export default function InstitutionSupport() {
               <option value="Resolved">Resolved</option>
               <option value="Closed">Closed</option>
             </select>
-
           </div>
 
-          {/* REPORT LIST */}
           <div className="is-report-list">
-
-            {filteredReports.map((report) => (
-
-              <button
-                type="button"
-                key={report.id}
-                className="is-report-item"
-                onClick={() => setSelectedReport(report)}
-              >
-                <div className="is-report-icon">
-                  <FileText size={19} />
-                </div>
-
-                <div className="is-report-main">
-
-                  <div className="is-report-title-row">
-                    <strong>{report.subject}</strong>
-
-                    <span
-                      className={`is-status ${getStatusClass(
-                        report.status
-                      )}`}
-                    >
-                      {report.status}
-                    </span>
+            {loading && !reports.length ? (
+              <div className="is-empty-state">
+                <p>Loading submitted reports...</p>
+              </div>
+            ) : (
+              filteredReports.map((report) => (
+                <button
+                  type="button"
+                  key={report.id}
+                  className="is-report-item"
+                  onClick={() => setSelectedReport(report)}
+                >
+                  <div className="is-report-icon">
+                    <FileText size={19} />
                   </div>
 
-                  <div className="is-report-meta">
-                    <span>{report.id}</span>
-                    <span>{report.category}</span>
-                    <span>{niceDate(report.date)}</span>
+                  <div className="is-report-main">
+                    <div className="is-report-title-row">
+                      <strong>{report.subject}</strong>
+
+                      <span
+                        className={`is-status ${getStatusClass(
+                          report.status
+                        )}`}
+                      >
+                        {report.status}
+                      </span>
+                    </div>
+
+                    <div className="is-report-meta">
+                      <span>
+                        {report.reportCode || report.id}
+                      </span>
+                      <span>{report.category}</span>
+                      <span>{niceDate(report.date)}</span>
+                    </div>
+
+                    <div className="is-report-bottom">
+                      <span
+                        className={`is-priority ${String(
+                          report.priority
+                        ).toLowerCase()}`}
+                      >
+                        {report.priority} Priority
+                      </span>
+
+                      <span className="is-file-count">
+                        <Paperclip size={13} />
+                        {report.attachmentCount ??
+                          report.attachments?.length ??
+                          0}{" "}
+                        files
+                      </span>
+                    </div>
                   </div>
+                </button>
+              ))
+            )}
 
-                  <div className="is-report-bottom">
-                    <span
-                      className={`is-priority ${String(
-                        report.priority
-                      ).toLowerCase()}`}
-                    >
-                      {report.priority} Priority
-                    </span>
-
-                    <span className="is-file-count">
-                      <Paperclip size={13} />
-                      {report.attachments?.length || 0} files
-                    </span>
-                  </div>
-
-                </div>
-              </button>
-
-            ))}
-
-            {!filteredReports.length && (
+            {!loading && !filteredReports.length && (
               <div className="is-empty-state">
                 <div>
                   <FileText size={27} />
@@ -721,14 +933,10 @@ export default function InstitutionSupport() {
                 </p>
               </div>
             )}
-
           </div>
-
         </section>
-
       </div>
 
-      {/* REPORT DETAILS */}
       {selectedReport && (
         <div
           className="is-modal-overlay"
@@ -736,14 +944,15 @@ export default function InstitutionSupport() {
         >
           <div
             className="is-detail-modal"
-            onClick={(e) => e.stopPropagation()}
+            onClick={(event) => event.stopPropagation()}
           >
-
             <div className="is-modal-header">
               <div>
                 <span>REPORT DETAILS</span>
                 <h2>{selectedReport.subject}</h2>
-                <small>{selectedReport.id}</small>
+                <small>
+                  {selectedReport.reportCode || selectedReport.id}
+                </small>
               </div>
 
               <button
@@ -755,7 +964,6 @@ export default function InstitutionSupport() {
             </div>
 
             <div className="is-modal-body">
-
               <div className="is-detail-grid">
                 <div>
                   <span>Category</span>
@@ -807,7 +1015,6 @@ export default function InstitutionSupport() {
                   </div>
                 )}
               </div>
-
             </div>
 
             <div className="is-modal-footer">
@@ -818,11 +1025,9 @@ export default function InstitutionSupport() {
                 Close Details
               </button>
             </div>
-
           </div>
         </div>
       )}
-
     </div>
   );
 }

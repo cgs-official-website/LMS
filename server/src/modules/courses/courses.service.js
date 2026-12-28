@@ -1,3 +1,4 @@
+
 import { prisma } from "../../config/database.js";
 
 function httpError(message, status = 400) {
@@ -247,11 +248,11 @@ export async function addCourseLesson(userId, chapterId, data) {
 
   validateUrl(data.videoUrl, "Video URL");
 
-  const count = await prisma.courseLesson.count({
+  const count = await prisma.teacherCourseLesson.count({
     where: { chapterId },
   });
 
-  return prisma.courseLesson.create({
+  return prisma.teacherCourseLesson.create({
     data: {
       chapterId,
       title: data.title.trim(),
@@ -266,7 +267,7 @@ export async function addCourseLesson(userId, chapterId, data) {
 export async function addCourseMaterial(userId, lessonId, data) {
   const teacher = await getTeacher(userId);
 
-  const lesson = await prisma.courseLesson.findFirst({
+  const lesson = await prisma.teacherCourseLesson.findFirst({
     where: {
       id: lessonId,
       chapter: {
@@ -287,7 +288,7 @@ export async function addCourseMaterial(userId, lessonId, data) {
 
   validateUrl(data.fileUrl, "Material URL");
 
-  return prisma.courseMaterial.create({
+  return prisma.teacherCourseMaterial.create({
     data: {
       lessonId,
       title: data.title.trim(),

@@ -1,5 +1,6 @@
+
 export const roleRoutes = {
-  SUPER_ADMIN: "/super-admin/dashboard",
+  SUPER_ADMIN: "/superadmin/dashboard",
   SUPPORT_ADMIN: "/support-admin/dashboard",
   INSTITUTION_ADMIN: "/institution",
   TEACHER: "/teacher",
