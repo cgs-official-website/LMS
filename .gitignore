@@ -23,3 +23,7 @@ server/uploads/
 # Database backups
 *.dump
 *.backup
+<<<<<<< HEAD
+=======
+server/uploads/
+>>>>>>> 441c7ad (Ignore database backups and uploaded files)
