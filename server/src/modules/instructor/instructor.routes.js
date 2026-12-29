@@ -1,7 +1,8 @@
-import { Router } from "express";
+import express, { Router } from "express";
 import { authenticate } from "../../middleware/authMiddleware.js";
 import { authorize } from "../../middleware/roleMiddleware.js";
 import {
+  addMaterialController,
   addQuizQuestionController,
   createAnnouncementController,
   createAssignmentController,
@@ -14,6 +15,7 @@ import {
   deleteCourseController,
   deleteLessonController,
   deleteLiveSessionController,
+  deleteMaterialController,
   deleteModuleController,
   deleteQuizController,
   deleteQuizQuestionController,
@@ -36,11 +38,13 @@ import {
   markNotificationReadController,
   replyDiscussionController,
   resolveDiscussionController,
+  streamNotificationsController,
   submitForReviewController,
   updateCourseController,
   updateLessonController,
   updateLiveSessionStatusController,
   updateModuleController,
+  uploadCourseFileController,
 } from "./instructor.controller.js";
 
 const router = Router();
@@ -51,10 +55,20 @@ router.get("/dashboard", getDashboardController);
 
 router.get("/courses", listCoursesController);
 router.post("/courses", createCourseController);
+router.post(
+  "/courses/upload",
+  express.raw({
+    type: ["application/octet-stream", "image/*", "video/*", "application/pdf", "application/*"],
+    limit: "150mb",
+  }),
+  uploadCourseFileController
+);
 router.get("/courses/:courseId", getCourseDetailController);
 router.patch("/courses/:courseId", updateCourseController);
 router.delete("/courses/:courseId", deleteCourseController);
 router.post("/courses/:courseId/submit-review", submitForReviewController);
+router.post("/courses/:courseId/materials", addMaterialController);
+router.delete("/materials/:materialId", deleteMaterialController);
 router.post("/courses/:courseId/modules", createModuleController);
 router.post("/courses/:courseId/announcements", createAnnouncementController);
 router.post("/courses/:courseId/certificates", issueCertificateController);
@@ -73,6 +87,7 @@ router.get("/transactions", getTransactionsController);
 router.get("/announcements", listAnnouncementsController);
 
 router.get("/notifications", getNotificationsController);
+router.get("/notifications/stream", streamNotificationsController);
 router.patch("/notifications/:id/read", markNotificationReadController);
 
 router.get("/assignments", listAssignmentsController);

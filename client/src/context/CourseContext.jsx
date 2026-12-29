@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import api from "../services/api";
 import { useAuth } from "./AuthContext";
+import { useNotifications } from "./NotificationContext";
 
 const CourseContext = createContext(null);
 
@@ -125,6 +126,7 @@ export function normalizeCourse(c) {
 
 export function CourseProvider({ children }) {
   const { user } = useAuth();
+  const { liveTick } = useNotifications();
   const [courses, setCourses] = useState([]);
   const [pendingCourses, setPendingCourses] = useState([]);
   const [instructors, setInstructors] = useState([]);
@@ -175,7 +177,7 @@ export function CourseProvider({ children }) {
 
   useEffect(() => {
     refreshCourses();
-  }, [refreshCourses]);
+  }, [refreshCourses, liveTick]);
 
   const apiValue = useMemo(
     () => ({
@@ -190,6 +192,19 @@ export function CourseProvider({ children }) {
       getCourseDetails: async (id) => {
         const res = await api.get(`/superadmin/courses/${id}`);
         return normalizeCourse(res.data?.data);
+      },
+      getEligibleInstructors: async (institutionId = "") => {
+        const res = await api.get("/superadmin/courses/eligible-instructors", {
+          params: institutionId ? { institutionId } : {},
+        });
+        return (res.data?.data || []).map((i) => ({
+          id: i.id,
+          name: i.name,
+          email: i.email,
+          role: i.role,
+          specialization: i.teacherProfile?.specialization || "",
+          institutionId: i.teacherProfile?.institutionId || null,
+        }));
       },
       uploadCourseFile: async (file, kind = "document") => {
         const res = await api.post("/superadmin/courses/upload", file, {
@@ -231,6 +246,28 @@ export function CourseProvider({ children }) {
           setPendingCourses((list) => [created, ...list]);
         }
         return created;
+      },
+      updateCourse: async (id, d) => {
+        const res = await api.put(`/superadmin/courses/${id}`, {
+          title: d.title,
+          description: d.description,
+          category: d.category,
+          type: String(d.type || "Paid").toUpperCase(),
+          price: d.type === "Free" ? 0 : Number(d.price),
+          durationHours: Number(d.hours),
+          language: d.language || "English",
+          thumbnailUrl: d.thumbnailUrl || null,
+          institutionId: d.institutionId || null,
+          instructorId: d.instructorId,
+        });
+        const updated = normalizeCourse(res.data?.data);
+        setCourses((list) => list.map((c) => (c.id === id ? updated : c)));
+        setPendingCourses((list) =>
+          updated.rawStatus === "PENDING"
+            ? list.map((c) => (c.id === id ? updated : c))
+            : list.filter((c) => c.id !== id)
+        );
+        return updated;
       },
       deleteCourse: async (id) => {
         await api.delete(`/superadmin/courses/${id}`);

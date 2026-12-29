@@ -1,13 +1,22 @@
+
 # Dependencies
 node_modules/
 
 # Build files
 dist/
+build/
 
-# Environment variables
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
 
 # Uploaded files
 server/uploads/
+
+# Generated files
+src/generated/
+
+# Logs
+*.log
+npm-debug.log*

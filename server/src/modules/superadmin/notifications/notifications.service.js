@@ -11,8 +11,52 @@ export function subscribeRecipientNotifications(recipientId, listener) {
   return () => notificationHub.off(channel, listener);
 }
 
-function emitToRecipient(recipientId, payload) {
+export function emitToRecipient(recipientId, payload) {
+  if (!recipientId) return;
   notificationHub.emit(`recipient:${recipientId}`, payload);
+}
+
+/**
+ * Create a persisted PostgreSQL Notification for a single user
+ * and broadcast it immediately over SSE to connected sessions.
+ */
+export async function notifyUser({
+  recipientId,
+  title,
+  message,
+  type = "GENERAL",
+  eventKey = null,
+  actorName = null,
+  actorEmail = null,
+  actorRole = null,
+  requestStatus = null,
+  metadata = null,
+  actionUrl = null,
+}) {
+  if (!recipientId) return null;
+
+  const row = await prisma.notification.create({
+    data: {
+      recipientId,
+      title: String(title || "Notification").trim(),
+      message: String(message || "").trim(),
+      type,
+      eventKey,
+      actorName,
+      actorEmail,
+      actorRole,
+      requestStatus,
+      metadata: metadata ?? undefined,
+      actionUrl,
+    },
+  });
+
+  emitToRecipient(recipientId, {
+    event: "notification",
+    data: row,
+  });
+
+  return row;
 }
 
 /**
@@ -92,6 +136,37 @@ export async function syncSuperAdminNotificationStatus({ eventKey, actorEmail, n
   const recipients = [...new Set(matching.map((m) => m.recipientId))];
   for (const recipientId of recipients) {
     emitToRecipient(recipientId, { event: "refresh" });
+  }
+}
+
+/**
+ * Update requestStatus on prior pending COURSE_SUBMITTED notifications for a given courseId
+ * and notify connected Super Admins to refresh.
+ */
+export async function syncSuperAdminCourseNotification({ courseId, nextStatus }) {
+  if (!courseId || !nextStatus) return;
+
+  const pending = await prisma.notification.findMany({
+    where: {
+      eventKey: "COURSE_SUBMITTED",
+      requestStatus: "PENDING",
+    },
+    select: { id: true, recipientId: true, metadata: true },
+  });
+
+  const matching = pending.filter(
+    (item) => item.metadata && typeof item.metadata === "object" && item.metadata.courseId === courseId
+  );
+  if (!matching.length) return;
+
+  await prisma.notification.updateMany({
+    where: { id: { in: matching.map((m) => m.id) } },
+    data: { requestStatus: nextStatus },
+  });
+
+  const recipients = [...new Set(matching.map((m) => m.recipientId))];
+  for (const recipientId of recipients) {
+    emitToRecipient(recipientId, { event: "refresh", data: { courseId, status: nextStatus } });
   }
 }
 

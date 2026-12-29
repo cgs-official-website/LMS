@@ -5,6 +5,10 @@ import { fileURLToPath } from "node:url";
 import { prisma } from "../../../config/database.js";
 import { httpError, parseDateRange, parsePagination, parseSort } from "../superadmin.utils.js";
 import { assertCourseCreationWithinLimit } from "../plans/subscriptionAccess.service.js";
+import {
+  emitToRecipient,
+  syncSuperAdminCourseNotification,
+} from "../notifications/notifications.service.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const COURSE_UPLOAD_DIR = path.resolve(__dirname, "../../../../uploads/courses");
@@ -233,6 +237,117 @@ export async function listPendingCourses(query) {
   });
 }
 
+export async function listEligibleInstructors(institutionId = null) {
+  const cleanInstId = institutionId ? String(institutionId).trim() : null;
+
+  if (!cleanInstId) {
+    return prisma.user.findMany({
+      where: {
+        role: "INSTRUCTOR",
+        status: "ACTIVE",
+        isActive: true,
+        OR: [
+          { teacherProfile: { is: null } },
+          { teacherProfile: { is: { institutionId: null, applicationStatus: "APPROVED" } } },
+        ],
+      },
+      orderBy: { name: "asc" },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        teacherProfile: {
+          select: { specialization: true, institutionId: true, applicationStatus: true },
+        },
+      },
+    });
+  }
+
+  const inst = await prisma.institution.findUnique({
+    where: { id: cleanInstId },
+    select: { id: true, name: true },
+  });
+  if (!inst) throw httpError(404, "Selected institution not found.");
+
+  return prisma.user.findMany({
+    where: {
+      role: "TEACHER",
+      status: "ACTIVE",
+      isActive: true,
+      teacherProfile: { is: { institutionId: cleanInstId } },
+    },
+    orderBy: { name: "asc" },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      teacherProfile: {
+        select: { specialization: true, institutionId: true, applicationStatus: true },
+      },
+    },
+  });
+}
+
+async function assertEligibleCourseInstructor(instructorId, institutionId = null) {
+  const cleanInstId = institutionId ? String(institutionId).trim() : null;
+
+  if (cleanInstId) {
+    const inst = await prisma.institution.findUnique({
+      where: { id: cleanInstId },
+      select: { id: true },
+    });
+    if (!inst) throw httpError(404, "Institution not found.");
+  }
+
+  const instructor = await prisma.user.findUnique({
+    where: { id: instructorId },
+    select: {
+      id: true,
+      name: true,
+      role: true,
+      status: true,
+      isActive: true,
+      teacherProfile: {
+        select: { institutionId: true, applicationStatus: true },
+      },
+    },
+  });
+
+  if (!instructor) {
+    throw httpError(404, "Assigned instructor not found.");
+  }
+
+  if (!cleanInstId) {
+    if (instructor.role !== "INSTRUCTOR" || instructor.teacherProfile?.institutionId) {
+      throw httpError(
+        400,
+        "Public courses can only be assigned to approved public instructors (not institution teachers)."
+      );
+    }
+    if (
+      !instructor.isActive ||
+      instructor.status !== "ACTIVE" ||
+      (instructor.teacherProfile && instructor.teacherProfile.applicationStatus !== "APPROVED")
+    ) {
+      throw httpError(400, "Assigned public instructor account must be active and approved.");
+    }
+  } else {
+    if (instructor.role !== "TEACHER" || instructor.teacherProfile?.institutionId !== cleanInstId) {
+      throw httpError(
+        400,
+        "Institution courses can only be assigned to teachers belonging to the selected institution."
+      );
+    }
+    if (!instructor.isActive || instructor.status !== "ACTIVE") {
+      throw httpError(400, "Assigned institution teacher account must be active.");
+    }
+  }
+
+  return instructor;
+}
+
 export async function saveCourseUpload({ fileName, mimeType, kind = "document", buffer }) {
   if (!buffer || !Buffer.isBuffer(buffer) || buffer.length === 0) {
     throw httpError(400, "Uploaded file is empty.");
@@ -329,19 +444,12 @@ export async function createCourse(body, actorId, options = {}) {
   if (!(durationHours > 0) || Number.isNaN(durationHours)) throw httpError(400, "Duration in hours must be > 0.");
   if (!instructorId) throw httpError(400, "An instructor must be assigned to the course.");
 
-  const instructor = await prisma.user.findFirst({
-    where: { id: instructorId, role: { in: ["TEACHER", "INSTRUCTOR"] } },
-  });
-  if (!instructor) throw httpError(404, "Assigned instructor not found or invalid role.");
-
-  if (body.institutionId) {
-    const inst = await prisma.institution.findUnique({ where: { id: body.institutionId } });
-    if (!inst) throw httpError(404, "Institution not found.");
-  }
+  const targetInstitutionId = body.institutionId ? String(body.institutionId).trim() : null;
+  await assertEligibleCourseInstructor(instructorId, targetInstitutionId);
 
   await assertCourseCreationWithinLimit({
     instructorId,
-    institutionId: body.institutionId || null,
+    institutionId: targetInstitutionId,
   });
 
   return prisma.$transaction(async (tx) => {
@@ -500,7 +608,7 @@ export async function createCourse(body, actorId, options = {}) {
         assignments: { orderBy: { createdAt: "asc" } },
       },
     });
-  });
+  }, { maxWait: 10000, timeout: 25000 });
 }
 
 export async function updateCourse(id, body) {
@@ -534,15 +642,33 @@ export async function updateCourse(id, body) {
   }
   if (body.language !== undefined) data.language = body.language?.trim() || "English";
   if (body.thumbnailUrl !== undefined) data.thumbnailUrl = body.thumbnailUrl?.trim() || null;
-  if (body.instructorId !== undefined) {
-    const instUser = await prisma.user.findFirst({
-      where: { id: body.instructorId, role: { in: ["TEACHER", "INSTRUCTOR"] } },
-    });
-    if (!instUser) throw httpError(404, "Assigned instructor not found.");
-    data.instructorId = body.instructorId;
+
+  const targetInstitutionId =
+    body.institutionId !== undefined ? (body.institutionId || null) : existing.institutionId;
+  const targetInstructorId =
+    body.instructorId !== undefined ? body.instructorId : existing.instructorId;
+
+  if (body.institutionId !== undefined || body.instructorId !== undefined) {
+    if (!targetInstructorId) {
+      throw httpError(400, "An instructor must be assigned to the course.");
+    }
+    await assertEligibleCourseInstructor(targetInstructorId, targetInstitutionId);
+    data.institutionId = targetInstitutionId;
+    data.instructorId = targetInstructorId;
   }
-  if (body.categoryId !== undefined) data.categoryId = body.categoryId || null;
-  if (body.institutionId !== undefined) data.institutionId = body.institutionId || null;
+
+  if (body.categoryId !== undefined) {
+    data.categoryId = body.categoryId || null;
+  } else if (body.category !== undefined && body.category?.trim()) {
+    const catName = body.category.trim();
+    const slug = slugify(catName);
+    const cat = await prisma.courseCategory.upsert({
+      where: { slug },
+      update: {},
+      create: { name: catName, slug },
+    });
+    data.categoryId = cat.id;
+  }
   if (Array.isArray(body.learnOutcomes)) data.learnOutcomes = body.learnOutcomes;
 
   return prisma.course.update({
@@ -562,28 +688,46 @@ export async function approveCourse(id) {
 
   const actionUrl =
     course.instructor.role === "INSTRUCTOR"
-      ? "/instructor/dashboard"
+      ? `/instructor/courses/${id}`
       : "/teacher/dashboard";
 
-  return prisma.$transaction(async (tx) => {
-    const updated = await tx.course.update({
+  const { updated, notif } = await prisma.$transaction(async (tx) => {
+    const updatedCourse = await tx.course.update({
       where: { id },
       data: { status: "PUBLISHED", reviewNote: null },
       include: courseInclude(),
     });
 
-    await tx.notification.create({
+    const createdNotif = await tx.notification.create({
       data: {
         recipientId: course.instructorId,
         title: `Course Approved: ${course.title}`,
-        message: `Your course "${course.title}" has been approved by Super Admin and published on the LMS platform.`,
+        message: `Your course "${course.title}" has been approved by Super Admin and is now live. You can now manage its lessons, videos, documents, quizzes, and assignments.`,
         type: "ANNOUNCEMENT",
+        eventKey: "COURSE_APPROVED",
+        actorName: "Super Admin",
+        actorRole: "SUPER_ADMIN",
+        requestStatus: "APPROVED",
+        metadata: {
+          courseId: id,
+          courseTitle: course.title,
+          status: "PUBLISHED",
+        },
         actionUrl,
       },
     });
 
-    return updated;
+    return { updated: updatedCourse, notif: createdNotif };
   });
+
+  emitToRecipient(course.instructorId, { event: "notification", data: notif });
+  emitToRecipient(course.instructorId, {
+    event: "refresh",
+    data: { courseId: id, status: "PUBLISHED" },
+  });
+  await syncSuperAdminCourseNotification({ courseId: id, nextStatus: "APPROVED" });
+
+  return updated;
 }
 
 export async function rejectOrRequestChanges(id, nextStatus, reason) {
@@ -592,14 +736,60 @@ export async function rejectOrRequestChanges(id, nextStatus, reason) {
     throw httpError(400, "Provide feedback/reason of at least 10 characters for the instructor.");
   }
 
-  const existing = await prisma.course.findUnique({ where: { id } });
+  const existing = await prisma.course.findUnique({
+    where: { id },
+    include: { instructor: { select: { id: true, name: true, role: true } } },
+  });
   if (!existing) throw httpError(404, "Course not found.");
 
-  return prisma.course.update({
-    where: { id },
-    data: { status: nextStatus, reviewNote: note },
-    include: courseInclude(),
+  const isRejected = nextStatus === "REJECTED";
+  const actionUrl =
+    existing.instructor?.role === "INSTRUCTOR"
+      ? `/instructor/courses/${id}`
+      : "/teacher/dashboard";
+
+  const { updated, notif } = await prisma.$transaction(async (tx) => {
+    const updatedCourse = await tx.course.update({
+      where: { id },
+      data: { status: nextStatus, reviewNote: note },
+      include: courseInclude(),
+    });
+
+    const createdNotif = await tx.notification.create({
+      data: {
+        recipientId: existing.instructorId,
+        title: isRejected
+          ? `Course Rejected: ${existing.title}`
+          : `Modifications Requested: ${existing.title}`,
+        message: isRejected
+          ? `Your course "${existing.title}" was rejected. Reason: ${note}`
+          : `Super Admin requested changes for "${existing.title}": ${note}`,
+        type: "ANNOUNCEMENT",
+        eventKey: isRejected ? "COURSE_REJECTED" : "COURSE_CHANGES_REQUESTED",
+        actorName: "Super Admin",
+        actorRole: "SUPER_ADMIN",
+        requestStatus: nextStatus,
+        metadata: {
+          courseId: id,
+          courseTitle: existing.title,
+          status: nextStatus,
+          reviewNote: note,
+        },
+        actionUrl,
+      },
+    });
+
+    return { updated: updatedCourse, notif: createdNotif };
   });
+
+  emitToRecipient(existing.instructorId, { event: "notification", data: notif });
+  emitToRecipient(existing.instructorId, {
+    event: "refresh",
+    data: { courseId: id, status: nextStatus, reviewNote: note },
+  });
+  await syncSuperAdminCourseNotification({ courseId: id, nextStatus });
+
+  return updated;
 }
 
 export async function updateCourseStatus(id, status) {

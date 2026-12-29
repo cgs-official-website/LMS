@@ -1,3 +1,4 @@
+import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { prisma } from "../src/config/database.js";
 
@@ -254,6 +255,114 @@ async function main() {
   console.log(`Ensured ${DEFAULT_LOGIN_TEMPLATES.length} default login email templates exist.`);
   console.log(`Ensured ${DEFAULT_PLANS.length} subscription plans exist.`);
   console.log(`Ensured ${DEFAULT_TESTIMONIALS.length} testimonials exist.`);
+
+  await seedDemoInstitutionAcademicData();
+}
+
+async function seedDemoInstitutionAcademicData() {
+  const demoPassword = process.env.SEED_DEMO_PASSWORD || "password123";
+  const demoPasswordHash = await bcrypt.hash(demoPassword, 10);
+
+  const institution = await prisma.institution.upsert({
+    where: { code: "DEMO" },
+    update: {},
+    create: { name: "Demo School", code: "DEMO" },
+  });
+
+  await prisma.user.upsert({
+    where: { email: "admin@demo.com" },
+    update: {},
+    create: {
+      email: "admin@demo.com",
+      firstName: "Demo",
+      lastName: "Admin",
+      name: "Demo Admin",
+      passwordHash: demoPasswordHash,
+      role: "INSTITUTION_ADMIN",
+      institutionAdminProfile: {
+        create: { institutionId: institution.id },
+      },
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { email: "teacher@demo.com" },
+    update: {},
+    create: {
+      email: "teacher@demo.com",
+      firstName: "Demo",
+      lastName: "Teacher",
+      name: "Demo Teacher",
+      passwordHash: demoPasswordHash,
+      role: "TEACHER",
+      teacherProfile: {
+        create: { employeeCode: "T001", institutionId: institution.id },
+      },
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { email: "student@demo.com" },
+    update: {},
+    create: {
+      email: "student@demo.com",
+      firstName: "Demo",
+      lastName: "Student",
+      name: "Demo Student",
+      passwordHash: demoPasswordHash,
+      role: "STUDENT",
+      studentProfile: {
+        create: { rollNumber: "S001", institutionId: institution.id },
+      },
+    },
+  });
+
+  const classLevel = await prisma.classLevel.upsert({
+    where: { institutionId_name: { institutionId: institution.id, name: "Grade 10" } },
+    update: {},
+    create: { name: "Grade 10", institutionId: institution.id },
+  });
+
+  const section = await prisma.section.upsert({
+    where: { classLevelId_name: { classLevelId: classLevel.id, name: "A" } },
+    update: {},
+    create: { name: "A", classLevelId: classLevel.id },
+  });
+
+  const subject = await prisma.subject.upsert({
+    where: { institutionId_code: { institutionId: institution.id, code: "MATH10" } },
+    update: {},
+    create: { name: "Mathematics", code: "MATH10", institutionId: institution.id },
+  });
+
+  const teacherProfile = await prisma.teacherProfile.findUnique({
+    where: { institutionId_employeeCode: { institutionId: institution.id, employeeCode: "T001" } },
+  });
+
+  if (teacherProfile) {
+    await prisma.teacherSubject.upsert({
+      where: {
+        teacherId_subjectId_sectionId: {
+          teacherId: teacherProfile.id,
+          subjectId: subject.id,
+          sectionId: section.id,
+        },
+      },
+      update: {},
+      create: {
+        teacherId: teacherProfile.id,
+        subjectId: subject.id,
+        sectionId: section.id,
+      },
+    });
+  }
+
+  await prisma.studentProfile.updateMany({
+    where: { institutionId: institution.id, rollNumber: "S001" },
+    data: { sectionId: section.id },
+  });
+
+  console.log("Ensured Demo School academic structure and demo users exist.");
 }
 
 main()

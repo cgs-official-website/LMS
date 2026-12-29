@@ -289,6 +289,8 @@ model StudentProfile {
 
   submissions        Submission[]
   assessmentAttempts AssessmentAttempt[]
+  attendance Attendance[]
+  remedialTasks RemedialTask[]
 
   @@unique([institutionId, rollNumber])
 }
@@ -308,6 +310,9 @@ model TeacherSubject {
   timetableEntries  TimetableEntry[]
   assessments       Assessment[]
   resourceDocuments ResourceDocument[]
+  attendance Attendance[]
+  remedialTasks RemedialTask[]
+
 
   @@unique([teacherId, subjectId, sectionId])
 }
@@ -1112,4 +1117,27 @@ model Testimonial {
   updatedAt   DateTime @updatedAt
 
   @@index([isActive, createdAt])
+}
+
+model Attendance {
+  id         String         @id @default(uuid())
+  studentId  String
+  teachingId String
+  date       DateTime       @db.Date
+  present    Boolean
+  student    StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  teaching   TeacherSubject @relation(fields: [teachingId], references: [id], onDelete: Cascade)
+  catchUpSentAt DateTime?
+  
+  @@unique([studentId, teachingId, date])
+}
+model RemedialTask {
+  id         String         @id @default(uuid())
+  studentId  String
+  teachingId String
+  task       String
+  completed  Boolean        @default(false)
+  createdAt  DateTime       @default(now())
+  student    StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  teaching   TeacherSubject @relation(fields: [teachingId], references: [id], onDelete: Cascade)
 }

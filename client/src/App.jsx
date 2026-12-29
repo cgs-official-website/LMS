@@ -104,85 +104,85 @@ function AppRoutes() {
     <>
       <ScrollManager />
       <Routes>
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/courses" element={<PublicCoursesPage />} />
-      <Route path="/services" element={<OurServicesPage />} />
-      <Route path="/our-services" element={<OurServicesPage />} />
-      <Route path="/subscription-plans" element={<SubscriptionPlansPage />} />
-      <Route path="/register-institution" element={<InstitutionRegisterPage />} />
-      <Route path="/register-instructor" element={<InstructorRegisterPage />} />
-      <Route path="/info/:topic" element={<PolicyInfoPage />} />
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/courses" element={<PublicCoursesPage />} />
+        <Route path="/services" element={<OurServicesPage />} />
+        <Route path="/our-services" element={<OurServicesPage />} />
+        <Route path="/subscription-plans" element={<SubscriptionPlansPage />} />
+        <Route path="/register-institution" element={<InstitutionRegisterPage />} />
+        <Route path="/register-instructor" element={<InstructorRegisterPage />} />
+        <Route path="/info/:topic" element={<PolicyInfoPage />} />
 
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
-      <Route path="/activate-instructor" element={<ActivateInstructorPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/activate-instructor" element={<ActivateInstructorPage />} />
 
-      <Route element={<ProtectedRoute />}>
-        <Route path="/dashboard" element={<DashboardRedirect />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/dashboard" element={<DashboardRedirect />} />
 
-        {Object.entries(roleRoutes)
-          .filter(([role]) => !DEDICATED_PORTAL_ROLES.has(role))
-          .map(([role, path]) => (
-            <Route key={role} element={<ProtectedRoute allowedRoles={[role]} />}>
-              <Route path={path} element={<RoleDashboard />} />
+          {Object.entries(roleRoutes)
+            .filter(([role]) => !DEDICATED_PORTAL_ROLES.has(role))
+            .map(([role, path]) => (
+              <Route key={role} element={<ProtectedRoute allowedRoles={[role]} />}>
+                <Route path={path} element={<RoleDashboard />} />
+              </Route>
+            ))}
+
+          <Route
+            path="/super-admin/dashboard"
+            element={<Navigate to="/superadmin/dashboard" replace />}
+          />
+
+          <Route element={<ProtectedRoute allowedRoles={["INSTITUTION_ADMIN"]} />}>
+            <Route path="/institution-admin" element={<InstitutionAdminLayout />}>
+              <Route index element={<Navigate to="support" replace />} />
+              <Route path="support" element={<InstitutionSupport />} />
             </Route>
-          ))}
+          </Route>
 
-        <Route
-          path="/super-admin/dashboard"
-          element={<Navigate to="/superadmin/dashboard" replace />}
-        />
+          <Route element={<ProtectedRoute allowedRoles={["INSTRUCTOR"]} />}>
+            <Route path="/instructor" element={<InstructorLayout />}>
+              <Route index element={<Navigate to="dashboard" replace />} />
+              <Route path="dashboard" element={<InstructorDashboard />} />
+              <Route path="courses" element={<InstructorCourses />} />
+              <Route path="courses/:courseId" element={<InstructorCourseBuilder />} />
+              <Route path="assignments" element={<InstructorAssignments />} />
+              <Route path="quizzes" element={<InstructorQuizzes />} />
+              <Route path="live-classes" element={<InstructorLiveClasses />} />
+              <Route path="learners" element={<InstructorLearners />} />
+              <Route path="discussions" element={<InstructorDiscussions />} />
+              <Route path="certificates" element={<InstructorCertificates />} />
+              <Route path="earnings" element={<InstructorEarnings />} />
+              <Route path="reviews" element={<InstructorReviews />} />
+              <Route path="announcements" element={<InstructorAnnouncements />} />
+            </Route>
+          </Route>
 
-        <Route element={<ProtectedRoute allowedRoles={["INSTITUTION_ADMIN"]} />}>
-          <Route path="/institution-admin" element={<InstitutionAdminLayout />}>
-            <Route index element={<Navigate to="support" replace />} />
-            <Route path="support" element={<InstitutionSupport />} />
+          <Route element={<ProtectedRoute allowedRoles={["INDIVIDUAL_LEARNER"]} />}>
+            <Route path="/learner" element={<IndividualLearnerLayout />}>
+              <Route index element={<Navigate to="dashboard" replace />} />
+              <Route path="dashboard" element={<LearnerDashboard />} />
+              <Route path="explore" element={<LearnerExplore />} />
+              <Route path="my-courses" element={<LearnerMyCourses />} />
+              <Route path="courses/:courseId" element={<LearnerCoursePlayer />} />
+              <Route path="assignments" element={<LearnerAssignments />} />
+              <Route path="quizzes" element={<LearnerQuizzes />} />
+              <Route path="live-classes" element={<LearnerLiveClasses />} />
+              <Route path="wishlist" element={<LearnerWishlist />} />
+              <Route path="certificates" element={<LearnerCertificates />} />
+              <Route path="history" element={<LearnerHistory />} />
+              <Route path="payments" element={<LearnerPayments />} />
+              <Route path="announcements" element={<LearnerNotifications />} />
+            </Route>
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={["SUPER_ADMIN"]} />}>
+            {superAdminRoutes}
           </Route>
         </Route>
 
-        <Route element={<ProtectedRoute allowedRoles={["INSTRUCTOR"]} />}>
-          <Route path="/instructor" element={<InstructorLayout />}>
-            <Route index element={<Navigate to="dashboard" replace />} />
-            <Route path="dashboard" element={<InstructorDashboard />} />
-            <Route path="courses" element={<InstructorCourses />} />
-            <Route path="courses/:courseId" element={<InstructorCourseBuilder />} />
-            <Route path="assignments" element={<InstructorAssignments />} />
-            <Route path="quizzes" element={<InstructorQuizzes />} />
-            <Route path="live-classes" element={<InstructorLiveClasses />} />
-            <Route path="learners" element={<InstructorLearners />} />
-            <Route path="discussions" element={<InstructorDiscussions />} />
-            <Route path="certificates" element={<InstructorCertificates />} />
-            <Route path="earnings" element={<InstructorEarnings />} />
-            <Route path="reviews" element={<InstructorReviews />} />
-            <Route path="announcements" element={<InstructorAnnouncements />} />
-          </Route>
-        </Route>
-
-        <Route element={<ProtectedRoute allowedRoles={["INDIVIDUAL_LEARNER"]} />}>
-          <Route path="/learner" element={<IndividualLearnerLayout />}>
-            <Route index element={<Navigate to="dashboard" replace />} />
-            <Route path="dashboard" element={<LearnerDashboard />} />
-            <Route path="explore" element={<LearnerExplore />} />
-            <Route path="my-courses" element={<LearnerMyCourses />} />
-            <Route path="courses/:courseId" element={<LearnerCoursePlayer />} />
-            <Route path="assignments" element={<LearnerAssignments />} />
-            <Route path="quizzes" element={<LearnerQuizzes />} />
-            <Route path="live-classes" element={<LearnerLiveClasses />} />
-            <Route path="wishlist" element={<LearnerWishlist />} />
-            <Route path="certificates" element={<LearnerCertificates />} />
-            <Route path="history" element={<LearnerHistory />} />
-            <Route path="payments" element={<LearnerPayments />} />
-            <Route path="announcements" element={<LearnerNotifications />} />
-          </Route>
-        </Route>
-
-        <Route element={<ProtectedRoute allowedRoles={["SUPER_ADMIN"]} />}>
-          {superAdminRoutes}
-        </Route>
-      </Route>
-
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </>
   );
 }

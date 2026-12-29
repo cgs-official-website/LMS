@@ -14,8 +14,10 @@ import { notifySuperAdmins } from "../superadmin/notifications/notifications.ser
 import { calculateInstructorPlanQuote, DURATION_MULTIPLIERS } from "../superadmin/plans/planCatalog.js";
 import { getSubscriptionContextForUser } from "../superadmin/plans/subscriptionAccess.service.js";
 
+// Roles allowed for public registration
 const PUBLIC_ROLES = ["INDIVIDUAL_LEARNER", "INSTRUCTOR"];
 
+// Generate JWT token
 function createToken(user) {
   return jwt.sign(
     {
@@ -30,6 +32,7 @@ function createToken(user) {
   );
 }
 
+// Format user response
 function formatUser(user) {
   return {
     id: user.id,
@@ -41,6 +44,7 @@ function formatUser(user) {
   };
 }
 
+// Register a new public user
 export async function register(data) {
   if (await isMaintenanceModeEnabled()) {
     throw Object.assign(
@@ -55,6 +59,7 @@ export async function register(data) {
   const password = data.password;
   const role = data.role;
 
+  // Restrict public registration roles
   if (!PUBLIC_ROLES.includes(role)) {
     throw Object.assign(
       new Error("You cannot register with this role."),
@@ -62,9 +67,10 @@ export async function register(data) {
     );
   }
 
+  // Check existing email in users or pending instructor requests (case-insensitive)
   const [existingUser, existingRequest] = await Promise.all([
-    prisma.user.findUnique({ where: { email } }),
-    prisma.instructorRequest.findUnique({ where: { email } }),
+    prisma.user.findFirst({ where: { email: { equals: email, mode: "insensitive" } } }),
+    prisma.instructorRequest.findFirst({ where: { email: { equals: email, mode: "insensitive" } } }),
   ]);
 
   if (existingUser || existingRequest) {
@@ -74,8 +80,10 @@ export async function register(data) {
     );
   }
 
+  // Hash password
   const passwordHash = await bcrypt.hash(password, 12);
 
+  // Create user
   const user = await prisma.user.create({
     data: {
       firstName,
@@ -85,7 +93,7 @@ export async function register(data) {
       passwordHash,
       role,
 
-      // Independent instructors require approval.
+      // Instructor accounts require approval
       status: role === "INDIVIDUAL_LEARNER" ? "ACTIVE" : "INACTIVE",
       isActive: role === "INDIVIDUAL_LEARNER",
       ...(role === "INSTRUCTOR"
@@ -100,6 +108,7 @@ export async function register(data) {
     },
   });
 
+  // Instructor approval response
   if (role === "INSTRUCTOR") {
     return {
       pendingApproval: true,
@@ -108,6 +117,7 @@ export async function register(data) {
     };
   }
 
+  // Generate token for individual learner
   const token = createToken(user);
 
   await notifySuperAdmins({
@@ -135,21 +145,41 @@ export async function register(data) {
   };
 }
 
-export async function login(email, password) {
-  const normalizedEmail = email.trim().toLowerCase();
+const LOGIN_USER_INCLUDE = {
+  institutionAdminProfile: { include: { institution: { select: { name: true, status: true } } } },
+  teacherProfile: { include: { institution: { select: { name: true } } } },
+  studentProfile: { include: { institution: { select: { name: true } } } },
+};
 
-  const user = await prisma.user.findUnique({
+async function findUserByEmailInsensitive(normalizedEmail) {
+  if (!normalizedEmail) return null;
+  const exact = await prisma.user.findUnique({
     where: { email: normalizedEmail },
-    include: {
-      institutionAdminProfile: { include: { institution: { select: { name: true, status: true } } } },
-      teacherProfile: { include: { institution: { select: { name: true } } } },
-      studentProfile: { include: { institution: { select: { name: true } } } },
-    },
+    include: LOGIN_USER_INCLUDE,
   });
+  if (exact) return exact;
+
+  return prisma.user.findFirst({
+    where: { email: { equals: normalizedEmail, mode: "insensitive" } },
+    include: LOGIN_USER_INCLUDE,
+  });
+}
+
+// Login existing user
+export async function login(email, password) {
+  const normalizedEmail = String(email || "").trim().toLowerCase();
+  if (!normalizedEmail || typeof password !== "string" || !password) {
+    throw Object.assign(
+      new Error("Invalid email or password."),
+      { status: 401 }
+    );
+  }
+
+  const user = await findUserByEmailInsensitive(normalizedEmail);
 
   if (!user) {
-    const pendingReq = await prisma.instructorRequest.findUnique({
-      where: { email: normalizedEmail },
+    const pendingReq = await prisma.instructorRequest.findFirst({
+      where: { email: { equals: normalizedEmail, mode: "insensitive" } },
     });
     if (pendingReq?.status === "PENDING") {
       throw Object.assign(
@@ -199,7 +229,7 @@ export async function login(email, password) {
     }
   }
 
-  if (!user.isActive) {
+  if (!user.isActive || (user.status && user.status !== "ACTIVE")) {
     const message =
       user.role === "INSTRUCTOR" && user.activationTokenHash
         ? "Your instructor account is approved. Please set your password using the activation link sent to your email."
@@ -208,6 +238,13 @@ export async function login(email, password) {
         : "Your account is inactive. Contact your administrator.";
 
     throw Object.assign(new Error(message), { status: 403 });
+  }
+
+  if (!user.passwordHash) {
+    throw Object.assign(
+      new Error("Invalid email or password."),
+      { status: 401 }
+    );
   }
 
   const validPassword = await bcrypt.compare(
@@ -262,6 +299,7 @@ export async function login(email, password) {
   };
 }
 
+// Get currently logged-in user
 export async function getCurrentUser(userId) {
   const user = await prisma.user.findUnique({
     where: { id: userId },

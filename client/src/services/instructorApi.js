@@ -14,6 +14,31 @@ export const instructorApi = {
   deleteCourse: (courseId) =>
     api.delete(`/instructor/courses/${courseId}`).then((r) => r.data),
 
+  uploadCourseFile: (file, kind = "document", courseId = "") =>
+    api
+      .post("/instructor/courses/upload", file, {
+        params: {
+          fileName: file.name,
+          mimeType: file.type || "application/octet-stream",
+          kind,
+          ...(courseId ? { courseId } : {}),
+        },
+        headers: {
+          "Content-Type": "application/octet-stream",
+          "X-File-Name": encodeURIComponent(file.name),
+          "X-File-Type": file.type || "application/octet-stream",
+          "X-Upload-Kind": kind,
+          ...(courseId ? { "X-Course-Id": courseId } : {}),
+        },
+        timeout: 120000,
+      })
+      .then((r) => r.data),
+
+  addMaterial: (courseId, payload) =>
+    api.post(`/instructor/courses/${courseId}/materials`, payload).then((r) => r.data),
+  deleteMaterial: (materialId) =>
+    api.delete(`/instructor/materials/${materialId}`).then((r) => r.data),
+
   createModule: (courseId, payload) =>
     api.post(`/instructor/courses/${courseId}/modules`, payload).then((r) => r.data),
   updateModule: (moduleId, payload) =>

@@ -8,6 +8,7 @@ import {
   getCourseController,
   listCategoriesController,
   listCoursesController,
+  listEligibleInstructorsController,
   listPendingCoursesController,
   rejectCourseController,
   requestCourseChangesController,
@@ -37,6 +38,7 @@ router.post(
 
 // Courses & review workflow
 router.get("/pending", listPendingCoursesController);
+router.get("/eligible-instructors", listEligibleInstructorsController);
 router.get("/", listCoursesController);
 router.get("/:id", getCourseController);
 router.post("/", createCourseController);

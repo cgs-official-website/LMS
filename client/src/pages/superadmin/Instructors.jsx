@@ -24,6 +24,8 @@ function mapInstructor(u) {
   const p = u.teacherProfile || {};
   return {
     id: u.id,
+    role: u.role,
+    institutionId: p.institutionId || null,
     name: u.name,
     email: u.email,
     phone: u.phone || p.phone || "",
@@ -415,6 +417,7 @@ function RejectRequestModal({ reqItem, onClose, onConfirm }) {
 export default function Instructors() {
   const [rows, setRows] = useState([]);
   const [requests, setRequests] = useState([]);
+  const [stats, setStats] = useState(null);
   const [allCourses, setAllCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -436,11 +439,15 @@ export default function Instructors() {
       const [instRes, reqRes, coursesRes] = await Promise.all([
         api.get("/superadmin/instructors", { params: { limit: 100 } }),
         api.get("/superadmin/instructors/requests"),
-        api.get("/superadmin/courses", { params: { limit: 100 } }),
+        api.get("/superadmin/courses", { params: { limit: 100, scope: "public" } }),
       ]);
-      setRows((instRes.data?.data || []).map(mapInstructor));
+      const publicOnly = (instRes.data?.data || [])
+        .filter((u) => u.role === "INSTRUCTOR" && !u.teacherProfile?.institutionId)
+        .map(mapInstructor);
+      setRows(publicOnly);
+      setStats(instRes.data?.stats || null);
       setRequests(reqRes.data?.data || []);
-      setAllCourses(coursesRes.data?.data || []);
+      setAllCourses((coursesRes.data?.data || []).filter((c) => !c.institutionId));
     } catch (err) {
       setError(err.response?.data?.message || err.message || "Failed to load instructors.");
     } finally {
@@ -453,6 +460,11 @@ export default function Instructors() {
   }, [loadData]);
 
   const pendingRequestsCount = requests.filter((r) => r.status === "PENDING").length;
+  const totalPublicCount = stats?.totalPublicInstructors ?? rows.length;
+  const activePublicCount =
+    stats?.activePublicInstructors ?? rows.filter((r) => r.status === "Active").length;
+  const awaitingSetupCount =
+    stats?.pendingActivation ?? rows.filter((r) => r.activationPending).length;
 
   const approveRequest = async (reqItem) => {
     setError("");
@@ -612,8 +624,44 @@ export default function Instructors() {
 
   return (
     <div className="inst">
-      <h1>Instructors</h1>
-      <p className="sub">Manage instructors and review instructor registration requests.</p>
+      <h1>Public Instructors</h1>
+      <p className="sub">
+        Manage public LMS instructors who registered for the public platform (institution teachers are managed in Organizations / Institution Admin).
+      </p>
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
+          gap: 12,
+          marginBottom: 18,
+        }}
+      >
+        <div className="card" style={{ margin: 0, padding: "14px 16px" }}>
+          <small style={{ color: "#64748b", fontWeight: 600 }}>Public Instructors</small>
+          <div style={{ fontSize: 24, fontWeight: 800, color: "#1e1b4b", marginTop: 4 }}>
+            {totalPublicCount}
+          </div>
+        </div>
+        <div className="card" style={{ margin: 0, padding: "14px 16px" }}>
+          <small style={{ color: "#64748b", fontWeight: 600 }}>Active Accounts</small>
+          <div style={{ fontSize: 24, fontWeight: 800, color: "#059669", marginTop: 4 }}>
+            {activePublicCount}
+          </div>
+        </div>
+        <div className="card" style={{ margin: 0, padding: "14px 16px" }}>
+          <small style={{ color: "#64748b", fontWeight: 600 }}>Awaiting Password Setup</small>
+          <div style={{ fontSize: 24, fontWeight: 800, color: "#5b21b6", marginTop: 4 }}>
+            {awaitingSetupCount}
+          </div>
+        </div>
+        <div className="card" style={{ margin: 0, padding: "14px 16px" }}>
+          <small style={{ color: "#64748b", fontWeight: 600 }}>Pending Requests</small>
+          <div style={{ fontSize: 24, fontWeight: 800, color: "#b45309", marginTop: 4 }}>
+            {pendingRequestsCount}
+          </div>
+        </div>
+      </div>
 
       {toast && (
         <div className="card" role="status" style={{ color: "#047857", background: "#ecfdf5" }}>
@@ -724,9 +772,9 @@ export default function Instructors() {
       </div>
 
       <div className="top">
-        <h2>Instructor Management</h2>
+        <h2>Public Instructor Management ({rows.length})</h2>
         <button className="green" onClick={() => setModal({ mode: "form", item: {} })}>
-          Add Instructor
+          Add Public Instructor
         </button>
       </div>
       <div className="card filters">

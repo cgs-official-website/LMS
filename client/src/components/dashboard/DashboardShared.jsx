@@ -101,8 +101,13 @@ export function StatusBadge({ status }) {
   const normalized = (status || "").toUpperCase();
   const map = {
     PUBLISHED: { label: "Published", cls: "badge-success" },
+    APPROVED: { label: "Approved", cls: "badge-success" },
     COMPLETED: { label: "Completed", cls: "badge-success" },
     ACTIVE: { label: "In Progress", cls: "badge-info" },
+    PENDING: { label: "Pending Approval", cls: "badge-warning" },
+    PENDING_REVIEW: { label: "Pending Approval", cls: "badge-warning" },
+    CHANGES_REQUESTED: { label: "Changes Requested", cls: "badge-warning" },
+    REJECTED: { label: "Rejected", cls: "badge-danger" },
     DRAFT: { label: "Draft", cls: "badge-warning" },
     ARCHIVED: { label: "Archived", cls: "badge-neutral" },
     DROPPED: { label: "Dropped", cls: "badge-danger" },

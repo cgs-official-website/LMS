@@ -1,0 +1,9 @@
+-- AlterTable
+ALTER TABLE "Assignment"
+ADD COLUMN "maxMarks" DOUBLE PRECISION NOT NULL DEFAULT 100;
+
+-- AlterTable
+ALTER TABLE "Submission"
+ADD COLUMN "feedback" TEXT,
+ADD COLUMN "gradedAt" TIMESTAMP(3),
+ADD COLUMN "marksAwarded" DOUBLE PRECISION;

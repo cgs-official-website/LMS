@@ -1,17 +1,18 @@
 import { env } from "./config/environment.js";
+import { prisma } from "./config/database.js";
 import app from "./app.js";
 
 const server = app.listen(env.port, () => {
   console.log(`Unified LMS server running on http://localhost:${env.port}`);
 });
 
-process.on("SIGINT", async () => {
-  console.log("Shutting down server...");
-  server.close();
-  process.exit(0);
-});
+async function shutdown(signal) {
+  console.log(`Received ${signal}. Shutting down Unified LMS server...`);
+  server.close(async () => {
+    await prisma.$disconnect().catch(() => {});
+    process.exit(0);
+  });
+}
 
-process.on("SIGTERM", async () => {
-  server.close();
-  process.exit(0);
-});
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("SIGTERM", () => shutdown("SIGTERM"));

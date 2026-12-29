@@ -58,6 +58,12 @@ function InstructorDashboard() {
     loadDashboard();
   }, [loadDashboard]);
 
+  useEffect(() => {
+    const handleRefresh = () => loadDashboard();
+    window.addEventListener("instructor:live-refresh", handleRefresh);
+    return () => window.removeEventListener("instructor:live-refresh", handleRefresh);
+  }, [loadDashboard]);
+
   if (loading) return <LoadingState label="Loading your Instructor Studio..." />;
   if (error) return <ErrorState message={error} onRetry={loadDashboard} />;
 
