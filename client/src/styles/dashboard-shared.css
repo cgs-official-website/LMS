@@ -8,7 +8,7 @@
   display: flex;
   background: #F6F7FB;
   color: #1F2A44;
-  font-family: "Inter", sans-serif;
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 /* SIDEBAR */
@@ -253,7 +253,7 @@
 }
 
 .dash-topbar-title h2 {
-  font-family: "Inter", sans-serif;
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 18px;
   font-weight: 700;
   color: #1D356D;
@@ -534,7 +534,7 @@
 }
 
 .dash-hero-banner h1 {
-  font-family: "Playfair Display", serif;
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #FFFFFF;
   font-size: 30px;
   font-weight: 700;
@@ -570,7 +570,7 @@
 }
 
 .dash-page-header h1 {
-  font-family: "Playfair Display", serif;
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 28px;
   color: #1D356D;
   margin: 0;
@@ -813,7 +813,7 @@
 }
 
 .dash-card-header h3 {
-  font-family: "Inter", sans-serif;
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 16px;
   font-weight: 700;
   color: #1D356D;
@@ -1128,7 +1128,7 @@
 }
 
 .dash-course-card-title {
-  font-family: "Inter", sans-serif;
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 16px;
   font-weight: 700;
   color: #1A2848;
@@ -1367,7 +1367,7 @@
 }
 
 .dash-modal-header h3 {
-  font-family: "Inter", sans-serif;
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 18px;
   font-weight: 700;
   color: #1D356D;
@@ -1426,7 +1426,7 @@
 }
 
 .dash-state-box h3 {
-  font-family: "Inter", sans-serif;
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 17px;
   color: #1D356D;
   margin: 0;

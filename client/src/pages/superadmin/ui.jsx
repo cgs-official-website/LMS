@@ -6,7 +6,24 @@ export const Badge = ({ children }) => <span className="badge">{children}</span>
 export const patch = (list, id, changes) => list.map((r) => (r.id === id ? { ...r, ...changes } : r));
 
 export function Stats({ items }) {
-  return <div className="stats">{items.map(([label, value]) => <div className="card" key={label}>{label}<b>{value}</b></div>)}</div>;
+  return (
+    <div className="stats">
+      {items.map(([label, value, subtext, Icon, tone = "violet"]) => (
+        <div className={`card sa-stat-card tone-${tone}`} key={label}>
+          {Icon && (
+            <div className="sa-stat-top">
+              <div className="sa-stat-icon">
+                <Icon size={20} />
+              </div>
+            </div>
+          )}
+          <b>{value}</b>
+          <div className="sa-stat-label">{label}</div>
+          {subtext && <div className="sa-stat-sub">{subtext}</div>}
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export function Table({ cols, rows, actions }) {

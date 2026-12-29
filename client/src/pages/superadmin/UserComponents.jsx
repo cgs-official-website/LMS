@@ -146,7 +146,7 @@ export function UserFormModal({ user, meta, onClose, onSave }) {
 
   const needsInst = INSTITUTION_ROLES.includes(d.role);
   const hasCourses = d.role && d.role !== "institution_admin";
-  const available = meta.courses.filter((c) => (needsInst ? c.institutionId === Number(d.institutionId) : c.institutionId === null));
+  const available = meta.courses.filter((c) => (needsInst ? c.institutionId === d.institutionId : c.institutionId === null));
   const toggle = (id) => set("courseIds", d.courseIds.includes(id) ? d.courseIds.filter((x) => x !== id) : [...d.courseIds, id]);
 
   const pickPhoto = async (e) => {
@@ -170,7 +170,7 @@ export function UserFormModal({ user, meta, onClose, onSave }) {
     if (first) return document.getElementById(first)?.focus();
     setBusy(true);
     try {
-      await onSave({ ...d, fullName: d.fullName.trim(), email: d.email.trim(), institutionId: needsInst ? Number(d.institutionId) : null,
+      await onSave({ ...d, fullName: d.fullName.trim(), email: d.email.trim(), institutionId: needsInst ? d.institutionId : null,
         courseIds: d.courseIds.filter((id) => available.some((c) => c.id === id)) });
     } catch (ex) {
       setErr({ ...ex.errors, form: ex.message });

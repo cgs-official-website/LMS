@@ -87,3 +87,57 @@ export async function meController(req, res, next) {
     next(error);
   }
 }
+
+export async function verifyInstructorActivationController(req, res, next) {
+  try {
+    const result = await authService.verifyInstructorActivationToken(req.query.token);
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function activateInstructorController(req, res, next) {
+  try {
+    const result = await authService.activateInstructorAccount(req.body || {});
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function resendInstructorActivationController(req, res, next) {
+  try {
+    const result = await authService.resendInstructorActivationLink(req.body || {});
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function instructorCheckoutController(req, res, next) {
+  try {
+    const result = await authService.createInstructorSubscriptionCheckout(req.body || {});
+    res.status(201).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function instructorVerifyPaymentController(req, res, next) {
+  try {
+    const result = await authService.verifyInstructorSubscriptionPayment(req.body || {});
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function subscriptionSummaryController(req, res, next) {
+  try {
+    const data = await authService.getSubscriptionSummaryForUser(req.user.id);
+    res.json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+}

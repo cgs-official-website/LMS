@@ -10,11 +10,11 @@ import {
 } from "lucide-react";
 
 const COVER_GRADIENTS = [
-  "linear-gradient(135deg, #1D356D 0%, #52366F 55%, #C23E73 100%)",
-  "linear-gradient(135deg, #16305F 0%, #2C5C96 55%, #269B72 100%)",
+  "linear-gradient(135deg, var(--dash-navy, #1D356D) 0%, #52366F 55%, #C23E73 100%)",
+  "linear-gradient(135deg, var(--dash-navy-dark, #16305F) 0%, var(--dash-blue-mid, #2C5C96) 55%, #269B72 100%)",
   "linear-gradient(135deg, #3D2459 0%, #86396E 60%, #C23E73 100%)",
-  "linear-gradient(135deg, #1D356D 0%, #3E5B99 55%, #52366F 100%)",
-  "linear-gradient(135deg, #253B6E 0%, #1F7A6E 100%)",
+  "linear-gradient(135deg, var(--dash-navy, #1D356D) 0%, var(--dash-blue-soft, #3E5B99) 55%, #52366F 100%)",
+  "linear-gradient(135deg, var(--dash-navy-mid, #253B6E) 0%, #1F7A6E 100%)",
   "linear-gradient(135deg, #52366F 0%, #9E3A69 65%, #E07A5F 100%)",
 ];
 
