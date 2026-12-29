@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 25px;
-  color: #26324a;
+  color: #2E1065;
   font-family: "Inter", sans-serif;
 }
 
@@ -12,13 +12,13 @@
   align-items: center;
   gap: 20px;
   padding: 29px 31px;
-  background: linear-gradient(115deg, #f2eff8, #fbf0f6);
+  background: linear-gradient(115deg, #F8F7FC, #fbf0f6);
   border: 1px solid #eee6f0;
   border-radius: 16px;
 }
 
 .student-courses-header > div:first-child > span {
-  color: #86396e;
+  color: #9D2F62;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.5px;
@@ -26,7 +26,7 @@
 
 .student-courses-header h1 {
   margin: 9px 0;
-  color: #1d356d;
+  color: #2E1065;
   font-family: "Playfair Display", serif;
   font-size: 30px;
 }
@@ -46,7 +46,7 @@
   place-items: center;
   flex-shrink: 0;
   color: white;
-  background: linear-gradient(135deg, #1d356d, #86396e);
+  background: linear-gradient(135deg, #2E1065, #9D2F62);
   border-radius: 17px;
   font-size: 32px;
 }

@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 23px;
-  color: #26324a;
+  color: #2E1065;
   font-family: "Inter", sans-serif;
 }
 
@@ -14,13 +14,13 @@
   align-items: center;
   gap: 18px;
   padding: 27px 30px;
-  background: linear-gradient(115deg, #f2eff8, #fbf0f6);
+  background: linear-gradient(115deg, #F8F7FC, #fbf0f6);
   border: 1px solid #eee6f0;
   border-radius: 16px;
 }
 
 .student-settings-header > div:first-child > span {
-  color: #86396e;
+  color: #9D2F62;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.5px;
@@ -28,7 +28,7 @@
 
 .student-settings-header h1 {
   margin: 9px 0;
-  color: #1d356d;
+  color: #2E1065;
   font-family: "Playfair Display", serif;
   font-size: 30px;
 }
@@ -45,7 +45,7 @@
   display: grid;
   place-items: center;
   color: white;
-  background: linear-gradient(135deg, #52366f, #86396e);
+  background: linear-gradient(135deg, #4C1D95, #9D2F62);
   border-radius: 16px;
 }
 
@@ -59,7 +59,7 @@
   background: white;
   border: 1px solid #e9e8ef;
   border-radius: 14px;
-  box-shadow: 0 4px 16px rgba(29, 53, 109, 0.04);
+  box-shadow: 0 4px 16px rgba(46, 16, 101, 0.04);
 }
 
 .student-settings-avatar {
@@ -68,7 +68,7 @@
   display: grid;
   place-items: center;
   color: white;
-  background: linear-gradient(135deg, #1d356d, #86396e);
+  background: linear-gradient(135deg, #2E1065, #9D2F62);
   border-radius: 15px;
   font-size: 22px;
   font-weight: 800;
@@ -81,7 +81,7 @@
 }
 
 .student-settings-profile strong {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 15px;
 }
 
@@ -95,7 +95,7 @@
   display: inline-block;
   margin-top: 7px;
   padding: 4px 9px;
-  color: #86396e;
+  color: #9D2F62;
   background: #f8edf4;
   border-radius: 20px;
   font-size: 10px;
@@ -109,7 +109,7 @@
   background: white;
   border: 1px solid #e9e8ef;
   border-radius: 15px;
-  box-shadow: 0 5px 18px rgba(29, 53, 109, 0.045);
+  box-shadow: 0 5px 18px rgba(46, 16, 101, 0.045);
   transition: 0.2s ease;
 }
 
@@ -127,14 +127,14 @@
   height: 45px;
   display: grid;
   place-items: center;
-  color: #52366f;
-  background: #f1eafa;
+  color: #4C1D95;
+  background: #F8F7FC;
   border-radius: 12px;
 }
 
 .student-settings-section-heading h2 {
   margin: 0 0 6px;
-  color: #1d356d;
+  color: #2E1065;
   font-family: "Playfair Display", serif;
   font-size: 21px;
 }
@@ -159,7 +159,7 @@
   align-items: flex-start;
   gap: 11px;
   padding: 19px;
-  color: #52366f;
+  color: #4C1D95;
   background: #fff;
   border: 1px solid #e8e4ed;
   border-radius: 12px;
@@ -169,19 +169,19 @@
 }
 
 .student-theme-option:hover {
-  border-color: #bba8cb;
-  box-shadow: 0 5px 16px rgba(82, 54, 111, 0.08);
+  border-color: #C4B5FD;
+  box-shadow: 0 5px 16px rgba(76, 29, 149, 0.08);
   transform: translateY(-2px);
 }
 
 .student-theme-option.selected {
-  color: #86396e;
+  color: #9D2F62;
   background: #faf4f8;
-  border: 2px solid #86396e;
+  border: 2px solid #9D2F62;
 }
 
 .student-theme-option strong {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 13px;
 }
 
@@ -207,7 +207,7 @@
 }
 
 .student-settings-toggle-row strong {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 13px;
 }
 
@@ -256,7 +256,7 @@
 }
 
 .student-settings-switch input:checked + span {
-  background: #52366f;
+  background: #4C1D95;
 }
 
 .student-settings-switch input:checked + span::before {
@@ -270,7 +270,7 @@
   align-items: center;
   gap: 14px;
   padding: 17px 0;
-  color: #86396e;
+  color: #9D2F62;
   border-bottom: 1px solid #eeeaf1;
 }
 
@@ -283,7 +283,7 @@
 }
 
 .student-settings-account-row strong {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 13px;
 }
 
@@ -297,7 +297,7 @@
 .student-settings-account-row a {
   padding: 8px 12px;
   color: white;
-  background: #1d356d;
+  background: #2E1065;
   border-radius: 8px;
   font-size: 11px;
   font-weight: 700;
@@ -306,7 +306,7 @@
 }
 
 .student-settings-account-row a:hover {
-  background: #52366f;
+  background: #4C1D95;
 }
 
 /* SUCCESS MESSAGE */
@@ -363,7 +363,7 @@
   padding: 23px;
   border: 1px solid #eee5ef;
   border-radius: 14px;
-  background: #fcfaff;
+  background: #F8F7FC;
 }
 
 .student-password-heading {
@@ -375,7 +375,7 @@
 
 .student-password-heading h3 {
   margin: 0 0 5px;
-  color: #1d356d;
+  color: #2E1065;
   font-size: 17px;
 }
 
@@ -413,8 +413,8 @@
 }
 
 .student-password-input-wrap:focus-within {
-  border-color: #86396e;
-  box-shadow: 0 0 0 3px rgba(134, 57, 110, 0.09);
+  border-color: #9D2F62;
+  box-shadow: 0 0 0 3px rgba(157, 47, 98, 0.09);
 }
 
 .student-password-input-wrap input {
@@ -424,7 +424,7 @@
   border: none;
   outline: none;
   background: transparent;
-  color: #302a49;
+  color: #2E1065;
   font-size: 13px;
 }
 
@@ -434,7 +434,7 @@
   padding: 10px 12px;
   border: none;
   background: transparent;
-  color: #86396e;
+  color: #9D2F62;
   cursor: pointer;
 }
 
@@ -454,7 +454,7 @@
   padding: 12px 22px;
   border: none;
   border-radius: 9px;
-  background: #1d356d;
+  background: #2E1065;
   color: white;
   font-size: 13px;
   font-weight: 600;
@@ -463,7 +463,7 @@
 }
 
 .student-password-submit:hover {
-  background: #86396e;
+  background: #9D2F62;
   transform: translateY(-1px);
 }
 

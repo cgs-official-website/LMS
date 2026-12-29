@@ -1,7 +1,7 @@
 .tm-page {
   width: 100%;
   padding: 4px 0 35px;
-  color: var(--text-primary, #0c113b);
+  color: var(--text-primary, #210F45);
 }
 
 .tm-header {
@@ -11,12 +11,12 @@
   padding: 27px 30px;
   margin-bottom: 24px;
   border-radius: 20px;
-  background: linear-gradient(120deg, #eee5ff, #f7eafa);
+  background: linear-gradient(120deg, #F8F7FC, #F8F7FC);
 }
 
 .tm-eyebrow {
   display: block;
-  color: #86396e;
+  color: #9D2F62;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.7px;
@@ -27,7 +27,7 @@
   margin: 0;
   font-size: 29px;
   font-weight: 750;
-  color: #261f5c;
+  color: #2E1065;
 }
 
 .tm-header p {
@@ -40,7 +40,7 @@
   width: 65px;
   height: 65px;
   border-radius: 19px;
-  background: #261f5c;
+  background: #2E1065;
   color: white;
   display: grid;
   place-items: center;
@@ -58,10 +58,10 @@
   align-items: center;
   gap: 14px;
   padding: 19px;
-  border: 1px solid #ece9f3;
+  border: 1px solid #F8F7FC;
   border-radius: 16px;
   background: var(--card-bg, #fff);
-  box-shadow: 0 5px 18px rgba(38, 31, 92, 0.04);
+  box-shadow: 0 5px 18px rgba(46, 16, 101, 0.04);
 }
 
 .tm-stat-icon {
@@ -73,8 +73,8 @@
 }
 
 .tm-stat-icon.purple {
-  background: #eee5ff;
-  color: #52366f;
+  background: #F8F7FC;
+  color: #4C1D95;
 }
 
 .tm-stat-icon.green {
@@ -84,7 +84,7 @@
 
 .tm-stat-icon.pink {
   background: #ffe5f0;
-  color: #c23e73;
+  color: #C23E73;
 }
 
 .tm-stat-icon.gold {
@@ -101,7 +101,7 @@
 
 .tm-stat-card strong {
   display: block;
-  color: var(--text-primary, #261f5c);
+  color: var(--text-primary, #2E1065);
   font-size: 23px;
 }
 
@@ -138,12 +138,12 @@
 }
 
 .tm-tab:hover {
-  background: #f5f0fb;
-  color: #52366f;
+  background: #F8F7FC;
+  color: #4C1D95;
 }
 
 .tm-tab.active {
-  background: #261f5c;
+  background: #2E1065;
   color: #fff;
 }
 
@@ -179,7 +179,7 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--text-primary, #261f5c);
+  color: var(--text-primary, #2E1065);
   font-size: 12px;
 }
 
@@ -193,7 +193,7 @@
 
 .tm-section-heading h2 {
   margin: 0;
-  color: var(--text-primary, #261f5c);
+  color: var(--text-primary, #2E1065);
   font-size: 19px;
 }
 
@@ -211,7 +211,7 @@
   border-radius: 9px;
   background: var(--card-bg, #fff);
   padding: 9px 13px;
-  color: #52366f;
+  color: #4C1D95;
   font-size: 12px;
   font-weight: 650;
   cursor: pointer;
@@ -228,20 +228,20 @@
   border: 1px solid #ebe8f1;
   border-radius: 17px;
   background: var(--card-bg, #fff);
-  box-shadow: 0 5px 20px rgba(38, 31, 92, 0.045);
+  box-shadow: 0 5px 20px rgba(46, 16, 101, 0.045);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .tm-course-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 27px rgba(38, 31, 92, 0.1);
+  box-shadow: 0 12px 27px rgba(46, 16, 101, 0.1);
 }
 
 .tm-course-image {
   height: 170px;
   position: relative;
   overflow: hidden;
-  background: #eee8f6;
+  background: #F8F7FC;
 }
 
 .tm-course-image img {
@@ -255,7 +255,7 @@
   display: grid;
   place-items: center;
   color: #80659a;
-  background: linear-gradient(135deg, #eee5ff, #f8e8f0);
+  background: linear-gradient(135deg, #F8F7FC, #f8e8f0);
 }
 
 .tm-status-badge {
@@ -277,8 +277,8 @@
 }
 
 .tm-status-badge.learning {
-  background: #eee5ff;
-  color: #52366f;
+  background: #F8F7FC;
+  color: #4C1D95;
 }
 
 .tm-course-body {
@@ -286,7 +286,7 @@
 }
 
 .tm-course-category {
-  color: #b52b7a;
+  color: #9D2F62;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.7px;
@@ -295,7 +295,7 @@
 
 .tm-course-body h3 {
   margin: 8px 0;
-  color: var(--text-primary, #261f5c);
+  color: var(--text-primary, #2E1065);
   font-size: 16px;
   line-height: 1.4;
 }
@@ -347,20 +347,20 @@
 }
 
 .tm-progress-heading strong {
-  color: #52366f;
+  color: #4C1D95;
 }
 
 .tm-progress-track {
   height: 7px;
   border-radius: 10px;
   overflow: hidden;
-  background: #eeeaf3;
+  background: #F8F7FC;
 }
 
 .tm-progress-fill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #52366f, #c23e73);
+  background: linear-gradient(90deg, #4C1D95, #C23E73);
 }
 
 .tm-primary-button {
@@ -371,7 +371,7 @@
   border: none;
   border-radius: 9px;
   padding: 10px 14px;
-  background: #261f5c;
+  background: #2E1065;
   color: white;
   font-size: 11px;
   font-weight: 700;
@@ -380,8 +380,8 @@
 }
 
 .tm-primary-button:hover {
-  background: #b52b7a;
-  box-shadow: 0 5px 13px rgba(181, 43, 122, 0.2);
+  background: #9D2F62;
+  box-shadow: 0 5px 13px rgba(157, 47, 98, 0.2);
 }
 
 .tm-primary-button:disabled {
@@ -414,7 +414,7 @@
   border: 1px solid #e8e3ed;
   border-radius: 9px;
   background: transparent;
-  color: #c23e73;
+  color: #C23E73;
   cursor: pointer;
 }
 
@@ -442,7 +442,7 @@
 
 .tm-empty-state {
   padding: 55px 20px;
-  border: 1px dashed #dcd5e8;
+  border: 1px dashed #EDE9FE;
   border-radius: 17px;
   background: var(--card-bg, #fff);
   text-align: center;
@@ -455,13 +455,13 @@
   place-items: center;
   margin: 0 auto 17px;
   border-radius: 20px;
-  background: #eee5ff;
-  color: #52366f;
+  background: #F8F7FC;
+  color: #4C1D95;
 }
 
 .tm-empty-state h3 {
   margin: 0 0 8px;
-  color: var(--text-primary, #261f5c);
+  color: var(--text-primary, #2E1065);
   font-size: 17px;
 }
 
@@ -486,7 +486,7 @@
 
 .tm-spin {
   animation: tm-spin 1s linear infinite;
-  color: #86396e;
+  color: #9D2F62;
 }
 
 @keyframes tm-spin {
@@ -598,7 +598,7 @@
 
 /* Dark mode: preserve the existing purple/berry palette. */
 [data-theme="dark"] .tm-page {
-  color: #f1edf8;
+  color: #F8F7FC;
 }
 
 [data-theme="dark"] .tm-stat-card,
@@ -606,7 +606,7 @@
 [data-theme="dark"] .tm-empty-state,
 [data-theme="dark"] .tm-search,
 [data-theme="dark"] .tm-refresh-button {
-  background: var(--card-bg, #211d32);
+  background: var(--card-bg, #210F45);
   border-color: #3c354c;
 }
 
@@ -614,7 +614,7 @@
 [data-theme="dark"] .tm-section-heading h2,
 [data-theme="dark"] .tm-stat-card strong,
 [data-theme="dark"] .tm-empty-state h3 {
-  color: #f1edf8;
+  color: #F8F7FC;
 }
 
 [data-theme="dark"] .tm-course-description,
@@ -630,7 +630,7 @@
 }
 
 [data-theme="dark"] .tm-search input {
-  color: #f1edf8;
+  color: #F8F7FC;
 }
 
 [data-theme="dark"] .tm-toolbar {

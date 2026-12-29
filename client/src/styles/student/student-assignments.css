@@ -8,7 +8,7 @@
   flex-direction: column;
   gap: 24px;
   width: 100%;
-  color: #29334A;
+  color: #2E1065;
 }
 
 /* HEADER */
@@ -22,13 +22,13 @@
   background: #FFFFFF;
   border: 1px solid #ECEAF2;
   border-radius: 17px;
-  box-shadow: 0 4px 18px rgba(29, 53, 109, 0.04);
+  box-shadow: 0 4px 18px rgba(46, 16, 101, 0.04);
 }
 
 .student-assignment-eyebrow {
   display: block;
   margin-bottom: 9px;
-  color: #86396E;
+  color: #9D2F62;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -36,7 +36,7 @@
 
 .student-assignment-header h1 {
   margin: 0;
-  color: #1D356D;
+  color: #2E1065;
   font-size: 29px;
   font-weight: 700;
 }
@@ -56,7 +56,7 @@
   place-items: center;
   border-radius: 17px;
   color: #FFFFFF;
-  background: linear-gradient(135deg, #1D356D, #86396E);
+  background: linear-gradient(135deg, #2E1065, #9D2F62);
 }
 
 /* ALERTS */
@@ -113,14 +113,14 @@
   background: #FFFFFF;
   border: 1px solid #ECEAF2;
   border-radius: 14px;
-  box-shadow: 0 3px 15px rgba(29, 53, 109, 0.04);
+  box-shadow: 0 3px 15px rgba(46, 16, 101, 0.04);
   transition: 0.2s ease;
 }
 
 .student-assignment-stat:hover {
   transform: translateY(-3px);
   border-color: #C4FFE6;
-  box-shadow: 0 7px 20px rgba(29, 53, 109, 0.08);
+  box-shadow: 0 7px 20px rgba(46, 16, 101, 0.08);
 }
 
 .student-assignment-stat-icon {
@@ -133,8 +133,8 @@
 }
 
 .student-assignment-stat-icon.purple {
-  color: #52366F;
-  background: #F0EAF7;
+  color: #4C1D95;
+  background: #F8F7FC;
 }
 
 .student-assignment-stat-icon.amber {
@@ -143,12 +143,12 @@
 }
 
 .student-assignment-stat-icon.blue {
-  color: #1D6191;
-  background: #E7F2FA;
+  color: #4C1D95;
+  background: #F8F7FC;
 }
 
 .student-assignment-stat-icon.berry {
-  color: #86396E;
+  color: #9D2F62;
   background: #F8EAF2;
 }
 
@@ -161,7 +161,7 @@
 
 .student-assignment-stat strong {
   display: block;
-  color: #1D356D;
+  color: #2E1065;
   font-size: 25px;
   font-weight: 700;
 }
@@ -189,15 +189,15 @@
 }
 
 .student-assignment-search:focus-within {
-  border-color: #86396E;
-  box-shadow: 0 0 0 3px rgba(134, 57, 110, 0.08);
+  border-color: #9D2F62;
+  box-shadow: 0 0 0 3px rgba(157, 47, 98, 0.08);
 }
 
 .student-assignment-search input {
   flex: 1;
   min-width: 0;
   height: 100%;
-  color: #29334A;
+  color: #2E1065;
   background: transparent;
   border: none;
   outline: none;
@@ -225,7 +225,7 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  color: #52366F;
+  color: #4C1D95;
   background: #FFFFFF;
   border: 1px solid #E5E4ED;
   border-radius: 10px;
@@ -235,7 +235,7 @@
 
 .student-assignment-refresh:hover {
   color: #FFFFFF;
-  background: #52366F;
+  background: #4C1D95;
 }
 
 .student-assignment-refresh:disabled {
@@ -279,21 +279,21 @@
 }
 
 .student-assignment-filter-buttons button:hover {
-  color: #86396E;
+  color: #9D2F62;
   border-color: #C23E73;
 }
 
 .student-assignment-filter-buttons button.active {
   color: #FFFFFF;
-  background: #1D356D;
-  border-color: #1D356D;
+  background: #2E1065;
+  border-color: #2E1065;
 }
 
 /* RESULTS HEADING */
 
 .student-assignment-results-heading h2 {
   margin: 0;
-  color: #1D356D;
+  color: #2E1065;
   font-size: 19px;
 }
 
@@ -317,13 +317,13 @@
   background: #FFFFFF;
   border: 1px solid #EAE8F0;
   border-radius: 15px;
-  box-shadow: 0 3px 15px rgba(29, 53, 109, 0.035);
+  box-shadow: 0 3px 15px rgba(46, 16, 101, 0.035);
   transition: 0.2s ease;
 }
 
 .student-assignment-card:hover {
   border-color: #D7C4D7;
-  box-shadow: 0 7px 22px rgba(29, 53, 109, 0.07);
+  box-shadow: 0 7px 22px rgba(46, 16, 101, 0.07);
 }
 
 .student-assignment-card-header {
@@ -341,14 +341,14 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #86396E;
+  color: #9D2F62;
   font-size: 12px;
   font-weight: 700;
 }
 
 .student-assignment-title-group h3 {
   margin: 9px 0 0;
-  color: #1D356D;
+  color: #2E1065;
   font-size: 19px;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -370,12 +370,12 @@
 }
 
 .student-assignment-status.submitted {
-  color: #27648D;
-  background: #E7F2FA;
+  color: #4C1D95;
+  background: #F8F7FC;
 }
 
 .student-assignment-status.graded {
-  color: #86396E;
+  color: #9D2F62;
   background: #F8EAF2;
 }
 
@@ -456,7 +456,7 @@
   align-items: center;
   gap: 13px;
   padding: 16px;
-  background: #F8F7FB;
+  background: #F8F7FC;
   border: 1px solid #ECEAF2;
   border-radius: 11px;
 }
@@ -466,7 +466,7 @@
   height: 42px;
   display: grid;
   place-items: center;
-  color: #86396E;
+  color: #9D2F62;
   background: #F5E9F1;
   border-radius: 11px;
 }
@@ -483,7 +483,7 @@
 }
 
 .student-assignment-marks strong {
-  color: #86396E;
+  color: #9D2F62;
   font-size: 19px;
 }
 
@@ -497,7 +497,7 @@
 .student-assignment-feedback {
   padding: 16px;
   background: #FBF1F7;
-  border-left: 4px solid #86396E;
+  border-left: 4px solid #9D2F62;
   border-radius: 8px;
 }
 
@@ -506,7 +506,7 @@
   align-items: center;
   gap: 8px;
   margin: 0 0 9px;
-  color: #86396E;
+  color: #9D2F62;
   font-size: 13px;
 }
 
@@ -542,7 +542,7 @@
   gap: 13px;
   margin-top: 21px;
   padding: 18px;
-  background: #FAFAFC;
+  background: #F8F7FC;
   border: 1px solid #EFEDF3;
   border-radius: 12px;
 }
@@ -557,12 +557,12 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #52366F;
+  color: #4C1D95;
 }
 
 .student-assignment-submit-heading h4 {
   margin: 0;
-  color: #1D356D;
+  color: #2E1065;
   font-size: 14px;
 }
 
@@ -575,7 +575,7 @@
   width: 100%;
   min-height: 125px;
   padding: 14px;
-  color: #29334A;
+  color: #2E1065;
   background: #FFFFFF;
   border: 1px solid #DDD9E7;
   border-radius: 9px;
@@ -587,8 +587,8 @@
 }
 
 .student-assignment-submit textarea:focus {
-  border-color: #86396E;
-  box-shadow: 0 0 0 3px rgba(134, 57, 110, 0.08);
+  border-color: #9D2F62;
+  box-shadow: 0 0 0 3px rgba(157, 47, 98, 0.08);
 }
 
 .student-assignment-submit textarea::placeholder {
@@ -616,7 +616,7 @@
   gap: 8px;
   padding: 11px 17px;
   color: #FFFFFF;
-  background: #1D356D;
+  background: #2E1065;
   border: none;
   border-radius: 8px;
   font-size: 12px;
@@ -626,7 +626,7 @@
 }
 
 .student-assignment-submit-footer button:hover:not(:disabled) {
-  background: #86396E;
+  background: #9D2F62;
 }
 
 .student-assignment-submit-footer button:disabled {
@@ -652,14 +652,14 @@
   height: 65px;
   display: grid;
   place-items: center;
-  color: #86396E;
+  color: #9D2F62;
   background: #F8EAF2;
   border-radius: 18px;
 }
 
 .student-assignment-empty h3 {
   margin: 18px 0 7px;
-  color: #1D356D;
+  color: #2E1065;
   font-size: 17px;
 }
 
@@ -680,7 +680,7 @@
   justify-content: center;
   gap: 13px;
   min-height: 220px;
-  color: #86396E;
+  color: #9D2F62;
 }
 
 .student-assignment-loading p {

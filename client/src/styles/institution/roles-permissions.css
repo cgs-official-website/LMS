@@ -1,8 +1,8 @@
 .rp-page {
   padding: 26px;
   min-height: 100vh;
-  background: #f6f7fb;
-  color: #26324b;
+  background: #F8F7FC;
+  color: #2E1065;
   font-family: "Inter", sans-serif;
 }
 
@@ -26,7 +26,7 @@
 .rp-heading h1 {
   font-size: 27px;
   font-weight: 750;
-  color: #202c49;
+  color: #2E1065;
   margin: 0;
 }
 
@@ -43,7 +43,7 @@
   place-items: center;
   border-radius: 16px;
   color: white;
-  background: linear-gradient(135deg, #52366f, #86396e);
+  background: linear-gradient(135deg, #4C1D95, #9D2F62);
 }
 
 .rp-summary {
@@ -61,7 +61,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  box-shadow: 0 3px 12px rgba(31, 44, 76, 0.035);
+  box-shadow: 0 3px 12px rgba(46, 16, 101, 0.035);
 }
 
 .rp-summary-icon {
@@ -73,8 +73,8 @@
 }
 
 .rp-summary-icon.purple {
-  color: #7046a0;
-  background: #f1eafa;
+  color: #5B21B6;
+  background: #F8F7FC;
 }
 
 .rp-summary-icon.green {
@@ -88,8 +88,8 @@
 }
 
 .rp-summary-icon.blue {
-  color: #426db8;
-  background: #edf3ff;
+  color: #6D28D9;
+  background: #F8F7FC;
 }
 
 .rp-summary-card span {
@@ -101,7 +101,7 @@
 .rp-summary-card h3 {
   font-size: 23px;
   margin: 4px 0 0;
-  color: #27334f;
+  color: #2E1065;
 }
 
 .rp-role-section,
@@ -116,7 +116,7 @@
 .rp-section-title h2,
 .rp-table-heading h2 {
   font-size: 17px;
-  color: #26324b;
+  color: #2E1065;
   margin: 0;
 }
 
@@ -148,13 +148,13 @@
 }
 
 .rp-role-tab:hover {
-  border-color: #a78ac5;
-  background: #fbf9fd;
+  border-color: #6D28D9;
+  background: #F8F7FC;
 }
 
 .rp-role-tab.active {
-  border: 1.5px solid #70478f;
-  background: #f8f3fc;
+  border: 1.5px solid #5B21B6;
+  background: #F8F7FC;
 }
 
 .rp-role-icon {
@@ -163,8 +163,8 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  color: #714a91;
-  background: #eee6f5;
+  color: #5B21B6;
+  background: #F8F7FC;
   border-radius: 11px;
 }
 
@@ -174,7 +174,7 @@
 
 .rp-role-text strong {
   display: block;
-  color: #303b55;
+  color: #2E1065;
   font-size: 14px;
 }
 
@@ -186,7 +186,7 @@
 }
 
 .rp-role-check {
-  color: #70478f;
+  color: #5B21B6;
 }
 
 .rp-table-heading {
@@ -206,9 +206,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  background: #f5f1fa;
-  color: #684486;
-  border: 1px solid #e9def2;
+  background: #F8F7FC;
+  color: #5B21B6;
+  border: 1px solid #EDE9FE;
   border-radius: 7px;
   padding: 9px 12px;
   font-size: 11px;
@@ -217,7 +217,7 @@
 }
 
 .rp-quick-actions button:hover {
-  background: #eee5f5;
+  background: #EDE9FE;
 }
 
 .rp-table-wrapper {
@@ -234,7 +234,7 @@
 }
 
 .rp-table thead {
-  background: #f7f6fa;
+  background: #F8F7FC;
 }
 
 .rp-table th {
@@ -262,7 +262,7 @@
 }
 
 .rp-table tbody tr:hover {
-  background: #fcfbfd;
+  background: #F8F7FC;
 }
 
 .rp-table .module-column {
@@ -287,14 +287,14 @@
   display: grid;
   place-items: center;
   border-radius: 10px;
-  color: #69478c;
-  background: #f1eaf7;
+  color: #5B21B6;
+  background: #F8F7FC;
 }
 
 .rp-module-info strong {
   display: block;
   font-size: 12px;
-  color: #303a54;
+  color: #2E1065;
 }
 
 .rp-module-info span {
@@ -382,12 +382,12 @@
 
 .rp-checkbox input:checked + .rp-checkmark {
   color: white;
-  background: #70478f;
-  border-color: #70478f;
+  background: #5B21B6;
+  border-color: #5B21B6;
 }
 
 .rp-checkbox:hover .rp-checkmark {
-  border-color: #70478f;
+  border-color: #5B21B6;
 }
 
 .rp-checkbox.inactive {
@@ -408,12 +408,12 @@
   font-size: 11px;
   margin-top: 16px;
   padding: 12px;
-  background: #f8f6fb;
+  background: #F8F7FC;
   border-radius: 8px;
 }
 
 .rp-table-note svg {
-  color: #765294;
+  color: #5B21B6;
   flex-shrink: 0;
 }
 
@@ -452,13 +452,13 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #70478f;
+  color: #5B21B6;
 }
 
 .rp-save-description strong {
   display: block;
   font-size: 12px;
-  color: #303b55;
+  color: #2E1065;
 }
 
 .rp-save-description span {
@@ -492,10 +492,10 @@
 }
 
 .rp-save-button {
-  background: linear-gradient(135deg, #52366f, #86396e);
+  background: linear-gradient(135deg, #4C1D95, #9D2F62);
   color: white;
   border: none;
-  box-shadow: 0 4px 10px rgba(112, 71, 143, 0.16);
+  box-shadow: 0 4px 10px rgba(91, 33, 182, 0.16);
 }
 
 .rp-save-button:hover {
@@ -515,7 +515,7 @@
   justify-content: center;
   flex-direction: column;
   gap: 12px;
-  color: #70478f;
+  color: #5B21B6;
 }
 
 .rp-loading p {

@@ -11,14 +11,14 @@
 .theme-instructor,
 .theme-individual-learner {
 
-  --role-primary: #1D356D;
-  --role-secondary: #52366F;
+  --role-primary: #2E1065;
+  --role-secondary: #4C1D95;
   --role-accent: #C23E73;
 
   --role-background: #F8F8FA;
   --role-surface: #FFFFFF;
 
-  --role-text: #263247;
+  --role-text: #2E1065;
   --role-muted: #788397;
 
   --role-border: #E5E7EB;

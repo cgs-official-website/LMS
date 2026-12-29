@@ -1,6 +1,6 @@
 .student-mistakes-page {
   padding: 28px;
-  color: #26344f;
+  color: #2E1065;
   min-height: 100%;
   font-family: "Inter", sans-serif;
 }
@@ -17,7 +17,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #86396e;
+  color: #9D2F62;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.2px;
@@ -25,7 +25,7 @@
 
 .mistake-header h1,
 .mistake-detail-card h1 {
-  color: #1d356d;
+  color: #2E1065;
   font-family: "Playfair Display", serif;
   font-size: 32px;
   margin: 9px 0;
@@ -42,8 +42,8 @@
   border-radius: 23px;
   display: grid;
   place-items: center;
-  background: #eee9f5;
-  color: #52366f;
+  background: #F8F7FC;
+  color: #4C1D95;
 }
 
 .mistake-stats {
@@ -67,14 +67,14 @@
   width: 38px;
   height: 38px;
   border-radius: 11px;
-  background: #f0edf5;
-  color: #86396e;
+  background: #F8F7FC;
+  color: #9D2F62;
   display: grid;
   place-items: center;
 }
 
 .mistake-stats strong {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 27px;
 }
 
@@ -107,7 +107,7 @@
   width: 100%;
   border: none;
   outline: none;
-  color: #26344f;
+  color: #2E1065;
   font: inherit;
   font-size: 13px;
 }
@@ -127,7 +127,7 @@
 .mistake-filter-panel > button {
   border: 1px solid #e5e7ee;
   background: #fff;
-  color: #52366f;
+  color: #4C1D95;
   padding: 10px;
   border-radius: 9px;
   cursor: pointer;
@@ -138,7 +138,7 @@
 }
 
 .mistake-list-heading h2 {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 21px;
   margin: 0 0 5px;
 }
@@ -164,7 +164,7 @@
 
 .mistake-card:hover {
   border-color: #c4ffe6;
-  box-shadow: 0 8px 25px rgba(29, 53, 109, 0.07);
+  box-shadow: 0 8px 25px rgba(46, 16, 101, 0.07);
 }
 
 .mistake-card-top,
@@ -176,7 +176,7 @@
 }
 
 .mistake-card-top > span {
-  color: #86396e;
+  color: #9D2F62;
   font-size: 10px;
   font-weight: 800;
   text-transform: uppercase;
@@ -194,7 +194,7 @@
 }
 
 .mistake-card h3 {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 15px;
   line-height: 1.6;
   margin: 17px 0 8px;
@@ -254,7 +254,7 @@
 
 .mistake-card-footer button {
   border: none;
-  background: #1d356d;
+  background: #2E1065;
   color: #fff;
   padding: 10px 13px;
   border-radius: 9px;
@@ -264,7 +264,7 @@
 }
 
 .mistake-card-footer button:hover {
-  background: #52366f;
+  background: #4C1D95;
 }
 
 .mistake-empty {
@@ -273,11 +273,11 @@
   border-radius: 16px;
   padding: 45px 20px;
   text-align: center;
-  color: #86396e;
+  color: #9D2F62;
 }
 
 .mistake-empty h3 {
-  color: #1d356d;
+  color: #2E1065;
 }
 
 .mistake-empty p {
@@ -296,7 +296,7 @@
 }
 
 .mistake-detail-card h3 {
-  color: #1d356d;
+  color: #2E1065;
   line-height: 1.6;
   margin: 25px 0 18px;
 }
@@ -325,8 +325,8 @@
 }
 
 .mistake-practice-options button.selected {
-  background: #f8f4fa;
-  border-color: #86396e;
+  background: #F8F7FC;
+  border-color: #9D2F62;
 }
 
 .mistake-practice-options button span {
@@ -334,8 +334,8 @@
   height: 27px;
   display: grid;
   place-items: center;
-  background: #f0edf5;
-  color: #52366f;
+  background: #F8F7FC;
+  color: #4C1D95;
   border-radius: 8px;
   font-weight: 800;
 }
@@ -346,7 +346,7 @@
   border: none;
   border-radius: 10px;
   margin-top: 20px;
-  background: #1d356d;
+  background: #2E1065;
   color: #fff;
   font-weight: 700;
   cursor: pointer;
@@ -388,7 +388,7 @@
 .mistake-back {
   border: none;
   background: transparent;
-  color: #52366f;
+  color: #4C1D95;
   font-weight: 700;
   cursor: pointer;
   margin-bottom: 18px;
@@ -399,7 +399,7 @@
   display: grid;
   place-content: center;
   justify-items: center;
-  color: #52366f;
+  color: #4C1D95;
 }
 
 .mistake-error {

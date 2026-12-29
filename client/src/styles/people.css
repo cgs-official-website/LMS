@@ -5,7 +5,7 @@
 
 .people-module {
   width: 100%;
-  color: #26314d;
+  color: #2E1065;
   padding-bottom: 35px;
 }
 
@@ -25,7 +25,7 @@
 
 .people-eyebrow {
   display: inline-block;
-  color: #86396e;
+  color: #9D2F62;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.5px;
@@ -33,7 +33,7 @@
 }
 
 .people-heading h1 {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 27px;
   font-weight: 750;
   margin: 0 0 7px;
@@ -49,7 +49,7 @@
   width: 53px;
   height: 53px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #1d356d, #86396e);
+  background: linear-gradient(135deg, #2E1065, #9D2F62);
   color: white;
   display: flex;
   align-items: center;
@@ -88,14 +88,14 @@
 }
 
 .people-main-tabs button:hover {
-  background: #f7f4fa;
-  color: #86396e;
+  background: #F8F7FC;
+  color: #9D2F62;
 }
 
 .people-main-tabs button.active {
   color: white;
-  background: linear-gradient(110deg, #1d356d, #52366f);
-  box-shadow: 0 5px 13px rgba(29, 53, 109, 0.17);
+  background: linear-gradient(110deg, #2E1065, #4C1D95);
+  box-shadow: 0 5px 13px rgba(46, 16, 101, 0.17);
 }
 
 /* Message */
@@ -151,7 +151,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  box-shadow: 0 4px 15px rgba(34, 40, 75, 0.025);
+  box-shadow: 0 4px 15px rgba(46, 16, 101, 0.025);
 }
 
 .people-summary-icon {
@@ -164,8 +164,8 @@
 }
 
 .people-summary-icon.blue {
-  color: #1d4f9a;
-  background: #eaf1ff;
+  color: #4C1D95;
+  background: #F8F7FC;
 }
 
 .people-summary-icon.green {
@@ -185,7 +185,7 @@
 }
 
 .people-summary-card h2 {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 23px;
   margin: 4px 0 0;
 }
@@ -198,7 +198,7 @@
   border-radius: 15px;
   padding: 21px;
   margin-bottom: 20px;
-  box-shadow: 0 4px 16px rgba(34, 40, 75, 0.025);
+  box-shadow: 0 4px 16px rgba(46, 16, 101, 0.025);
 }
 
 .people-directory-header {
@@ -210,7 +210,7 @@
 }
 
 .people-directory-header h2 {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 17px;
   margin: 0 0 5px;
 }
@@ -241,14 +241,14 @@
 
 .people-primary-btn {
   color: white;
-  background: linear-gradient(110deg, #1d356d, #86396e);
+  background: linear-gradient(110deg, #2E1065, #9D2F62);
   border: none;
-  box-shadow: 0 4px 10px rgba(82, 54, 111, 0.12);
+  box-shadow: 0 4px 10px rgba(76, 29, 149, 0.12);
 }
 
 .people-primary-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 15px rgba(82, 54, 111, 0.2);
+  box-shadow: 0 6px 15px rgba(76, 29, 149, 0.2);
 }
 
 .people-primary-btn:disabled {
@@ -258,13 +258,13 @@
 }
 
 .people-secondary-btn {
-  color: #52366f;
-  background: #f7f4fa;
-  border: 1px solid #e8e1ee;
+  color: #4C1D95;
+  background: #F8F7FC;
+  border: 1px solid #EDE9FE;
 }
 
 .people-secondary-btn:hover {
-  background: #eee8f4;
+  background: #F8F7FC;
 }
 
 /* Search and filters */
@@ -285,14 +285,14 @@
   gap: 9px;
   padding: 0 12px;
   color: #8b8fa2;
-  background: #fbfafc;
+  background: #F8F7FC;
   border: 1px solid #eae8ef;
   border-radius: 9px;
 }
 
 .people-search:focus-within {
   border-color: #9a6b9a;
-  box-shadow: 0 0 0 3px rgba(134, 57, 110, 0.07);
+  box-shadow: 0 0 0 3px rgba(157, 47, 98, 0.07);
 }
 
 .people-search input {
@@ -301,7 +301,7 @@
   background: transparent;
   border: none;
   outline: none;
-  color: #34405b;
+  color: #2E1065;
   font-size: 12px;
 }
 
@@ -352,11 +352,11 @@
 }
 
 .people-table tbody tr:hover {
-  background: #fcfbfd;
+  background: #F8F7FC;
 }
 
 .people-id {
-  color: #52366f;
+  color: #4C1D95;
   font-weight: 700;
 }
 
@@ -367,7 +367,7 @@
 }
 
 .people-person strong {
-  color: #303b58;
+  color: #2E1065;
   font-size: 12px;
   font-weight: 650;
 }
@@ -377,8 +377,8 @@
   height: 31px;
   flex-shrink: 0;
   border-radius: 9px;
-  background: #f0eaf5;
-  color: #86396e;
+  background: #F8F7FC;
+  color: #9D2F62;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -445,7 +445,7 @@
 }
 
 .people-empty h3 {
-  color: #52366f;
+  color: #4C1D95;
   font-size: 14px;
   margin: 0 0 5px;
 }
@@ -478,8 +478,8 @@
 .people-import-icon {
   width: 43px;
   height: 43px;
-  color: #86396e;
-  background: #f5edf6;
+  color: #9D2F62;
+  background: #F8F7FC;
   border-radius: 11px;
   display: flex;
   align-items: center;
@@ -487,7 +487,7 @@
 }
 
 .people-import-info h3 {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 14px;
   margin: 0 0 5px;
 }
@@ -513,8 +513,8 @@
   gap: 8px;
   border: 1px dashed #b8a6c6;
   border-radius: 9px;
-  color: #52366f;
-  background: #fbf9fc;
+  color: #4C1D95;
+  background: #F8F7FC;
   font-size: 11px;
   font-weight: 650;
   cursor: pointer;
@@ -530,7 +530,7 @@
   align-items: center;
   gap: 8px;
   padding-top: 11px;
-  color: #52366f;
+  color: #4C1D95;
   font-size: 11px;
   border-top: 1px solid #f0edf3;
 }
@@ -550,7 +550,7 @@
 }
 
 .people-tools-intro h2 {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 18px;
   margin: 0 0 6px;
 }
@@ -583,16 +583,16 @@
 
 .people-tool-card:hover {
   transform: translateY(-2px);
-  border-color: #d8c7e1;
-  box-shadow: 0 9px 22px rgba(52, 38, 75, 0.07);
+  border-color: #C4B5FD;
+  box-shadow: 0 9px 22px rgba(46, 16, 101, 0.07);
 }
 
 .people-tool-icon {
   width: 48px;
   height: 48px;
   flex-shrink: 0;
-  color: #86396e;
-  background: #f4edf6;
+  color: #9D2F62;
+  background: #F8F7FC;
   border-radius: 13px;
   display: flex;
   align-items: center;
@@ -600,7 +600,7 @@
 }
 
 .people-tool-card h3 {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 14px;
   margin: 0 0 6px;
 }
@@ -625,7 +625,7 @@
 }
 
 .people-tool-heading h2 {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 19px;
   margin: 13px 0 6px;
 }
@@ -639,7 +639,7 @@
 .people-back-btn {
   border: none;
   background: transparent;
-  color: #86396e;
+  color: #9D2F62;
   padding: 0;
   font-size: 12px;
   font-weight: 700;
@@ -647,7 +647,7 @@
 }
 
 .people-back-btn:hover {
-  color: #1d356d;
+  color: #2E1065;
 }
 
 /* Bulk assignment and promotion */
@@ -683,8 +683,8 @@
   border: 1px solid #e8e5ed;
   border-radius: 8px;
   outline: none;
-  color: #34405b;
-  background: #fcfbfd;
+  color: #2E1065;
+  background: #F8F7FC;
   font-size: 12px;
 }
 
@@ -696,7 +696,7 @@
 }
 
 .people-bulk-submit span {
-  color: #86396e;
+  color: #9D2F62;
   font-size: 11px;
   font-weight: 700;
 }
@@ -719,7 +719,7 @@
 
 .people-email-box {
   padding: 19px;
-  background: #fcfbfd;
+  background: #F8F7FC;
   border: 1px solid #eeeaf2;
   border-radius: 12px;
 }
@@ -728,12 +728,12 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #86396e;
+  color: #9D2F62;
   margin-bottom: 19px;
 }
 
 .people-email-box-heading h3 {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 14px;
   margin: 0;
 }
@@ -756,7 +756,7 @@
   border: 1px solid #e8e5ed;
   border-radius: 8px;
   background: white;
-  color: #34405b;
+  color: #2E1065;
   outline: none;
   font-size: 12px;
 }
@@ -766,7 +766,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 12px;
-  background: #f2edf6;
+  background: #F8F7FC;
   border-radius: 8px;
   overflow-wrap: anywhere;
 }
@@ -777,7 +777,7 @@
 }
 
 .people-email-example strong {
-  color: #52366f;
+  color: #4C1D95;
   font-size: 12px;
 }
 
@@ -806,7 +806,7 @@
   inset: 0;
   z-index: 1200;
   padding: 20px;
-  background: rgba(20, 25, 48, 0.48);
+  background: rgba(33, 15, 69, 0.48);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -819,7 +819,7 @@
   overflow-y: auto;
   background: white;
   border-radius: 17px;
-  box-shadow: 0 20px 60px rgba(20, 25, 48, 0.2);
+  box-shadow: 0 20px 60px rgba(33, 15, 69, 0.2);
 }
 
 .people-modal-header {
@@ -840,8 +840,8 @@
   top: 0;
   width: 39px;
   height: 39px;
-  color: #86396e;
-  background: #f4edf6;
+  color: #9D2F62;
+  background: #F8F7FC;
   border-radius: 11px;
   display: flex;
   align-items: center;
@@ -849,7 +849,7 @@
 }
 
 .people-modal-header h2 {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 18px;
   margin: 1px 0 5px;
 }
@@ -903,8 +903,8 @@
   padding: 0 11px;
   border: 1px solid #e8e5ed;
   border-radius: 8px;
-  background: #fcfbfd;
-  color: #34405b;
+  background: #F8F7FC;
+  color: #2E1065;
   outline: none;
   font-size: 12px;
 }
@@ -912,7 +912,7 @@
 .people-form-grid input:focus,
 .people-form-grid select:focus {
   border-color: #a77da8;
-  box-shadow: 0 0 0 3px rgba(134, 57, 110, 0.07);
+  box-shadow: 0 0 0 3px rgba(157, 47, 98, 0.07);
 }
 
 .people-form-note {
@@ -922,7 +922,7 @@
   padding: 11px;
   margin-top: 17px;
   border-radius: 8px;
-  background: #f8f4fa;
+  background: #F8F7FC;
   color: #765b82;
   font-size: 10px;
   line-height: 1.5;

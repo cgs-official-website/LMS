@@ -46,8 +46,8 @@ const DEFAULT_PREFERENCES = {
   supportTicketUpdates: true,
   systemAnnouncements: true,
   emailNotifications: true,
-  primaryColor: "#1D356D",
-  secondaryColor: "#86396E",
+  primaryColor: "#2E1065",
+  secondaryColor: "#9D2F62",
   websiteUrl: "",
   description: "",
 };

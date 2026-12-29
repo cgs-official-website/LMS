@@ -33,7 +33,7 @@ import {
   Legend,
 } from "recharts";
 
-const COLORS = ["#52366F", "#C23E73", "#E7A34B", "#5A9B87"];
+const COLORS = ["#4C1D95", "#C23E73", "#E7A34B", "#5A9B87"];
 
 const percentage = (value) =>
   value === null || value === undefined ? "—" : `${value}%`;
@@ -429,7 +429,7 @@ export default function Reports() {
                     <Bar
                       dataKey="progress"
                       name="Learning progress"
-                      fill="#52366F"
+                      fill="#4C1D95"
                       radius={[5, 5, 0, 0]}
                     />
 

@@ -296,7 +296,7 @@ export default function Analytics() {
                   <Bar
                     dataKey="averagePerformance"
                     name="Average Performance"
-                    fill="#52366F"
+                    fill="#4C1D95"
                     radius={[6, 6, 0, 0]}
                   />
                 </BarChart>

@@ -7,8 +7,8 @@
   width: 100%;
   min-height: 100%;
   padding: 26px;
-  background: #f7f5fa;
-  color: #26324b;
+  background: #F8F7FC;
+  color: #2E1065;
   font-family: "Inter", sans-serif;
 }
 
@@ -30,7 +30,7 @@
   align-items: center;
   gap: 7px;
   margin-bottom: 8px;
-  color: #86396e;
+  color: #9D2F62;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.2px;
@@ -38,7 +38,7 @@
 
 .ias-header h1 {
   margin: 0;
-  color: #1d356d;
+  color: #2E1065;
   font-family: "Playfair Display", serif;
   font-size: 30px;
   font-weight: 700;
@@ -57,8 +57,8 @@
   width: 53px;
   height: 53px;
   border-radius: 15px;
-  background: #eee8f6;
-  color: #52366f;
+  background: #F8F7FC;
+  color: #4C1D95;
 }
 
 /* ALERTS */
@@ -101,10 +101,10 @@
   position: sticky;
   top: 20px;
   padding: 15px;
-  border: 1px solid #e9e3f0;
+  border: 1px solid #EDE9FE;
   border-radius: 14px;
   background: #fff;
-  box-shadow: 0 3px 14px rgba(29, 53, 109, 0.04);
+  box-shadow: 0 3px 14px rgba(46, 16, 101, 0.04);
 }
 
 .ias-sidebar-title {
@@ -135,18 +135,18 @@
 }
 
 .ias-nav-item:hover {
-  background: #f5f0fa;
-  color: #52366f;
+  background: #F8F7FC;
+  color: #4C1D95;
 }
 
 .ias-nav-item.active {
   background: linear-gradient(
     110deg,
-    #1d356d,
-    #52366f
+    #2E1065,
+    #4C1D95
   );
   color: #fff;
-  box-shadow: 0 5px 13px rgba(82, 54, 111, 0.17);
+  box-shadow: 0 5px 13px rgba(76, 29, 149, 0.17);
 }
 
 .ias-sidebar-footer {
@@ -155,8 +155,8 @@
   gap: 10px;
   padding: 14px 9px 5px;
   margin-top: 16px;
-  border-top: 1px solid #eee9f2;
-  color: #86396e;
+  border-top: 1px solid #F8F7FC;
+  color: #9D2F62;
 }
 
 .ias-sidebar-footer strong,
@@ -165,7 +165,7 @@
 }
 
 .ias-sidebar-footer strong {
-  color: #52366f;
+  color: #4C1D95;
   font-size: 11px;
 }
 
@@ -202,13 +202,13 @@
   height: 45px;
   flex-shrink: 0;
   border-radius: 12px;
-  background: #eee8f6;
-  color: #52366f;
+  background: #F8F7FC;
+  color: #4C1D95;
 }
 
 .ias-section-heading h2 {
   margin: 0;
-  color: #1d356d;
+  color: #2E1065;
   font-size: 19px;
   font-weight: 750;
 }
@@ -227,7 +227,7 @@
   border: 1px solid #eae5ef;
   border-radius: 13px;
   background: #fff;
-  box-shadow: 0 3px 13px rgba(29, 53, 109, 0.035);
+  box-shadow: 0 3px 13px rgba(46, 16, 101, 0.035);
 }
 
 .ias-card-heading {
@@ -239,7 +239,7 @@
   align-items: center;
   gap: 9px;
   margin: 0;
-  color: #1d356d;
+  color: #2E1065;
   font-size: 15px;
   font-weight: 750;
 }
@@ -298,8 +298,8 @@
 .ias-field input:focus,
 .ias-field select:focus,
 .ias-field textarea:focus {
-  border-color: #86396e;
-  box-shadow: 0 0 0 3px rgba(134, 57, 110, 0.08);
+  border-color: #9D2F62;
+  box-shadow: 0 0 0 3px rgba(157, 47, 98, 0.08);
 }
 
 .ias-field input:disabled {
@@ -350,8 +350,8 @@
   border-radius: 8px;
   background: linear-gradient(
     120deg,
-    #52366f,
-    #86396e
+    #4C1D95,
+    #9D2F62
   );
   color: #fff;
   font-family: inherit;
@@ -364,10 +364,10 @@
 .ias-save-btn:hover {
   background: linear-gradient(
     120deg,
-    #1d356d,
-    #52366f
+    #2E1065,
+    #4C1D95
   );
-  box-shadow: 0 5px 13px rgba(82, 54, 111, 0.2);
+  box-shadow: 0 5px 13px rgba(76, 29, 149, 0.2);
   transform: translateY(-1px);
 }
 
@@ -383,7 +383,7 @@
   gap: 7px;
   padding: 10px 13px;
   border-radius: 8px;
-  background: #52366f;
+  background: #4C1D95;
   color: #fff;
   font-size: 11px;
   font-weight: 650;
@@ -419,7 +419,7 @@
 
 .ias-logo-card h3 {
   margin: 0;
-  color: #1d356d;
+  color: #2E1065;
   font-size: 14px;
 }
 
@@ -444,10 +444,10 @@
   width: 75px;
   height: 75px;
   overflow: hidden;
-  border: 1px dashed #d9d0e3;
+  border: 1px dashed #EDE9FE;
   border-radius: 12px;
-  background: #f8f5fa;
-  color: #86396e;
+  background: #F8F7FC;
+  color: #9D2F62;
 }
 
 .ias-logo-preview img {
@@ -474,7 +474,7 @@
 }
 
 .ias-toggle-info strong {
-  color: #34405b;
+  color: #2E1065;
   font-size: 12px;
   font-weight: 700;
 }
@@ -524,7 +524,7 @@
 }
 
 .ias-switch input:checked + .ias-switch-slider {
-  background: #86396e;
+  background: #9D2F62;
 }
 
 .ias-switch input:checked + .ias-switch-slider::before {
@@ -536,7 +536,7 @@
 .ias-divider {
   height: 1px;
   margin: 20px 0;
-  background: #eee9f2;
+  background: #F8F7FC;
 }
 
 /* INFO BOX */
@@ -547,10 +547,10 @@
   gap: 11px;
   padding: 13px;
   margin-top: 21px;
-  border: 1px solid #e5dcf0;
+  border: 1px solid #EDE9FE;
   border-radius: 9px;
-  background: #f8f4fc;
-  color: #52366f;
+  background: #F8F7FC;
+  color: #4C1D95;
 }
 
 .ias-info-box svg {
@@ -575,9 +575,9 @@
 
 .ias-color-card {
   padding: 15px;
-  border: 1px solid #eee9f2;
+  border: 1px solid #F8F7FC;
   border-radius: 10px;
-  background: #fcfbfd;
+  background: #F8F7FC;
 }
 
 .ias-color-input {
@@ -610,7 +610,7 @@
 .ias-brand-preview {
   margin-bottom: 22px;
   padding: 15px;
-  border: 1px solid #eee9f2;
+  border: 1px solid #F8F7FC;
   border-radius: 10px;
 }
 
@@ -697,7 +697,7 @@
   justify-content: center;
   gap: 12px;
   min-height: 300px;
-  color: #52366f;
+  color: #4C1D95;
   font-size: 13px;
 }
 
@@ -713,7 +713,7 @@
   padding: 9px 17px;
   border: none;
   border-radius: 8px;
-  background: #52366f;
+  background: #4C1D95;
   color: #fff;
   cursor: pointer;
 }
@@ -857,11 +857,11 @@
 }
 
 .ias-password-input button:hover {
-  color: #1d356d;
+  color: #2E1065;
 }
 
 .ias-password-input button:focus-visible {
-  outline: 2px solid #1d356d;
+  outline: 2px solid #2E1065;
   outline-offset: 2px;
   border-radius: 4px;
 }

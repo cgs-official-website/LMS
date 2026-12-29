@@ -8,7 +8,7 @@
   max-width: 1250px;
   margin: 0 auto;
   padding: 8px 4px 35px;
-  color: #0c113b;
+  color: #210F45;
   font-family: "Inter", sans-serif;
   box-sizing: border-box;
 }
@@ -30,7 +30,7 @@
 .teacher-profile-eyebrow {
   display: inline-block;
   margin-bottom: 8px;
-  color: #b52b7a;
+  color: #9D2F62;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.6px;
@@ -38,7 +38,7 @@
 
 .teacher-profile-header h1 {
   margin: 0;
-  color: #261f5c;
+  color: #2E1065;
   font-family: "Playfair Display", serif;
   font-size: 30px;
   font-weight: 700;
@@ -72,27 +72,27 @@
 
 .teacher-profile-edit-btn,
 .teacher-profile-save-btn {
-  border: 1px solid #b52b7a;
-  background: #b52b7a;
+  border: 1px solid #9D2F62;
+  background: #9D2F62;
   color: #ffffff;
-  box-shadow: 0 5px 13px rgba(181, 43, 122, 0.15);
+  box-shadow: 0 5px 13px rgba(157, 47, 98, 0.15);
 }
 
 .teacher-profile-edit-btn:hover,
 .teacher-profile-save-btn:hover {
-  background: #922064;
-  border-color: #922064;
+  background: #9D2F62;
+  border-color: #9D2F62;
   transform: translateY(-1px);
 }
 
 .teacher-profile-cancel-btn {
-  border: 1px solid #e6e1ed;
+  border: 1px solid #EDE9FE;
   background: #ffffff;
   color: #625b78;
 }
 
 .teacher-profile-cancel-btn:hover {
-  background: #f7f4fa;
+  background: #F8F7FC;
   border-color: #cfc5dc;
 }
 
@@ -115,12 +115,12 @@
   margin-bottom: 25px;
   padding: 27px 30px;
   overflow: hidden;
-  border: 1px solid #e9def2;
+  border: 1px solid #EDE9FE;
   border-radius: 17px;
   background: linear-gradient(
     115deg,
-    #eee5ff 0%,
-    #f7eafa 55%,
+    #F8F7FC 0%,
+    #F8F7FC 55%,
     #fff0f5 100%
   );
 }
@@ -132,7 +132,7 @@
   bottom: -100px;
   width: 260px;
   height: 260px;
-  border: 35px solid rgba(181, 43, 122, 0.045);
+  border: 35px solid rgba(157, 47, 98, 0.045);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -147,12 +147,12 @@
   height: 88px;
   border: 4px solid rgba(255, 255, 255, 0.9);
   border-radius: 50%;
-  background: linear-gradient(135deg, #52366f, #b52b7a);
+  background: linear-gradient(135deg, #4C1D95, #9D2F62);
   color: #ffffff;
   font-family: "Playfair Display", serif;
   font-size: 29px;
   font-weight: 700;
-  box-shadow: 0 6px 20px rgba(38, 31, 92, 0.15);
+  box-shadow: 0 6px 20px rgba(46, 16, 101, 0.15);
 }
 
 .teacher-profile-overview-info {
@@ -163,7 +163,7 @@
 
 .teacher-profile-overview-info h2 {
   margin: 0 0 8px;
-  color: #261f5c;
+  color: #2E1065;
   font-family: "Playfair Display", serif;
   font-size: 23px;
   font-weight: 700;
@@ -220,7 +220,7 @@
 }
 
 .teacher-profile-overview-id strong {
-  color: #52366f;
+  color: #4C1D95;
   font-size: 14px;
 }
 
@@ -229,15 +229,15 @@
 .teacher-profile-card {
   margin-bottom: 22px;
   padding: 25px 27px;
-  border: 1px solid #ece8f2;
+  border: 1px solid #EDE9FE;
   border-radius: 15px;
   background: #ffffff;
-  box-shadow: 0 4px 17px rgba(38, 31, 92, 0.035);
+  box-shadow: 0 4px 17px rgba(46, 16, 101, 0.035);
   transition: box-shadow 0.2s ease;
 }
 
 .teacher-profile-card:hover {
-  box-shadow: 0 7px 22px rgba(38, 31, 92, 0.06);
+  box-shadow: 0 7px 22px rgba(46, 16, 101, 0.06);
 }
 
 /* CARD HEADING */
@@ -248,7 +248,7 @@
   gap: 13px;
   margin-bottom: 25px;
   padding-bottom: 18px;
-  border-bottom: 1px solid #f0edf5;
+  border-bottom: 1px solid #F8F7FC;
 }
 
 .teacher-profile-section-icon {
@@ -258,18 +258,18 @@
   width: 43px;
   height: 43px;
   border-radius: 12px;
-  background: #f3eafa;
-  color: #7a3b8e;
+  background: #F8F7FC;
+  color: #5B21B6;
 }
 
 .teacher-profile-section-icon.professional {
   background: #faeaf2;
-  color: #b52b7a;
+  color: #9D2F62;
 }
 
 .teacher-profile-card-heading h3 {
   margin: 0 0 5px;
-  color: #261f5c;
+  color: #2E1065;
   font-family: "Playfair Display", serif;
   font-size: 17px;
   font-weight: 700;
@@ -315,8 +315,8 @@
   padding: 0 14px;
   border: 1px solid #e9e5ef;
   border-radius: 9px;
-  background: #faf9fc;
-  color: #30294d;
+  background: #F8F7FC;
+  color: #2E1065;
   font-family: "Inter", sans-serif;
   font-size: 12px;
   outline: none;
@@ -324,20 +324,20 @@
 }
 
 .teacher-profile-field input:disabled {
-  background: #faf9fc;
+  background: #F8F7FC;
   color: #5f5872;
   cursor: default;
   opacity: 1;
 }
 
 .teacher-profile-field input:not(:disabled) {
-  border-color: #d8c5e5;
+  border-color: #C4B5FD;
   background: #ffffff;
 }
 
 .teacher-profile-field input:not(:disabled):focus {
-  border-color: #b52b7a;
-  box-shadow: 0 0 0 3px rgba(181, 43, 122, 0.08);
+  border-color: #9D2F62;
+  box-shadow: 0 0 0 3px rgba(157, 47, 98, 0.08);
 }
 
 .teacher-profile-field input::placeholder {
@@ -352,7 +352,7 @@
 
 .teacher-profile-readonly svg {
   flex-shrink: 0;
-  color: #9a6ca9;
+  color: #6D28D9;
 }
 
 .teacher-profile-readonly span {
@@ -429,14 +429,14 @@
   gap: 12px;
   margin-top: 5px;
   padding: 15px 17px;
-  border: 1px solid #e9e1f2;
+  border: 1px solid #EDE9FE;
   border-radius: 10px;
-  background: #f8f5fc;
+  background: #F8F7FC;
 }
 
 .teacher-profile-note > div {
   flex-shrink: 0;
-  color: #8a5b9b;
+  color: #6D28D9;
 }
 
 .teacher-profile-note p {
@@ -460,7 +460,7 @@
 }
 
 .profile-loading-icon {
-  color: #b52b7a;
+  color: #9D2F62;
   animation: teacher-profile-spin 1s linear infinite;
 }
 
@@ -478,12 +478,12 @@
 }
 
 .teacher-profile-error-page > svg {
-  color: #b52b7a;
+  color: #9D2F62;
 }
 
 .teacher-profile-error-page h3 {
   margin: 15px 0 5px;
-  color: #261f5c;
+  color: #2E1065;
   font-family: "Playfair Display", serif;
 }
 
@@ -499,7 +499,7 @@
   padding: 11px 17px;
   border: none;
   border-radius: 9px;
-  background: #b52b7a;
+  background: #9D2F62;
   color: white;
   font-size: 12px;
   font-weight: 700;

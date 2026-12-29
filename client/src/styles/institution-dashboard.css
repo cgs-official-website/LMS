@@ -4,9 +4,9 @@
 ========================================== */
 
 .ia-dashboard {
-  --id-navy: #1D356D;
-  --id-purple: #52366F;
-  --id-berry: #86396E;
+  --id-navy: #2E1065;
+  --id-purple: #4C1D95;
+  --id-berry: #9D2F62;
   --id-pink: #C23E73;
   --id-border: #EAE5EF;
   --id-muted: #858195;
@@ -33,9 +33,9 @@
   align-items: center;
   justify-content: space-between;
   padding: 32px 38px;
-  border: 1px solid #eee1ee;
+  border: 1px solid #EDE9FE;
   border-radius: 20px;
-  background: linear-gradient(110deg, #EEE8F7 0%, #F7EAF2 58%, #F9E9EF 100%);
+  background: linear-gradient(110deg, #F8F7FC 0%, #F7EAF2 58%, #F9E9EF 100%);
 }
 
 .id-welcome-content {
@@ -126,11 +126,11 @@
   width: 160px;
   height: 160px;
   place-items: center;
-  border: 1px solid rgba(82,54,111,.13);
+  border: 1px solid rgba(76, 29, 149,.13);
   border-radius: 50%;
   background: rgba(255,255,255,.55);
   color: var(--id-purple);
-  box-shadow: 0 15px 35px rgba(82,54,111,.08);
+  box-shadow: 0 15px 35px rgba(76, 29, 149,.08);
 }
 
 .id-art-circle svg:last-child {
@@ -153,7 +153,7 @@
   place-items: center;
   border-radius: 12px;
   background: white;
-  box-shadow: 0 8px 22px rgba(82,54,111,.12);
+  box-shadow: 0 8px 22px rgba(76, 29, 149,.12);
 }
 
 .bubble-one {
@@ -214,7 +214,7 @@
 }
 
 .id-refresh:hover {
-  background: #F5F0F7;
+  background: #F8F7FC;
 }
 
 /* STAT CARDS */
@@ -235,7 +235,7 @@
   border: 1px solid var(--id-border);
   border-radius: 15px;
   background: white;
-  box-shadow: 0 4px 15px rgba(29,53,109,.035);
+  box-shadow: 0 4px 15px rgba(46, 16, 101,.035);
   text-decoration: none;
   transition: .22s ease;
 }
@@ -243,7 +243,7 @@
 .id-stat-card:hover {
   transform: translateY(-3px);
   border-color: #E3C9DC;
-  box-shadow: 0 10px 24px rgba(134,57,110,.10);
+  box-shadow: 0 10px 24px rgba(157, 47, 98,.10);
 }
 
 .id-stat-icon {
@@ -256,17 +256,17 @@
 }
 
 .id-stat-icon.purple {
-  color: #65417D;
-  background: #F0E9F6;
+  color: #4C1D95;
+  background: #F8F7FC;
 }
 
 .id-stat-icon.blue {
-  color: #31558F;
-  background: #E9EFF9;
+  color: #4C1D95;
+  background: #F8F7FC;
 }
 
 .id-stat-icon.pink {
-  color: #B83E79;
+  color: #C23E73;
   background: #FBEAF1;
 }
 
@@ -359,7 +359,7 @@
   border: 1px solid var(--id-border);
   border-radius: 15px;
   background: white;
-  box-shadow: 0 4px 16px rgba(29,53,109,.035);
+  box-shadow: 0 4px 16px rgba(46, 16, 101,.035);
 }
 
 .id-panel-heading {
@@ -493,7 +493,7 @@
 }
 
 .id-progress-legend i.completed {
-  background: #1D356D;
+  background: #2E1065;
 }
 
 .id-progress-legend i.progress {
@@ -501,7 +501,7 @@
 }
 
 .id-progress-legend i.not-started {
-  background: #E9E3EF;
+  background: #EDE9FE;
 }
 
 .id-progress-legend span {
@@ -609,12 +609,12 @@
 }
 
 .id-upcoming-icon.assignment {
-  color: #68447F;
-  background: #F0E9F6;
+  color: #4C1D95;
+  background: #F8F7FC;
 }
 
 .id-upcoming-icon.live {
-  color: #B83E79;
+  color: #C23E73;
   background: #FBEAF1;
 }
 
@@ -726,7 +726,7 @@
 }
 
 .id-activity-dot.lesson {
-  background: #31558F;
+  background: #4C1D95;
 }
 
 .id-activity-dot.assignment {
@@ -789,7 +789,7 @@
   flex-shrink: 0;
   place-items: center;
   border-radius: 9px;
-  background: #F0E9F6;
+  background: #F8F7FC;
   color: var(--id-purple);
 }
 
@@ -842,7 +842,7 @@
   overflow: hidden;
   place-items: center;
   border-radius: 13px;
-  background: #F0E9F6;
+  background: #F8F7FC;
   color: var(--id-purple);
 }
 
@@ -891,7 +891,7 @@
 }
 
 .id-institution-info > a:hover {
-  background: #F7F1F7;
+  background: #F8F7FC;
 }
 
 /* LOADING / ERROR */

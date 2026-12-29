@@ -1,6 +1,6 @@
 .teacher-analytics {
   padding: 30px;
-  color: #28243d;
+  color: #2E1065;
 }
 
 .analytics-heading {
@@ -8,7 +8,7 @@
 }
 
 .analytics-eyebrow {
-  color: #86396e;
+  color: #9D2F62;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -41,8 +41,8 @@
   background: white;
   padding: 20px;
   border-radius: 13px;
-  border: 1px solid #eeeaf3;
-  box-shadow: 0 4px 15px rgba(40, 30, 70, 0.04);
+  border: 1px solid #F8F7FC;
+  box-shadow: 0 4px 15px rgba(46, 16, 101, 0.04);
 }
 
 .analytics-icon {
@@ -55,18 +55,18 @@
 }
 
 .analytics-icon.purple {
-  background: #f0eafa;
-  color: #52366f;
+  background: #F8F7FC;
+  color: #4C1D95;
 }
 
 .analytics-icon.blue {
-  background: #eaf4fb;
-  color: #4185a8;
+  background: #F8F7FC;
+  color: #5B21B6;
 }
 
 .analytics-icon.pink {
   background: #fceaf2;
-  color: #c23e73;
+  color: #C23E73;
 }
 
 .analytics-icon.orange {
@@ -91,11 +91,11 @@
 
 .analytics-section {
   background: white;
-  border: 1px solid #eeeaf3;
+  border: 1px solid #F8F7FC;
   border-radius: 14px;
   padding: 24px;
   margin-bottom: 22px;
-  box-shadow: 0 4px 15px rgba(40, 30, 70, 0.04);
+  box-shadow: 0 4px 15px rgba(46, 16, 101, 0.04);
 }
 
 .analytics-section-heading {
@@ -116,7 +116,7 @@
 
 .performance-box {
   padding: 20px;
-  background: #faf9fc;
+  background: #F8F7FC;
   border-radius: 12px;
 }
 
@@ -132,19 +132,19 @@
 
 .performance-track {
   height: 7px;
-  background: #e9e4ef;
+  background: #EDE9FE;
   border-radius: 10px;
   overflow: hidden;
 }
 
 .performance-track div {
   height: 100%;
-  background: #52366f;
+  background: #4C1D95;
   border-radius: 10px;
 }
 
 .assessment-track div {
-  background: #c23e73;
+  background: #C23E73;
 }
 
 .overall-track div {
@@ -161,7 +161,7 @@
 .attendance-percentage {
   font-size: 40px;
   font-weight: 700;
-  color: #52366f;
+  color: #4C1D95;
 }
 
 .attendance-details {
@@ -187,7 +187,7 @@
 }
 
 .absent-dot {
-  background: #c23e73;
+  background: #C23E73;
 }
 
 .analytics-chart {
@@ -216,7 +216,7 @@
 .subject-performance-table th {
   color: #858296;
   font-weight: 600;
-  background: #faf9fc;
+  background: #F8F7FC;
 }
 
 .subject-performance-table td small {
@@ -243,7 +243,7 @@
 }
 
 .analytics-error h3 {
-  color: #28243d;
+  color: #2E1065;
 }
 
 .analytics-spinner {

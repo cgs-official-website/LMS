@@ -247,21 +247,21 @@ export default function Dashboard() {
   const pendingCount = requests.filter((r) => r.status === "Pending").length;
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh", fontFamily: "system-ui, sans-serif", background: "#f8fafc", color: "#0f172a" }}>
+    <div style={{ display: "flex", minHeight: "100vh", fontFamily: "system-ui, sans-serif", background: "#F8F7FC", color: "#210F45" }}>
       {/* Collapsible Orange & White Sidebar */}
       <aside
         style={{
           width: collapsed ? 76 : 250,
           transition: "width 0.2s",
           background: "#fff",
-          borderRight: "1px solid #e2e8f0",
+          borderRight: "1px solid #EDE9FE",
           display: "flex",
           flexDirection: "column"
         }}
       >
         <div
           style={{
-            background: "#f27d26",
+            background: "#C23E73",
             color: "#fff",
             padding: "16px 14px",
             display: "flex",
@@ -303,7 +303,7 @@ export default function Dashboard() {
                   borderRadius: 10,
                   border: "none",
                   cursor: "pointer",
-                  background: active ? "#f27d26" : "transparent",
+                  background: active ? "#C23E73" : "transparent",
                   color: active ? "#fff" : "#334155",
                   fontWeight: active ? 700 : 500,
                   justifyContent: collapsed ? "center" : "flex-start"
@@ -316,8 +316,8 @@ export default function Dashboard() {
                 {!collapsed && item.id === "students" && pendingCount > 0 && (
                   <span
                     style={{
-                      background: active ? "#fff" : "#f27d26",
-                      color: active ? "#f27d26" : "#fff",
+                      background: active ? "#fff" : "#C23E73",
+                      color: active ? "#C23E73" : "#fff",
                       fontSize: 11,
                       fontWeight: 700,
                       padding: "2px 7px",
@@ -334,7 +334,7 @@ export default function Dashboard() {
 
         {/* Role Switcher */}
         {!collapsed && (
-          <div style={{ padding: 12, borderTop: "1px solid #e2e8f0" }}>
+          <div style={{ padding: 12, borderTop: "1px solid #EDE9FE" }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: "#64748b", marginBottom: 6 }}>
               SWITCH ROLE
             </div>
@@ -351,12 +351,12 @@ export default function Dashboard() {
                   style={{
                     padding: "6px 10px",
                     borderRadius: 8,
-                    border: "1px solid #f27d26",
+                    border: "1px solid #C23E73",
                     cursor: "pointer",
                     fontSize: 12,
                     fontWeight: 700,
                     background: role === r ? "#fff7ed" : "#fff",
-                    color: "#f27d26"
+                    color: "#C23E73"
                   }}
                 >
                   {r} {role === r ? "✓" : ""}
@@ -385,7 +385,7 @@ export default function Dashboard() {
           <button
             onClick={() => setShowCertModal(true)}
             style={{
-              background: "#0f172a",
+              background: "#210F45",
               color: "#fff",
               border: "none",
               padding: "9px 14px",
@@ -407,7 +407,7 @@ export default function Dashboard() {
             </div>
             <div style={cardStyle}>
               <div style={mutedStyle}>Pending Requests</div>
-              <div style={{ ...statStyle, color: "#f27d26" }}>{pendingCount}</div>
+              <div style={{ ...statStyle, color: "#C23E73" }}>{pendingCount}</div>
             </div>
             <div style={cardStyle}>
               <div style={mutedStyle}>Approval Messages</div>
@@ -445,7 +445,7 @@ export default function Dashboard() {
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(290px, 1fr))", gap: 18 }}>
               {filteredCourses.map((c) => (
-                <div key={c.id} style={{ background: "#fff", borderRadius: 12, overflow: "hidden", border: "1px solid #e2e8f0", display: "flex", flexDirection: "column" }}>
+                <div key={c.id} style={{ background: "#fff", borderRadius: 12, overflow: "hidden", border: "1px solid #EDE9FE", display: "flex", flexDirection: "column" }}>
                   <img src={c.image} alt={c.title} style={{ width: "100%", height: 150, objectFit: "cover" }} />
                   <div style={{ padding: 14, flex: 1, display: "flex", flexDirection: "column" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
@@ -458,7 +458,7 @@ export default function Dashboard() {
                     <div style={{ fontSize: 13, color: "#475569", marginBottom: 10 }}>
                       {c.instructor} • {c.institute}
                     </div>
-                    <div style={{ fontSize: 12, color: "#64748b", background: "#f8fafc", padding: 8, borderRadius: 8, marginBottom: 12 }}>
+                    <div style={{ fontSize: 12, color: "#64748b", background: "#F8F7FC", padding: 8, borderRadius: 8, marginBottom: 12 }}>
                       Starts: <b>{c.starts}</b> • Exam: <b>{c.examDate}</b>
                     </div>
                     <button
@@ -468,7 +468,7 @@ export default function Dashboard() {
                       }}
                       style={{
                         marginTop: "auto",
-                        background: "#f27d26",
+                        background: "#C23E73",
                         color: "#fff",
                         border: "none",
                         padding: "9px 12px",
@@ -494,7 +494,7 @@ export default function Dashboard() {
               <p style={mutedStyle}>No requests yet. Go to Courses → Preview & Join Course to send one.</p>
             ) : (
               requests.map((r) => (
-                <div key={r.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 0", borderBottom: "1px solid #e2e8f0" }}>
+                <div key={r.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 0", borderBottom: "1px solid #EDE9FE" }}>
                   <div>
                     <div style={{ fontWeight: 700 }}>{r.id} — {r.courseTitle}</div>
                     <div style={{ fontSize: 13, color: "#64748b" }}>
@@ -564,7 +564,7 @@ export default function Dashboard() {
               </label>
               {newCourse.certificateName && <div style={{ fontSize: 12, color: "#15803d" }}>Uploaded: {newCourse.certificateName}</div>}
 
-              <button type="submit" style={{ background: "#f27d26", color: "#fff", border: "none", padding: "11px 16px", borderRadius: 8, cursor: "pointer", fontWeight: 700 }}>
+              <button type="submit" style={{ background: "#C23E73", color: "#fff", border: "none", padding: "11px 16px", borderRadius: 8, cursor: "pointer", fontWeight: 700 }}>
                 Publish Course to Catalog
               </button>
             </div>
@@ -576,7 +576,7 @@ export default function Dashboard() {
           <div style={cardStyle}>
             <h3 style={{ marginTop: 0 }}>Approval Notifications from Super Admin</h3>
             {messages.map((m) => (
-              <div key={m.id} style={{ background: "#fff7ed", borderLeft: "4px solid #f27d26", padding: 12, marginBottom: 10, borderRadius: 8 }}>
+              <div key={m.id} style={{ background: "#fff7ed", borderLeft: "4px solid #C23E73", padding: 12, marginBottom: 10, borderRadius: 8 }}>
                 <div style={{ fontWeight: 700, fontSize: 13 }}>{m.from} • <span style={{ color: "#64748b", fontWeight: 400 }}>{m.time}</span></div>
                 <div style={{ marginTop: 4 }}>{m.text}</div>
               </div>
@@ -599,7 +599,7 @@ export default function Dashboard() {
               <button onClick={() => setPreviewCourse(null)} style={{ background: "none", border: "none", fontSize: 22, cursor: "pointer" }}>×</button>
             </div>
 
-            <div style={{ display: "flex", gap: 8, margin: "16px 0", borderBottom: "1px solid #e2e8f0", paddingBottom: 8 }}>
+            <div style={{ display: "flex", gap: 8, margin: "16px 0", borderBottom: "1px solid #EDE9FE", paddingBottom: 8 }}>
               {["summary", "outline", "books", "certificate"].map((t) => (
                 <button
                   key={t}
@@ -607,7 +607,7 @@ export default function Dashboard() {
                   style={{
                     border: "none",
                     background: previewTab === t ? "#fff7ed" : "transparent",
-                    color: previewTab === t ? "#f27d26" : "#475569",
+                    color: previewTab === t ? "#C23E73" : "#475569",
                     fontWeight: 700,
                     padding: "6px 12px",
                     borderRadius: 6,
@@ -641,12 +641,12 @@ export default function Dashboard() {
             )}
 
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 20 }}>
-              <button onClick={() => setPreviewCourse(null)} style={{ padding: "9px 14px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", cursor: "pointer" }}>
+              <button onClick={() => setPreviewCourse(null)} style={{ padding: "9px 14px", borderRadius: 8, border: "1px solid #C4B5FD", background: "#fff", cursor: "pointer" }}>
                 Close
               </button>
               <button
                 onClick={() => sendEnrollmentRequest(previewCourse)}
-                style={{ padding: "9px 16px", borderRadius: 8, border: "none", background: "#f27d26", color: "#fff", fontWeight: 700, cursor: "pointer" }}
+                style={{ padding: "9px 16px", borderRadius: 8, border: "none", background: "#C23E73", color: "#fff", fontWeight: 700, cursor: "pointer" }}
               >
                 Send Enrollment Request to Super Admin
               </button>
@@ -658,18 +658,18 @@ export default function Dashboard() {
       {/* PRINTABLE CERTIFICATE MODAL */}
       {showCertModal && (
         <div style={modalBackdropStyle}>
-          <div style={{ background: "#fff", borderRadius: 12, maxWidth: 640, width: "100%", padding: 30, textAlign: "center", border: "8px solid #f27d26" }}>
-            <h2 style={{ margin: "0 0 8px", color: "#f27d26" }}>EduHorizon LMS</h2>
+          <div style={{ background: "#fff", borderRadius: 12, maxWidth: 640, width: "100%", padding: 30, textAlign: "center", border: "8px solid #C23E73" }}>
+            <h2 style={{ margin: "0 0 8px", color: "#C23E73" }}>EduHorizon LMS</h2>
             <h3 style={{ margin: "0 0 18px", fontSize: 26 }}>Certificate of Completion</h3>
             <p style={{ color: "#475569" }}>This is to certify that</p>
             <div style={{ fontSize: 24, fontWeight: 800, margin: "8px 0" }}>S. Sribhuvaneswari</div>
             <p style={{ color: "#475569" }}>has successfully completed the online course</p>
             <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 24 }}>{courses[0]?.title}</div>
             <div style={{ display: "flex", justifyContent: "center", gap: 10 }}>
-              <button onClick={() => window.print()} style={{ background: "#f27d26", color: "#fff", border: "none", padding: "9px 16px", borderRadius: 8, cursor: "pointer", fontWeight: 700 }}>
+              <button onClick={() => window.print()} style={{ background: "#C23E73", color: "#fff", border: "none", padding: "9px 16px", borderRadius: 8, cursor: "pointer", fontWeight: 700 }}>
                 Print Certificate
               </button>
-              <button onClick={() => setShowCertModal(false)} style={{ background: "#e2e8f0", border: "none", padding: "9px 16px", borderRadius: 8, cursor: "pointer" }}>
+              <button onClick={() => setShowCertModal(false)} style={{ background: "#EDE9FE", border: "none", padding: "9px 16px", borderRadius: 8, cursor: "pointer" }}>
                 Close
               </button>
             </div>
@@ -680,9 +680,9 @@ export default function Dashboard() {
   );
 }
 
-const cardStyle = { background: "#fff", padding: 20, borderRadius: 12, border: "1px solid #e2e8f0" };
-const inputStyle = { padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14 };
+const cardStyle = { background: "#fff", padding: 20, borderRadius: 12, border: "1px solid #EDE9FE" };
+const inputStyle = { padding: "9px 12px", borderRadius: 8, border: "1px solid #C4B5FD", fontSize: 14 };
 const mutedStyle = { fontSize: 13, color: "#64748b" };
 const statStyle = { fontSize: 28, fontWeight: 800, marginTop: 4 };
-const uploadLabelStyle = { display: "flex", flexDirection: "column", gap: 6, fontSize: 13, background: "#f8fafc", padding: 10, borderRadius: 8, border: "1px dashed #cbd5e1" };
-const modalBackdropStyle = { position: "fixed", inset: 0, background: "rgba(15,23,42,0.5)", display: "grid", placeItems: "center", padding: 16, zIndex: 50 };
+const uploadLabelStyle = { display: "flex", flexDirection: "column", gap: 6, fontSize: 13, background: "#F8F7FC", padding: 10, borderRadius: 8, border: "1px dashed #C4B5FD" };
+const modalBackdropStyle = { position: "fixed", inset: 0, background: "rgba(33, 15, 69,0.5)", display: "grid", placeItems: "center", padding: 16, zIndex: 50 };

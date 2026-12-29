@@ -1,6 +1,6 @@
 .sc-page {
   padding: 28px;
-  color: #27345a;
+  color: #2E1065;
   min-height: 100%;
 }
 
@@ -16,7 +16,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #86396e;
+  color: #9D2F62;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.5px;
@@ -27,7 +27,7 @@
   margin: 0;
   font-size: 29px;
   font-weight: 750;
-  color: #1d356d;
+  color: #2E1065;
 }
 
 .sc-header p {
@@ -41,8 +41,8 @@
   align-items: center;
   gap: 8px;
   background: white;
-  color: #52366f;
-  border: 1px solid #e9e4ef;
+  color: #4C1D95;
+  border: 1px solid #EDE9FE;
   padding: 11px 16px;
   border-radius: 10px;
   cursor: pointer;
@@ -61,9 +61,9 @@
   gap: 14px;
   padding: 19px;
   background: white;
-  border: 1px solid #eeeaf3;
+  border: 1px solid #F8F7FC;
   border-radius: 14px;
-  box-shadow: 0 4px 16px rgba(35, 30, 70, 0.035);
+  box-shadow: 0 4px 16px rgba(46, 16, 101, 0.035);
 }
 
 .sc-stat-icon {
@@ -79,8 +79,8 @@
 }
 
 .sc-stat-icon.purple {
-  background: #f0eafa;
-  color: #75429a;
+  background: #F8F7FC;
+  color: #5B21B6;
 }
 
 .sc-stat-icon.green {
@@ -94,8 +94,8 @@
 }
 
 .sc-stat-icon.blue {
-  background: #e9efff;
-  color: #4164b2;
+  background: #F8F7FC;
+  color: #6D28D9;
 }
 
 .sc-stat span {
@@ -108,7 +108,7 @@
   display: block;
   margin-top: 5px;
   font-size: 23px;
-  color: #26365e;
+  color: #2E1065;
 }
 
 .sc-tabs {
@@ -116,7 +116,7 @@
   gap: 8px;
   padding: 7px;
   background: white;
-  border: 1px solid #eeeaf3;
+  border: 1px solid #F8F7FC;
   border-radius: 12px;
   margin-bottom: 25px;
   overflow-x: auto;
@@ -137,12 +137,12 @@
 }
 
 .sc-tabs button.active {
-  background: #1d356d;
+  background: #2E1065;
   color: white;
 }
 
 .sc-count {
-  background: #c23e73;
+  background: #C23E73;
   color: white;
   border-radius: 20px;
   padding: 2px 7px;
@@ -159,7 +159,7 @@
 .sc-market-intro h2,
 .sc-request-list h2,
 .sc-purchased h2 {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 20px;
   margin: 0 0 6px;
 }
@@ -174,7 +174,7 @@
 
 .sc-market-intro > span {
   font-size: 12px;
-  color: #86396e;
+  color: #9D2F62;
   font-weight: 700;
 }
 
@@ -222,7 +222,7 @@
 
 .sc-course-card {
   background: white;
-  border: 1px solid #eeeaf3;
+  border: 1px solid #F8F7FC;
   border-radius: 15px;
   overflow: hidden;
   transition: 0.2s ease;
@@ -230,11 +230,11 @@
 
 .sc-course-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 12px 25px rgba(40, 35, 75, 0.08);
+  box-shadow: 0 12px 25px rgba(46, 16, 101, 0.08);
 }
 
 .sc-course-card.selected {
-  border: 2px solid #86396e;
+  border: 2px solid #9D2F62;
 }
 
 .sc-course-image {
@@ -242,8 +242,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #e9e7f6, #f7e8f1);
-  color: #75429a;
+  background: linear-gradient(135deg, #F8F7FC, #f7e8f1);
+  color: #5B21B6;
   position: relative;
   overflow: hidden;
 }
@@ -260,7 +260,7 @@
   top: 12px;
   padding: 5px 10px;
   background: white;
-  color: #86396e;
+  color: #9D2F62;
   border-radius: 20px;
   font-size: 10px;
   font-weight: 700;
@@ -277,7 +277,7 @@
 }
 
 .sc-course-content h3 {
-  color: #26365e;
+  color: #2E1065;
   font-size: 16px;
   margin: 0 0 9px;
 }
@@ -297,7 +297,7 @@
 }
 
 .sc-course-footer strong {
-  color: #86396e;
+  color: #9D2F62;
   font-size: 16px;
 }
 
@@ -313,7 +313,7 @@
 
 .sc-select-btn {
   color: white;
-  background: #1d356d;
+  background: #2E1065;
 }
 
 .sc-selected-btn {
@@ -327,8 +327,8 @@
 .sc-request-panel {
   margin-top: 25px;
   background: white;
-  border: 1px solid #e8e2f0;
-  border-left: 4px solid #86396e;
+  border: 1px solid #EDE9FE;
+  border-left: 4px solid #9D2F62;
   padding: 22px;
   border-radius: 13px;
   display: grid;
@@ -340,7 +340,7 @@
   align-items: center;
   gap: 9px;
   margin: 0;
-  color: #1d356d;
+  color: #2E1065;
 }
 
 .sc-request-panel p {
@@ -361,7 +361,7 @@
   border: 1px solid #e6e2ed;
   border-radius: 8px;
   padding: 11px;
-  outline-color: #86396e;
+  outline-color: #9D2F62;
 }
 
 .sc-request-panel button {
@@ -369,7 +369,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #86396e;
+  background: #9D2F62;
   color: white;
   border: 0;
   border-radius: 9px;
@@ -381,7 +381,7 @@
 .sc-request-card,
 .sc-purchase-group {
   background: white;
-  border: 1px solid #eeeaf3;
+  border: 1px solid #F8F7FC;
   border-radius: 14px;
   padding: 20px;
   margin-top: 17px;
@@ -397,7 +397,7 @@
 
 .sc-request-top h3,
 .sc-purchase-heading h3 {
-  color: #26365e;
+  color: #2E1065;
   font-size: 15px;
   margin: 0 0 6px;
 }
@@ -421,8 +421,8 @@
 }
 
 .sc-status.quoted {
-  background: #eaf0ff;
-  color: #4164b2;
+  background: #F8F7FC;
+  color: #6D28D9;
 }
 
 .sc-status.paid {
@@ -446,14 +446,14 @@
   align-items: center;
   gap: 9px;
   padding: 10px;
-  background: #faf9fc;
+  background: #F8F7FC;
   border-radius: 8px;
 }
 
 .sc-request-courses span {
   flex: 1;
   font-size: 13px;
-  color: #414c70;
+  color: #4C1D95;
 }
 
 .sc-request-courses small {
@@ -521,8 +521,8 @@
   display: grid;
   place-items: center;
   border-radius: 12px;
-  background: #f0eafa;
-  color: #75429a;
+  background: #F8F7FC;
+  color: #5B21B6;
 }
 
 .sc-purchased-info {
@@ -531,7 +531,7 @@
 
 .sc-purchased-info h4 {
   margin: 0 0 4px;
-  color: #344065;
+  color: #2E1065;
   font-size: 14px;
 }
 
@@ -555,20 +555,20 @@
 
 .sc-progress-track {
   height: 6px;
-  background: #eeeaf3;
+  background: #F8F7FC;
   border-radius: 20px;
   overflow: hidden;
 }
 
 .sc-progress-track > div {
   height: 100%;
-  background: #86396e;
+  background: #9D2F62;
   border-radius: 20px;
 }
 
 .sc-configure-btn {
-  background: #f1eafa;
-  color: #75429a;
+  background: #F8F7FC;
+  color: #5B21B6;
   border: 0;
   padding: 10px 13px;
   border-radius: 8px;
@@ -581,7 +581,7 @@
   position: fixed;
   inset: 0;
   z-index: 999;
-  background: rgba(23, 28, 54, 0.55);
+  background: rgba(33, 15, 69, 0.55);
   display: grid;
   place-items: center;
   padding: 20px;
@@ -603,7 +603,7 @@
   position: absolute;
   top: 17px;
   right: 17px;
-  background: #f5f2f8;
+  background: #F8F7FC;
   color: #777;
   border: 0;
   width: 33px;
@@ -617,14 +617,14 @@
   height: 48px;
   display: grid;
   place-items: center;
-  color: #75429a;
-  background: #f0eafa;
+  color: #5B21B6;
+  background: #F8F7FC;
   border-radius: 13px;
   margin-bottom: 15px;
 }
 
 .sc-modal h2 {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 21px;
 }
 
@@ -636,7 +636,7 @@
 
 .sc-modal-course {
   font-weight: 700;
-  color: #86396e !important;
+  color: #9D2F62 !important;
 }
 
 .sc-modal-section {
@@ -648,7 +648,7 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: #344065;
+  color: #2E1065;
 }
 
 .sc-check-list {
@@ -658,7 +658,7 @@
   max-height: 150px;
   overflow-y: auto;
   padding: 12px;
-  background: #faf9fc;
+  background: #F8F7FC;
   border-radius: 9px;
 }
 
@@ -672,7 +672,7 @@
 
 .sc-check-list input,
 .sc-teacher-toggle input {
-  accent-color: #86396e;
+  accent-color: #9D2F62;
 }
 
 .sc-teacher-toggle {
@@ -688,8 +688,8 @@
   display: flex;
   gap: 9px;
   align-items: flex-start;
-  background: #f5f0fa;
-  color: #75429a;
+  background: #F8F7FC;
+  color: #5B21B6;
   padding: 13px;
   border-radius: 9px;
   font-size: 12px;
@@ -701,7 +701,7 @@
   width: 100%;
   margin-top: 18px;
   border: 0;
-  background: #1d356d;
+  background: #2E1065;
   color: white;
   padding: 13px;
   border-radius: 9px;
@@ -719,7 +719,7 @@
 }
 
 .sc-empty h3 {
-  color: #344065;
+  color: #2E1065;
   margin-bottom: 5px;
 }
 

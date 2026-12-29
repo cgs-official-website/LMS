@@ -1,5 +1,5 @@
 .teacher-course-page {
-  color: #283047;
+  color: #2E1065;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -12,12 +12,12 @@
   background: #fff;
   padding: 28px 32px;
   border-radius: 20px;
-  border: 1px solid #eeeaf3;
+  border: 1px solid #F8F7FC;
 }
 
 .course-page-heading span,
 .course-builder-heading span {
-  color: #86396e;
+  color: #9D2F62;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.5px;
@@ -26,7 +26,7 @@
 .course-page-heading h1 {
   margin: 8px 0;
   font-family: "Playfair Display", serif;
-  color: #1d356d;
+  color: #2E1065;
   font-size: 30px;
 }
 
@@ -41,7 +41,7 @@
   display: grid;
   place-items: center;
   color: white;
-  background: linear-gradient(135deg, #1d356d, #86396e);
+  background: linear-gradient(135deg, #2E1065, #9D2F62);
   border-radius: 18px;
 }
 
@@ -56,15 +56,15 @@
   background: white;
   padding: 25px;
   border-radius: 19px;
-  border: 1px solid #eeeaf3;
-  box-shadow: 0 8px 25px rgba(29, 53, 109, 0.04);
+  border: 1px solid #F8F7FC;
+  box-shadow: 0 8px 25px rgba(46, 16, 101, 0.04);
 }
 
 .course-panel h2 {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #1d356d;
+  color: #2E1065;
   margin: 0 0 22px;
   font-size: 19px;
 }
@@ -101,8 +101,8 @@
 .course-form textarea:focus,
 .course-form select:focus,
 .course-inline-form input:focus {
-  border-color: #86396e;
-  box-shadow: 0 0 0 3px rgba(134, 57, 110, 0.09);
+  border-color: #9D2F62;
+  box-shadow: 0 0 0 3px rgba(157, 47, 98, 0.09);
 }
 
 .course-primary-button,
@@ -125,7 +125,7 @@
 
 .course-primary-button {
   color: white;
-  background: linear-gradient(120deg, #1d356d, #86396e);
+  background: linear-gradient(120deg, #2E1065, #9D2F62);
   margin-top: 10px;
 }
 
@@ -141,8 +141,8 @@
 }
 
 .course-secondary-button {
-  color: #52366f;
-  background: #f4eff7;
+  color: #4C1D95;
+  background: #F8F7FC;
 }
 
 .course-delete-button {
@@ -156,8 +156,8 @@
 }
 
 .course-close-button {
-  color: #52366f;
-  background: #f4eff7;
+  color: #4C1D95;
+  background: #F8F7FC;
 }
 
 .course-list-item {
@@ -176,7 +176,7 @@
 }
 
 .course-list-item strong {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 14px;
 }
 
@@ -210,11 +210,11 @@
 }
 
 .course-empty svg {
-  color: #86396e;
+  color: #9D2F62;
 }
 
 .course-empty h3 {
-  color: #1d356d;
+  color: #2E1065;
   margin-bottom: 6px;
 }
 
@@ -259,8 +259,8 @@
   gap: 10px;
   padding: 16px;
   border: 0;
-  background: #faf8fc;
-  color: #1d356d;
+  background: #F8F7FC;
+  color: #2E1065;
   font-weight: 700;
   text-align: left;
   cursor: pointer;
@@ -281,7 +281,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #52366f;
+  color: #4C1D95;
   font-size: 15px;
   margin: 5px 0;
 }
@@ -310,13 +310,13 @@
   gap: 8px;
   border: 0;
   background: transparent;
-  color: #1d356d;
+  color: #2E1065;
   font-weight: 700;
   cursor: pointer;
 }
 
 .course-lesson-item a {
-  color: #86396e;
+  color: #9D2F62;
 }
 
 .course-lesson-item span {
@@ -326,7 +326,7 @@
 
 .course-material-form {
   padding: 18px;
-  background: #faf8fc;
+  background: #F8F7FC;
   border-radius: 12px;
 }
 
@@ -361,7 +361,7 @@
 .course-loading {
   padding: 40px;
   text-align: center;
-  color: #52366f;
+  color: #4C1D95;
 }
 
 @media (max-width: 900px) {
@@ -386,8 +386,8 @@
   }
 }
 .course-upload-info {
-  background: #f4eff7;
-  color: #52366f;
+  background: #F8F7FC;
+  color: #4C1D95;
   border-radius: 8px;
   padding: 10px 12px;
   font-size: 12px;
@@ -395,15 +395,15 @@
 }
 
 .course-form input[type="file"] {
-  background: #faf8fc;
+  background: #F8F7FC;
   border: 1px dashed #a58aaf;
   padding: 14px;
   cursor: pointer;
 }
 
 .course-form input[type="file"]:hover {
-  border-color: #86396e;
-  background: #f8f2fa;
+  border-color: #9D2F62;
+  background: #F8F7FC;
 }
 
 .course-primary-button:disabled {

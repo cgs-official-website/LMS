@@ -4,11 +4,11 @@
      MAIN PLATFORM COLOURS
   ================================= */
 
-  --primary-navy: #1D356D;
-  --primary-purple: #52366F;
-  --primary-berry: #86396E;
+  --primary-navy: #2E1065;
+  --primary-purple: #4C1D95;
+  --primary-berry: #9D2F62;
   --berry-pink: #C23E73;
-  --deep-berry: #843054;
+  --deep-berry: #9D2F62;
 
   --mint: #C4FFE6;
 
@@ -17,7 +17,7 @@
      STUDENT COLOURS
   ================================= */
 
-  --student-blue: #5A9CB5;
+  --student-blue: #6D28D9;
   --student-yellow: #FACE68;
   --student-orange: #FAAC68;
   --student-coral: #FA6868;
@@ -61,8 +61,8 @@
   --danger: #D94B4B;
   --danger-light: #FDECEC;
 
-  --info: #438BAA;
-  --info-light: #E8F4F8;
+  --info: #6D28D9;
+  --info-light: #F8F7FC;
 
 
   /* =================================
@@ -87,11 +87,11 @@
      SHADOWS
   ================================= */
 
-  --shadow-sm: 0 2px 8px rgba(29, 53, 109, 0.05);
+  --shadow-sm: 0 2px 8px rgba(46, 16, 101, 0.05);
 
-  --shadow-md: 0 5px 18px rgba(29, 53, 109, 0.08);
+  --shadow-md: 0 5px 18px rgba(46, 16, 101, 0.08);
 
-  --shadow-lg: 0 10px 30px rgba(29, 53, 109, 0.12);
+  --shadow-lg: 0 10px 30px rgba(46, 16, 101, 0.12);
 
 
   /* =================================

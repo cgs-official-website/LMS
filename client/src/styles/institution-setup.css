@@ -1,4 +1,4 @@
-.setup { --navy: #14276b; --pink: #b52a78; --line: #e4e1f0; --soft: #f6f4fc; color: var(--navy); }
+.setup { --navy: #2E1065; --pink: #9D2F62; --line: #EDE9FE; --soft: #F8F7FC; color: var(--navy); }
 .setup h1, .setup h2, .setup h3 { font-family: "Playfair Display", Georgia, serif; margin: 0; }
 .setup header p { margin: 6px 0 20px; color: #5c6680; }
 .setup-stats { display: flex; flex-wrap: wrap; margin: 0 0 24px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }

@@ -79,7 +79,7 @@ function RoleDashboard() {
             padding: "10px 22px",
             border: "none",
             borderRadius: "10px",
-            background: "#6930C3",
+            background: "#6D28D9",
             color: "#FFFFFF",
             fontWeight: 600,
             cursor: "pointer",
@@ -133,7 +133,7 @@ function RoleDashboard() {
           >
             {subCtx.scope === "INSTRUCTOR" ? (
               <>
-                <div style={{ padding: 14, borderRadius: 12, background: "#F8F7FC", border: "1px solid #E9E5F2" }}>
+                <div style={{ padding: 14, borderRadius: 12, background: "#F8F7FC", border: "1px solid #EDE9FE" }}>
                   <span style={{ fontSize: 12, color: "#64748B", display: "block" }}>Public Courses</span>
                   <strong style={{ fontSize: 20, color: "#210F45" }}>
                     {subCtx.usage?.courses ?? 0} / {subCtx.limits?.courses ?? 0}
@@ -142,7 +142,7 @@ function RoleDashboard() {
                     {subCtx.remaining?.courses ?? 0} courses remaining
                   </small>
                 </div>
-                <div style={{ padding: 14, borderRadius: 12, background: "#F8F7FC", border: "1px solid #E9E5F2" }}>
+                <div style={{ padding: 14, borderRadius: 12, background: "#F8F7FC", border: "1px solid #EDE9FE" }}>
                   <span style={{ fontSize: 12, color: "#64748B", display: "block" }}>Storage Used</span>
                   <strong style={{ fontSize: 20, color: "#210F45" }}>
                     {subCtx.usage?.storageGb ?? 0} / {subCtx.limits?.storageGb ?? 0} GB
@@ -154,7 +154,7 @@ function RoleDashboard() {
               </>
             ) : (
               <>
-                <div style={{ padding: 14, borderRadius: 12, background: "#F8F7FC", border: "1px solid #E9E5F2" }}>
+                <div style={{ padding: 14, borderRadius: 12, background: "#F8F7FC", border: "1px solid #EDE9FE" }}>
                   <span style={{ fontSize: 12, color: "#64748B", display: "block" }}>Institution Students</span>
                   <strong style={{ fontSize: 20, color: "#210F45" }}>
                     {subCtx.usage?.students ?? 0} / {subCtx.limits?.students ?? 0}
@@ -163,7 +163,7 @@ function RoleDashboard() {
                     {subCtx.remaining?.students ?? 0} remaining
                   </small>
                 </div>
-                <div style={{ padding: 14, borderRadius: 12, background: "#F8F7FC", border: "1px solid #E9E5F2" }}>
+                <div style={{ padding: 14, borderRadius: 12, background: "#F8F7FC", border: "1px solid #EDE9FE" }}>
                   <span style={{ fontSize: 12, color: "#64748B", display: "block" }}>Institution Courses</span>
                   <strong style={{ fontSize: 20, color: "#210F45" }}>
                     {subCtx.usage?.courses ?? 0} / {subCtx.limits?.courses ?? 0}
@@ -172,7 +172,7 @@ function RoleDashboard() {
                     {subCtx.remaining?.courses ?? 0} remaining
                   </small>
                 </div>
-                <div style={{ padding: 14, borderRadius: 12, background: "#F8F7FC", border: "1px solid #E9E5F2" }}>
+                <div style={{ padding: 14, borderRadius: 12, background: "#F8F7FC", border: "1px solid #EDE9FE" }}>
                   <span style={{ fontSize: 12, color: "#64748B", display: "block" }}>Storage Capacity</span>
                   <strong style={{ fontSize: 20, color: "#210F45" }}>
                     {subCtx.usage?.storageGb ?? 0} / {subCtx.limits?.storageGb ?? 0} GB
@@ -203,7 +203,7 @@ function RoleDashboard() {
                         borderRadius: 999,
                         fontSize: 12.5,
                         fontWeight: 600,
-                        background: enabled ? "#DCFCE7" : "#F1F5F9",
+                        background: enabled ? "#DCFCE7" : "#F8F7FC",
                         color: enabled ? "#166534" : "#64748B",
                       }}
                     >

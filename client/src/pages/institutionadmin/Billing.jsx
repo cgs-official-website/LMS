@@ -133,7 +133,7 @@ export default function Billing() {
           body {
             font-family: Arial, sans-serif;
             padding: 40px;
-            color: #26324b;
+            color: #2E1065;
           }
 
           .receipt {
@@ -145,7 +145,7 @@ export default function Billing() {
           }
 
           h1 {
-            color: #52366f;
+            color: #4C1D95;
             margin-bottom: 5px;
           }
 
@@ -164,7 +164,7 @@ export default function Billing() {
           .total {
             font-size: 23px;
             font-weight: bold;
-            color: #52366f;
+            color: #4C1D95;
             margin-top: 25px;
           }
 

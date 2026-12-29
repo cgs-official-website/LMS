@@ -17,11 +17,11 @@
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.5px;
-  color: #c23e73;
+  color: #C23E73;
 }
 
 .ir-header h1 {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 28px;
   margin: 7px 0;
 }
@@ -51,13 +51,13 @@
 
 .ir-refresh {
   background: white;
-  border: 1px solid #e8e3ef;
-  color: #52366f;
+  border: 1px solid #EDE9FE;
+  color: #4C1D95;
 }
 
 .ir-export {
-  background: #52366f;
-  border: 1px solid #52366f;
+  background: #4C1D95;
+  border: 1px solid #4C1D95;
   color: white;
 }
 
@@ -73,7 +73,7 @@
   align-items: center;
   gap: 12px;
   background: white;
-  border: 1px solid #eeeaf3;
+  border: 1px solid #F8F7FC;
   border-radius: 12px;
   padding: 13px;
   margin-bottom: 20px;
@@ -122,7 +122,7 @@
 }
 
 .ir-attention-filter input {
-  accent-color: #86396e;
+  accent-color: #9D2F62;
 }
 
 /* Tabs */
@@ -148,8 +148,8 @@
 }
 
 .ir-tabs button.active {
-  color: #52366f;
-  border-bottom-color: #c23e73;
+  color: #4C1D95;
+  border-bottom-color: #C23E73;
 }
 
 /* Statistics */
@@ -166,16 +166,16 @@
   align-items: center;
   gap: 14px;
   background: white;
-  border: 1px solid #eeeaf3;
+  border: 1px solid #F8F7FC;
   border-radius: 14px;
   padding: 19px;
-  box-shadow: 0 4px 15px rgba(40, 32, 67, 0.035);
+  box-shadow: 0 4px 15px rgba(46, 16, 101, 0.035);
   transition: 0.2s;
 }
 
 .ir-stat-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 20px rgba(40, 32, 67, 0.07);
+  box-shadow: 0 8px 20px rgba(46, 16, 101, 0.07);
 }
 
 .ir-stat-icon {
@@ -188,13 +188,13 @@
 }
 
 .ir-stat-icon.purple {
-  color: #52366f;
-  background: #f0eafa;
+  color: #4C1D95;
+  background: #F8F7FC;
 }
 
 .ir-stat-icon.blue {
-  color: #315c9d;
-  background: #eaf1fc;
+  color: #5B21B6;
+  background: #F8F7FC;
 }
 
 .ir-stat-icon.green {
@@ -216,7 +216,7 @@
 
 .ir-stat-card h2 {
   font-size: 23px;
-  color: #26324b;
+  color: #2E1065;
   margin: 5px 0;
 }
 
@@ -236,10 +236,10 @@
 
 .ir-card {
   background: white;
-  border: 1px solid #eeeaf3;
+  border: 1px solid #F8F7FC;
   border-radius: 14px;
   padding: 21px;
-  box-shadow: 0 4px 15px rgba(40, 32, 67, 0.025);
+  box-shadow: 0 4px 15px rgba(46, 16, 101, 0.025);
 }
 
 .ir-chart-card {
@@ -255,7 +255,7 @@
 }
 
 .ir-card-heading h2 {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 16px;
   margin: 0 0 5px;
 }
@@ -267,7 +267,7 @@
 }
 
 .ir-card-heading > svg {
-  color: #86396e;
+  color: #9D2F62;
 }
 
 /* Learner status */
@@ -299,7 +299,7 @@
 }
 
 .attention-dot {
-  background: #c23e73;
+  background: #C23E73;
 }
 
 /* Attention list */
@@ -327,8 +327,8 @@
   min-width: 36px;
   display: grid;
   place-items: center;
-  background: #f0eafa;
-  color: #52366f;
+  background: #F8F7FC;
+  color: #4C1D95;
   border-radius: 50%;
   font-weight: 750;
   font-size: 13px;
@@ -384,7 +384,7 @@
 .ir-table th {
   text-align: left;
   padding: 14px;
-  background: #f8f6fb;
+  background: #F8F7FC;
   color: #77768a;
   font-size: 10px;
   white-space: nowrap;
@@ -409,7 +409,7 @@
 }
 
 .ir-progress-value {
-  color: #52366f;
+  color: #4C1D95;
   font-weight: 750;
 }
 
@@ -441,7 +441,7 @@
 }
 
 .ir-class-card {
-  border: 1px solid #eeeaf3;
+  border: 1px solid #F8F7FC;
   border-radius: 12px;
   padding: 17px;
 }
@@ -459,8 +459,8 @@
   display: grid;
   place-items: center;
   border-radius: 10px;
-  color: #52366f;
-  background: #f0eafa;
+  color: #4C1D95;
+  background: #F8F7FC;
 }
 
 .ir-class-card-header h3 {
@@ -490,7 +490,7 @@
 }
 
 .ir-metric strong {
-  color: #52366f;
+  color: #4C1D95;
   font-size: 11px;
 }
 
@@ -503,12 +503,12 @@
 
 .ir-progress-track > div {
   height: 100%;
-  background: #52366f;
+  background: #4C1D95;
   border-radius: inherit;
 }
 
 .ir-progress-track.attendance > div {
-  background: #c23e73;
+  background: #C23E73;
 }
 
 .ir-progress-track.assessment > div {
@@ -529,12 +529,12 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  background: #f4f0f9;
-  border: 1px solid #e9e0f0;
+  background: #F8F7FC;
+  border: 1px solid #EDE9FE;
   padding: 15px;
   border-radius: 11px;
   margin-top: 20px;
-  color: #754b8d;
+  color: #5B21B6;
 }
 
 .ir-footer-note p {
@@ -553,7 +553,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  color: #52366f;
+  color: #4C1D95;
 }
 
 .ir-spin {
@@ -575,7 +575,7 @@
 
 .ir-error button {
   border: none;
-  background: #52366f;
+  background: #4C1D95;
   color: white;
   padding: 9px 15px;
   border-radius: 7px;

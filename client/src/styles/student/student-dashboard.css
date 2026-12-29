@@ -6,7 +6,7 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-  color: var(--text-primary, #26344d);
+  color: var(--text-primary, #2E1065);
 }
 
 .student-dashboard-loading {
@@ -22,8 +22,8 @@
 .student-dashboard-spinner {
   width: 34px;
   height: 34px;
-  border: 3px solid #e5dff0;
-  border-top-color: #86396e;
+  border: 3px solid #EDE9FE;
+  border-top-color: #9D2F62;
   border-radius: 50%;
   animation: studentDashSpin .8s linear infinite;
 }
@@ -48,8 +48,8 @@
   padding: 25px 34px;
   overflow: hidden;
   border-radius: 18px;
-  background: linear-gradient(110deg, #eee5ff, #f7eafa);
-  border: 1px solid #eee5f3;
+  background: linear-gradient(110deg, #F8F7FC, #F8F7FC);
+  border: 1px solid #EDE9FE;
   box-sizing: border-box;
 }
 
@@ -63,7 +63,7 @@
 .student-dash-eyebrow {
   display: inline-block;
   margin-bottom: 10px;
-  color: #873d91;
+  color: #5B21B6;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.5px;
@@ -71,7 +71,7 @@
 
 .student-dash-welcome h1 {
   margin: 0;
-  color: #1d356d;
+  color: #2E1065;
   font-family: var(--font-heading, "Playfair Display", serif);
   font-size: clamp(23px, 2.5vw, 32px);
 }
@@ -150,7 +150,7 @@
 .student-dash-alert button {
   border: 0;
   background: transparent;
-  color: #86396e;
+  color: #9D2F62;
   font-weight: 700;
   cursor: pointer;
 }
@@ -174,7 +174,7 @@
   border: 1px solid #edf0f3;
   border-radius: 15px;
   background: white;
-  box-shadow: 0 4px 16px rgba(30, 53, 82, .045);
+  box-shadow: 0 4px 16px rgba(46, 16, 101, .045);
 }
 
 .student-dash-stat-icon {
@@ -187,18 +187,18 @@
 }
 
 .student-dash-stat.blue .student-dash-stat-icon {
-  background: #eeeafa;
-  color: #52366f;
+  background: #F8F7FC;
+  color: #4C1D95;
 }
 
 .student-dash-stat.yellow .student-dash-stat-icon {
   background: #f7eaf2;
-  color: #86396e;
+  color: #9D2F62;
 }
 
 .student-dash-stat.orange .student-dash-stat-icon {
   background: #fcecf3;
-  color: #c23e73;
+  color: #C23E73;
 }
 
 .student-dash-stat.coral .student-dash-stat-icon {
@@ -220,7 +220,7 @@
 }
 
 .student-dash-stat-copy strong {
-  color: #253b59;
+  color: #2E1065;
   font-size: 25px;
   line-height: 1.1;
 }
@@ -254,7 +254,7 @@
   border: 1px solid #edf0f3;
   border-radius: 15px;
   background: white;
-  box-shadow: 0 4px 16px rgba(30, 53, 82, .035);
+  box-shadow: 0 4px 16px rgba(46, 16, 101, .035);
 }
 
 .student-dash-section-heading {
@@ -267,7 +267,7 @@
 
 .student-dash-section-heading h2 {
   margin: 0;
-  color: #253b59;
+  color: #2E1065;
   font-family: var(--font-heading, "Playfair Display", serif);
   font-size: 19px;
 }
@@ -283,7 +283,7 @@
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
-  color: #86396e;
+  color: #9D2F62;
   font-size: 11px;
   font-weight: 700;
   text-decoration: none;
@@ -309,7 +309,7 @@
   place-items: center;
   border-radius: 50%;
   background: conic-gradient(
-    #86396e var(--progress),
+    #9D2F62 var(--progress),
     #eeeaf2 var(--progress)
   );
   position: relative;
@@ -333,7 +333,7 @@
 }
 
 .student-dash-progress-ring strong {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 26px;
 }
 
@@ -359,7 +359,7 @@
 
 .student-dash-progress-details > div strong {
   margin-left: auto;
-  color: #253b59;
+  color: #2E1065;
 }
 
 .student-dash-dot {
@@ -369,11 +369,11 @@
 }
 
 .student-dash-dot.completed {
-  background: #86396e;
+  background: #9D2F62;
 }
 
 .student-dash-dot.remaining {
-  background: #c23e73;
+  background: #C23E73;
 }
 
 .student-dash-progress-details p {
@@ -394,7 +394,7 @@
 }
 
 .student-dash-attendance-value strong {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 31px;
 }
 
@@ -415,7 +415,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #86396e, #c23e73);
+  background: linear-gradient(90deg, #9D2F62, #C23E73);
 }
 
 .student-dash-attendance-counts {
@@ -436,7 +436,7 @@
 }
 
 .student-dash-attendance-counts strong {
-  color: #354a64;
+  color: #2E1065;
   font-size: 17px;
 }
 
@@ -465,7 +465,7 @@
 
 .student-dash-activity:hover,
 .student-dash-lesson:hover {
-  background: #f8f4fa;
+  background: #F8F7FC;
 }
 
 .student-dash-activity-icon,
@@ -476,13 +476,13 @@
   display: grid;
   place-items: center;
   border-radius: 10px;
-  background: #f2eaf5;
-  color: #86396e;
+  background: #F8F7FC;
+  color: #9D2F62;
 }
 
 .student-dash-activity-icon.examination {
   background: #f7eaf2;
-  color: #c23e73;
+  color: #C23E73;
 }
 
 .student-dash-activity-icon.live-class {
@@ -502,7 +502,7 @@
 .student-dash-activity-copy strong,
 .student-dash-lesson strong {
   overflow: hidden;
-  color: #354a64;
+  color: #2E1065;
   font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -543,7 +543,7 @@
 .student-dash-empty {
   padding: 24px 12px;
   border-radius: 10px;
-  background: #f8f5fa;
+  background: #F8F7FC;
   color: #98a2ae;
   font-size: 11px;
   line-height: 1.6;
@@ -577,13 +577,13 @@
   place-items: center;
   flex-shrink: 0;
   border-radius: 11px;
-  background: #f2eaf5;
-  color: #86396e;
+  background: #F8F7FC;
+  color: #9D2F62;
 }
 
 .student-dash-course-card h3 {
   margin: 0 0 5px;
-  color: #354a64;
+  color: #2E1065;
   font-size: 12px;
 }
 
@@ -621,10 +621,10 @@
   align-items: center;
   gap: 10px;
   padding: 14px;
-  border: 1px solid #e9eff2;
+  border: 1px solid #F8F7FC;
   border-radius: 11px;
   background: white;
-  color: #52366f;
+  color: #4C1D95;
   font: inherit;
   font-size: 11px;
   font-weight: 600;
@@ -636,9 +636,9 @@
 
 .student-dash-quick-grid a:hover,
 .student-dash-quick-grid button:hover {
-  border-color: #d9c5e8;
-  background: #f8f3fa;
-  color: #c23e73;
+  border-color: #EDE9FE;
+  background: #F8F7FC;
+  color: #C23E73;
   transform: translateY(-1px);
 }
 
@@ -650,7 +650,7 @@
 .student-dash-quick-grid a > svg:first-child,
 .student-dash-quick-grid button > svg:first-child {
   flex-shrink: 0;
-  color: #86396e;
+  color: #9D2F62;
 }
 
 .student-dash-quick-grid a > svg:last-child {
@@ -770,5 +770,51 @@
 
   .student-dash-activity small {
     margin-left: 48px;
+  }
+}
+/* Banner matched to institution admin */
+.student-dash-welcome {
+  position: relative;
+  min-height: 300px;
+  height: auto;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid #eadce9;
+  background: linear-gradient(110deg, #F8F7FC 0%, #f8eaf1 52%, #EDE9FE 100%);
+}
+.student-dash-welcome .student-dash-welcome-content {
+  position: relative;
+  z-index: 2;
+  width: 52%;
+  padding: 30px 38px;
+}
+.student-dash-welcome .student-dash-welcome-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 53%;
+  height: 100%;
+  opacity: 1;
+  border-radius: 0;
+  background: transparent;
+}
+.student-dash-welcome .student-dash-welcome-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.35) 12%, black 35%);
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.35) 12%, black 35%);
+}
+@media (max-width: 700px) {
+  .student-dash-welcome { min-height: 390px; align-items: flex-start; }
+  .student-dash-welcome .student-dash-welcome-content { width: 100%; padding: 25px 20px; }
+  .student-dash-welcome .student-dash-welcome-art { top: auto; width: 100%; height: 44%; }
+  .student-dash-welcome .student-dash-welcome-art img {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 35%);
+    mask-image: linear-gradient(to bottom, transparent 0%, black 35%);
   }
 }

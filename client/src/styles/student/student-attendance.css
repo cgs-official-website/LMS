@@ -18,7 +18,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  box-shadow: 0 5px 18px rgba(29, 53, 109, 0.04);
+  box-shadow: 0 5px 18px rgba(46, 16, 101, 0.04);
 }
 
 .attendance-summary-icon {
@@ -27,8 +27,8 @@
   display: grid;
   place-items: center;
   border-radius: 12px;
-  color: #52366f;
-  background: #f1edf7;
+  color: #4C1D95;
+  background: #F8F7FC;
 }
 
 .attendance-summary-card > span {
@@ -37,7 +37,7 @@
 }
 
 .attendance-summary-card strong {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 27px;
 }
 
@@ -51,7 +51,7 @@
 
 .attendance-section-heading h2 {
   margin: 0 0 6px;
-  color: #1d356d;
+  color: #2E1065;
   font-size: 20px;
 }
 
@@ -86,12 +86,12 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #52366f;
+  color: #4C1D95;
 }
 
 .attendance-subject-title h3 {
   margin: 0 0 4px;
-  color: #1d356d;
+  color: #2E1065;
   font-size: 16px;
 }
 
@@ -115,7 +115,7 @@
 }
 
 .attendance-low {
-  color: #c23e73;
+  color: #C23E73;
 }
 
 .attendance-progress {
@@ -128,7 +128,7 @@
 
 .attendance-progress > div {
   height: 100%;
-  background: #52366f;
+  background: #4C1D95;
   border-radius: inherit;
   transition: width 0.3s ease;
 }
@@ -142,7 +142,7 @@
 }
 
 .attendance-subject-stats strong {
-  color: #1d356d;
+  color: #2E1065;
 }
 
 .attendance-teacher-info {
@@ -161,7 +161,7 @@
 }
 
 .attendance-history-group h3 {
-  color: #52366f;
+  color: #4C1D95;
   font-size: 15px;
   margin: 0 0 12px;
 }
@@ -182,7 +182,7 @@
 }
 
 .attendance-status.absent {
-  color: #c23e73;
+  color: #C23E73;
   background: #fff0f4;
 }
 

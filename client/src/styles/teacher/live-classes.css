@@ -1,7 +1,7 @@
 .live-page {
   width: 100%;
   padding: 10px 0 35px;
-  color: #253047;
+  color: #2E1065;
 }
 
 .live-page-heading {
@@ -12,7 +12,7 @@
 }
 
 .live-eyebrow {
-  color: #86396e;
+  color: #9D2F62;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.5px;
@@ -21,7 +21,7 @@
 .live-page-heading h1 {
   margin: 8px 0;
   font-size: 30px;
-  color: #1d356d;
+  color: #2E1065;
   font-family: "Playfair Display", serif;
 }
 
@@ -37,8 +37,8 @@
   display: grid;
   place-items: center;
   border-radius: 18px;
-  background: #f1eaf3;
-  color: #86396e;
+  background: #F8F7FC;
+  color: #9D2F62;
 }
 
 .live-stats {
@@ -63,8 +63,8 @@
   height: 43px;
   padding: 11px;
   border-radius: 12px;
-  background: #f1eaf3;
-  color: #86396e;
+  background: #F8F7FC;
+  color: #9D2F62;
 }
 
 .live-stat-card span {
@@ -77,7 +77,7 @@
   display: block;
   margin-top: 5px;
   font-size: 23px;
-  color: #1d356d;
+  color: #2E1065;
 }
 
 .live-create-card,
@@ -101,7 +101,7 @@
 .live-list-heading h2,
 .live-report-card h2 {
   margin: 0 0 6px;
-  color: #1d356d;
+  color: #2E1065;
   font-size: 19px;
 }
 
@@ -113,7 +113,7 @@
 }
 
 .live-section-heading > svg {
-  color: #86396e;
+  color: #9D2F62;
 }
 
 .live-form-grid {
@@ -141,7 +141,7 @@
   border-radius: 9px;
   outline: none;
   background: #fff;
-  color: #303b52;
+  color: #2E1065;
   font: inherit;
   font-size: 13px;
 }
@@ -149,8 +149,8 @@
 .live-form input:focus,
 .live-form select:focus,
 .live-form textarea:focus {
-  border-color: #86396e;
-  box-shadow: 0 0 0 3px #86396e18;
+  border-color: #9D2F62;
+  box-shadow: 0 0 0 3px #9D2F6218;
 }
 
 .live-full-field {
@@ -175,12 +175,12 @@
 }
 
 .live-primary-button {
-  background: #52366f;
+  background: #4C1D95;
   color: white;
 }
 
 .live-primary-button:hover {
-  background: #86396e;
+  background: #9D2F62;
   box-shadow: 0 5px 15px #c4ffe6;
 }
 
@@ -196,11 +196,11 @@
 .live-secondary-button {
   border: 1px solid #e4dce9;
   background: #fff;
-  color: #52366f;
+  color: #4C1D95;
 }
 
 .live-secondary-button:hover {
-  background: #f5eff7;
+  background: #F8F7FC;
 }
 
 .live-class-grid {
@@ -219,7 +219,7 @@
 
 .live-class-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 25px #28304a12;
+  box-shadow: 0 8px 25px #2E106512;
 }
 
 .live-card-top {
@@ -249,13 +249,13 @@
 }
 
 .live-status.completed {
-  background: #e9edf6;
+  background: #F8F7FC;
   color: #52617c;
 }
 
 .live-status.cancelled {
   background: #fde9e9;
-  color: #c23e73;
+  color: #C23E73;
 }
 
 .live-duration {
@@ -268,13 +268,13 @@
 
 .live-class-card h3 {
   margin: 0 0 8px;
-  color: #1d356d;
+  color: #2E1065;
   font-size: 18px;
 }
 
 .live-subject {
   margin: 0 0 12px;
-  color: #86396e;
+  color: #9D2F62;
   font-size: 13px;
   font-weight: 650;
 }
@@ -328,7 +328,7 @@
 }
 
 .live-empty h3 {
-  color: #1d356d;
+  color: #2E1065;
   margin-bottom: 5px;
 }
 
@@ -359,7 +359,7 @@
 
 .live-room-header h1 {
   margin: 8px 0 5px;
-  color: #1d356d;
+  color: #2E1065;
   font-size: 25px;
 }
 
@@ -379,12 +379,12 @@
 }
 
 .live-end-button {
-  background: #c23e73;
+  background: #C23E73;
   color: white;
 }
 
 .live-end-button:hover {
-  background: #a72d60;
+  background: #9D2F62;
 }
 
 .live-room-notice {
@@ -402,7 +402,7 @@
 .live-jitsi-container {
   overflow: hidden;
   border-radius: 14px;
-  background: #151923;
+  background: #210F45;
   min-height: 500px;
 }
 
@@ -414,13 +414,13 @@
 }
 
 .live-room-error h2 {
-  color: #1d356d;
+  color: #2E1065;
 }
 
 .live-back-button {
   margin-bottom: 20px;
-  background: #f1eaf3;
-  color: #52366f;
+  background: #F8F7FC;
+  color: #4C1D95;
 }
 
 .live-report-summary {
@@ -442,7 +442,7 @@
 
 .live-report-summary svg {
   grid-row: span 2;
-  color: #86396e;
+  color: #9D2F62;
 }
 
 .live-report-summary span {
@@ -451,7 +451,7 @@
 }
 
 .live-report-summary strong {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 23px;
 }
 
@@ -490,7 +490,7 @@
 }
 
 .live-table td strong {
-  color: #26344e;
+  color: #2E1065;
 }
 
 .live-table td small {

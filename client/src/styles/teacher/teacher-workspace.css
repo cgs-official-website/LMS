@@ -12,7 +12,7 @@
 }
 
 .tw-page-header > div > span {
-  color: #9a438e;
+  color: #9D2F62;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.3px;
@@ -20,7 +20,7 @@
 
 .tw-page-header h1 {
   margin: 8px 0;
-  color: #17183d;
+  color: #210F45;
   font-size: 27px;
   font-weight: 800;
 }
@@ -40,7 +40,7 @@
   padding: 0 17px;
   border: none;
   border-radius: 24px;
-  background: #853c88;
+  background: #4C1D95;
   color: #fff;
   font-size: 12px;
   font-weight: 700;
@@ -49,7 +49,7 @@
 }
 
 .tw-primary-button:hover {
-  background: #b52b7a;
+  background: #9D2F62;
   transform: translateY(-1px);
 }
 
@@ -75,7 +75,7 @@
   width: 100%;
   border: 0;
   outline: none;
-  color: #17183d;
+  color: #210F45;
   background: transparent;
   font-size: 13px;
 }
@@ -86,7 +86,7 @@
   background: white;
   border: 1px solid #e9e7f0;
   border-radius: 17px;
-  box-shadow: 0 5px 20px rgba(39,31,92,.04);
+  box-shadow: 0 5px 20px rgba(46, 16, 101,.04);
   display: flex;
   flex-direction: column;
   gap: 19px;
@@ -98,12 +98,12 @@
   gap: 13px;
   padding-bottom: 15px;
   border-bottom: 1px solid #efedf4;
-  color: #853c88;
+  color: #4C1D95;
 }
 
 .tw-form-heading h2 {
   margin: 0 0 5px;
-  color: #17183d;
+  color: #210F45;
   font-size: 17px;
 }
 
@@ -131,7 +131,7 @@
   border-radius: 9px;
   outline: none;
   background: #fff;
-  color: #272644;
+  color: #2E1065;
   font: inherit;
   font-weight: 400;
 }
@@ -139,8 +139,8 @@
 .tw-form-card input:focus,
 .tw-form-card textarea:focus,
 .tw-form-card select:focus {
-  border-color: #98519d;
-  box-shadow: 0 0 0 3px rgba(152,81,157,.1);
+  border-color: #6D28D9;
+  box-shadow: 0 0 0 3px rgba(109, 40, 217,.1);
 }
 
 .tw-form-grid {
@@ -182,13 +182,13 @@
   display: grid;
   place-items: center;
   border-radius: 18px;
-  background: #f1eafa;
-  color: #853c88;
+  background: #F8F7FC;
+  color: #4C1D95;
 }
 
 .tw-empty-state h3 {
   margin: 16px 0 7px;
-  color: #17183d;
+  color: #210F45;
   font-size: 17px;
 }
 
@@ -214,7 +214,7 @@
   background: white;
   border: 1px solid #e9e7f0;
   border-radius: 15px;
-  color: #853c88;
+  color: #4C1D95;
 }
 
 .tw-stat-card span {
@@ -223,7 +223,7 @@
 }
 
 .tw-stat-card strong {
-  color: #17183d;
+  color: #210F45;
   font-size: 25px;
 }
 
@@ -245,7 +245,7 @@
 .tw-toggle-row input {
   width: 17px;
   height: 17px;
-  accent-color: #853c88;
+  accent-color: #4C1D95;
 }
 
 @media (max-width: 900px) {

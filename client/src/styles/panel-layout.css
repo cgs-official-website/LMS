@@ -1,3 +1,6 @@
+/* Student panel: fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
+
 /* =====================================
    MAIN PANEL LAYOUT
 ===================================== */
@@ -72,7 +75,7 @@
 
 .brand-text span {
   font-size: 10px;
-  color: #C7D1E5;
+  color: #C4B5FD;
   letter-spacing: 0.4px;
 }
 
@@ -93,7 +96,7 @@
 ===================================== */
 
 .sidebar-label {
-  color: #AAB8D4;
+  color: #C4B5FD;
 
   font-size: 10px;
   font-weight: 700;
@@ -119,7 +122,7 @@
 
   border-radius: 9px;
 
-  color: #D4DCEE;
+  color: #EDE9FE;
 
   font-size: 13px;
   font-weight: 500;
@@ -185,7 +188,7 @@
 }
 
 .sidebar-user-info span {
-  color: #B8C5DE;
+  color: #C4B5FD;
   font-size: 10px;
 }
 
@@ -204,7 +207,7 @@
   padding: 12px;
 
   background: transparent;
-  color: #D4DCEE;
+  color: #EDE9FE;
 
   border-radius: 9px;
 
@@ -494,7 +497,7 @@
 
   padding: 8px;
 
-  box-shadow: 0 12px 35px rgba(29, 53, 109, 0.14);
+  box-shadow: 0 12px 35px rgba(46, 16, 101, 0.14);
 
   z-index: 200;
   animation: profileDropdownOpen 0.18s ease;
@@ -632,7 +635,7 @@
 
 .teacher-theme .nav-link.active,
 .student-theme .nav-link.active {
-  background: var(--primary-berry, #B52B7A);
+  background: var(--primary-berry, #9D2F62);
   color: white;
 }
 
@@ -646,17 +649,17 @@
 ===================================== */
 
 .student-theme {
-  --student-blue: #B52B7A;
-  --student-primary: #261F5C;
-  --student-accent: #B52B7A;
+  --student-blue: #9D2F62;
+  --student-primary: #2E1065;
+  --student-accent: #9D2F62;
 }
 
 .student-theme .sidebar {
-  background: #261F5C;
+  background: #2E1065;
 }
 
 .student-theme .nav-link {
-  color: #D4DCEE;
+  color: #EDE9FE;
 }
 
 .student-theme .nav-link:hover {
@@ -665,36 +668,36 @@
 }
 
 .student-theme .nav-link.active {
-  background: #B52B7A;
+  background: #9D2F62;
   color: #FFFFFF;
 }
 
 .student-theme .user-avatar {
-  background: #B52B7A;
+  background: #9D2F62;
   color: #FFFFFF;
 }
 
 .student-theme .notification-button:hover {
-  background: #F2E8F3;
+  background: #F8F7FC;
 }
 
 .student-theme .topbar-avatar {
-  background: #F2E8F3;
-  color: #261F5C;
+  background: #F8F7FC;
+  color: #2E1065;
 }
 
 .student-theme .profile-dropdown-item:hover {
   background: #F7EAF2;
-  color: #B52B7A;
+  color: #9D2F62;
 }
 
 .student-theme .profile-dropdown-item:hover svg {
-  color: #B52B7A;
+  color: #9D2F62;
 }
 
 .student-theme .profile-dropdown-avatar {
-  background: #F2E8F3;
-  color: #261F5C;
+  background: #F8F7FC;
+  color: #2E1065;
 }
 /* Student and Institution Profile Dropdown Fix */
 
@@ -738,7 +741,7 @@
   border: none;
   border-radius: 9px;
   background: transparent;
-  color: #302a49;
+  color: #2E1065;
   font-size: 13px;
   text-align: left;
   cursor: pointer;
@@ -754,7 +757,7 @@
 
 .profile-dropdown-item:hover {
   background: #f7eaf2;
-  color: #b52b7a;
+  color: #9D2F62;
 }
 
 .profile-dropdown-item.logout-item {
@@ -821,7 +824,7 @@
   border: 1px solid #eee5ef;
   border-radius: 14px;
 
-  box-shadow: 0 15px 40px rgba(29, 53, 109, 0.18);
+  box-shadow: 0 15px 40px rgba(46, 16, 101, 0.18);
 
   z-index: 1000;
 
@@ -841,7 +844,7 @@
   border-radius: 9px;
 
   background: transparent;
-  color: #302a49;
+  color: #2E1065;
 
   text-align: left;
   font-size: 13px;
@@ -851,7 +854,7 @@
 
 .profile-dropdown-item:hover {
   background: #f7eaf2;
-  color: #b52b7a;
+  color: #9D2F62;
 }
 
 .profile-dropdown-item svg {
@@ -885,7 +888,7 @@
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
-  scrollbar-color: #86396e #29205b;
+  scrollbar-color: #9D2F62 #2E1065;
 }
 
 /* Chrome, Edge and Safari */
@@ -894,14 +897,155 @@
 }
 
 .panel-sidebar::-webkit-scrollbar-track {
-  background: #29205b;
+  background: #2E1065;
 }
 
 .panel-sidebar::-webkit-scrollbar-thumb {
-  background: #86396e;
+  background: #9D2F62;
   border-radius: 10px;
 }
 
 .panel-sidebar::-webkit-scrollbar-thumb:hover {
-  background: #c23e73;
+  background: #C23E73;
+}
+/* Sidebar matched to learner portal */
+.sidebar, .panel-sidebar, .student-theme .sidebar { background: linear-gradient(180deg, #2D155B 0%, #170930 100%); }
+.nav-link.active, .student-theme .nav-link.active, .institution-theme .nav-link.active { background: linear-gradient(90deg, #C23E73 0%, #86396E 100%); }
+
+/* Sidebar matched to institution admin */
+.student-theme .sidebar {
+  background: linear-gradient(180deg, #2E1065 0%, #2E1065 55%, #4C1D95 100%);
+}
+.student-theme .nav-link { border-radius: 10px; }
+.student-theme .nav-link.active {
+  background: #C23E73;
+  box-shadow: 0 5px 14px rgba(194, 62, 115, 0.25);
+}
+/* Student panel: fonts */
+.panel.student-theme,
+.panel.student-theme *:not(code):not(pre) {
+  font-family: 'Inter', sans-serif !important;
+}
+.panel.student-theme :is(h1, h2, h3) {
+  font-family: 'Playfair Display', serif !important;
+}
+
+/* Student panel: spacing */
+.panel.student-theme .page-content { padding: 24px 24px 30px; }
+.panel.student-theme :is(.student-assessments-page, .student-revisions-page,
+  .student-mistakes-page, .student-profile-page) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 0 30px;
+}
+
+/* Same welcome section on every module */
+.panel.student-theme :is(.student-lessons-header, .student-assignment-header,
+  .attendance-page-heading, .student-help-header, .student-live-header,
+  .mistake-header, .revision-header, .exam-page-heading,
+  .student-resources-header, .student-settings-header,
+  .student-profile-heading, .ssl-header, .tm-header, .certificates-header) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 175px;
+  margin: 0 0 24px;
+  padding: 28px 32px;
+  border: 1px solid #EDE9FE;
+  border-radius: 17px;
+  background: linear-gradient(115deg, #F8F7FC, #F8F7FC 65%, #F9EDF3);
+  color: #2E1065;
+}
+.panel.student-theme :is(.student-lessons-header, .student-assignment-header,
+  .attendance-page-heading, .student-help-header, .student-live-header,
+  .mistake-header, .revision-header, .exam-page-heading,
+  .student-resources-header, .student-settings-header,
+  .student-profile-heading, .ssl-header, .tm-header, .certificates-header) h1 {
+  margin: 0;
+  color: #2E1065;
+  font-size: clamp(25px, 3vw, 33px);
+}
+.panel.student-theme :is(.student-lessons-header, .student-assignment-header,
+  .attendance-page-heading, .student-help-header, .student-live-header,
+  .mistake-header, .revision-header, .exam-page-heading,
+  .student-resources-header, .student-settings-header,
+  .student-profile-heading, .ssl-header, .tm-header, .certificates-header) p {
+  margin: 9px 0 0;
+  color: #64748B;
+  font-size: 13px;
+}
+/* Change the font names here */
+.panel.student-theme {
+  --student-heading-font: 'Playfair Display', serif;
+  --student-body-font: 'Inter', sans-serif;
+}
+.panel.student-theme,
+.panel.student-theme *:not(code):not(pre) {
+  font-family: var(--student-body-font) !important;
+}
+.panel.student-theme :is(h1, h2, h3),
+.panel.student-theme .brand-text h2 {
+  font-family: var(--student-heading-font) !important;
+}
+/* Fix: Playfair Display for student headings */
+.panel.student-theme .page-content :is(h1, h2, h3) {
+  font-family: 'Playfair Display', serif !important;
+}
+/* ===== Institution admin fonts ===== */
+.panel.institution-theme,
+.panel.institution-theme *:not(code):not(pre) {
+  font-family: 'Inter', sans-serif !important;
+}
+.panel.institution-theme .page-content :is(h1, h2, h3),
+.panel.institution-theme .brand-text h2 {
+  font-family: 'Playfair Display', serif !important;
+}
+
+/* ===== Spacing beside the sidebar ===== */
+.panel.institution-theme .page-content { padding: 24px 24px 30px; }
+.panel.institution-theme .page-content > :not(.signed-in) {
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* ===== Same welcome section on every module ===== */
+.panel.institution-theme .page-content :is(.people-heading, .setup > header,
+  .rp-heading, .sc-header, .billing-header, .ir-header, .is-page-header,
+  .ias-header, .ip-heading) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 175px;
+  margin: 0 0 24px;
+  padding: 28px 32px;
+  border: 1px solid #EDE9FE;
+  border-radius: 17px;
+  background: linear-gradient(115deg, #F8F7FC, #F8F7FC 65%, #F9EDF3);
+  color: #2E1065;
+}
+.panel.institution-theme .page-content .setup > header {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+}
+.panel.institution-theme .page-content :is(.people-heading, .setup > header,
+  .rp-heading, .sc-header, .billing-header, .ir-header, .is-page-header,
+  .ias-header, .ip-heading) h1 {
+  margin: 0;
+  color: #2E1065;
+  font-size: clamp(25px, 3vw, 33px);
+}
+.panel.institution-theme .page-content :is(.people-heading, .setup > header,
+  .rp-heading, .sc-header, .billing-header, .ir-header, .is-page-header,
+  .ias-header, .ip-heading) p {
+  margin: 9px 0 0;
+  color: #64748B;
+  font-size: 13px;
 }

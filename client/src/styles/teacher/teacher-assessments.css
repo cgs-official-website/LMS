@@ -1,6 +1,6 @@
 .teacher-assessments-page {
   padding: 28px;
-  color: #26324a;
+  color: #2E1065;
 }
 
 .assessment-header {
@@ -12,7 +12,7 @@
 }
 
 .assessment-eyebrow {
-  color: #86396e;
+  color: #9D2F62;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -21,7 +21,7 @@
 .assessment-header h1 {
   margin: 8px 0;
   font-size: 30px;
-  color: #1d356d;
+  color: #2E1065;
 }
 
 .assessment-header p,
@@ -36,7 +36,7 @@
   align-items: center;
   justify-content: center;
   gap: 9px;
-  background: #1d356d;
+  background: #2E1065;
   color: white;
   border: none;
   border-radius: 9px;
@@ -47,7 +47,7 @@
 }
 
 .assessment-primary-btn:hover {
-  background: #52366f;
+  background: #4C1D95;
   transform: translateY(-1px);
 }
 
@@ -65,13 +65,13 @@
 
 .assessment-stat-card {
   background: white;
-  border: 1px solid #edf0f5;
+  border: 1px solid #F8F7FC;
   border-radius: 13px;
   padding: 20px;
   display: flex;
   align-items: center;
   gap: 16px;
-  box-shadow: 0 3px 15px rgba(29, 53, 109, 0.04);
+  box-shadow: 0 3px 15px rgba(46, 16, 101, 0.04);
 }
 
 .assessment-stat-icon {
@@ -83,8 +83,8 @@
 }
 
 .assessment-stat-icon.purple {
-  color: #52366f;
-  background: #f1eafa;
+  color: #4C1D95;
+  background: #F8F7FC;
 }
 
 .assessment-stat-icon.orange {
@@ -105,12 +105,12 @@
 .assessment-stat-card h2 {
   margin: 5px 0 0;
   font-size: 25px;
-  color: #1d356d;
+  color: #2E1065;
 }
 
 .assessment-list-section {
   background: white;
-  border: 1px solid #edf0f5;
+  border: 1px solid #F8F7FC;
   border-radius: 14px;
   padding: 24px;
 }
@@ -121,7 +121,7 @@
 
 .assessment-section-heading h2 {
   margin: 0 0 7px;
-  color: #1d356d;
+  color: #2E1065;
   font-size: 19px;
 }
 
@@ -137,7 +137,7 @@
 }
 
 .assessment-table th {
-  background: #f7f8fb;
+  background: #F8F7FC;
   color: #69758b;
   text-align: left;
   font-size: 12px;
@@ -147,14 +147,14 @@
 
 .assessment-table td {
   padding: 16px 14px;
-  border-bottom: 1px solid #edf0f5;
+  border-bottom: 1px solid #F8F7FC;
   font-size: 13px;
   color: #58647a;
 }
 
 .assessment-table td strong {
   display: block;
-  color: #26385e;
+  color: #2E1065;
   margin-bottom: 5px;
 }
 
@@ -202,13 +202,13 @@
   border-radius: 7px;
   display: grid;
   place-items: center;
-  background: #f2f4f8;
-  color: #1d356d;
+  background: #F8F7FC;
+  color: #2E1065;
   cursor: pointer;
 }
 
 .assessment-actions button:hover {
-  background: #e7eaf3;
+  background: #EDE9FE;
 }
 
 .assessment-actions button.delete {
@@ -222,11 +222,11 @@
 }
 
 .assessment-empty svg {
-  color: #86396e;
+  color: #9D2F62;
 }
 
 .assessment-empty h3 {
-  color: #1d356d;
+  color: #2E1065;
   margin: 14px 0 7px;
 }
 
@@ -258,7 +258,7 @@
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: rgba(20, 30, 55, 0.55);
+  background: rgba(33, 15, 69, 0.55);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -284,7 +284,7 @@
 
 .assessment-modal-header h2 {
   margin: 0 0 7px;
-  color: #1d356d;
+  color: #2E1065;
 }
 
 .assessment-modal-header p {
@@ -295,7 +295,7 @@
 
 .assessment-modal-header button {
   border: none;
-  background: #f1f3f7;
+  background: #F8F7FC;
   border-radius: 7px;
   padding: 7px;
   cursor: pointer;
@@ -321,7 +321,7 @@
 .assessment-field label {
   font-size: 13px;
   font-weight: 600;
-  color: #344363;
+  color: #2E1065;
 }
 
 .assessment-field input,
@@ -329,10 +329,10 @@
 .assessment-field textarea {
   width: 100%;
   padding: 11px 12px;
-  border: 1px solid #dfe4ed;
+  border: 1px solid #EDE9FE;
   border-radius: 8px;
   font-size: 13px;
-  color: #344363;
+  color: #2E1065;
   outline: none;
   background: white;
   box-sizing: border-box;
@@ -342,8 +342,8 @@
 .assessment-field input:focus,
 .assessment-field select:focus,
 .assessment-field textarea:focus {
-  border-color: #52366f;
-  box-shadow: 0 0 0 3px rgba(82, 54, 111, 0.08);
+  border-color: #4C1D95;
+  box-shadow: 0 0 0 3px rgba(76, 29, 149, 0.08);
 }
 
 .assessment-field textarea {
@@ -361,12 +361,12 @@
   align-items: center;
   margin: 20px 0;
   padding-top: 20px;
-  border-top: 1px solid #edf0f5;
+  border-top: 1px solid #F8F7FC;
 }
 
 .assessment-questions-heading h3 {
   margin: 0 0 5px;
-  color: #1d356d;
+  color: #2E1065;
 }
 
 .assessment-questions-heading p {
@@ -376,8 +376,8 @@
 }
 
 .assessment-questions-heading span {
-  background: #f1eafa;
-  color: #52366f;
+  background: #F8F7FC;
+  color: #4C1D95;
   padding: 9px 13px;
   border-radius: 8px;
   font-size: 13px;
@@ -385,8 +385,8 @@
 }
 
 .assessment-question-card {
-  background: #fafbfe;
-  border: 1px solid #e9edf4;
+  background: #F8F7FC;
+  border: 1px solid #F8F7FC;
   border-radius: 11px;
   padding: 18px;
   margin-bottom: 15px;
@@ -400,7 +400,7 @@
 }
 
 .assessment-question-top h4 {
-  color: #52366f;
+  color: #4C1D95;
   margin: 0;
 }
 
@@ -416,9 +416,9 @@
   align-items: center;
   gap: 8px;
   padding: 11px 15px;
-  border: 1px dashed #86396e;
-  background: #fbf7fb;
-  color: #86396e;
+  border: 1px dashed #9D2F62;
+  background: #F8F7FC;
+  color: #9D2F62;
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
@@ -430,11 +430,11 @@
   gap: 12px;
   margin-top: 25px;
   padding-top: 20px;
-  border-top: 1px solid #edf0f5;
+  border-top: 1px solid #F8F7FC;
 }
 
 .assessment-cancel-btn {
-  background: #f1f3f7;
+  background: #F8F7FC;
   color: #58647a;
   border: none;
   border-radius: 8px;
@@ -475,7 +475,7 @@
   gap: 7px;
   padding: 9px 13px;
   border-radius: 8px;
-  background: #1d356d;
+  background: #2E1065;
   color: #fff;
   text-decoration: none;
   font-size: 13px;
@@ -485,7 +485,7 @@
 }
 
 .assessment-evaluate-link:hover {
-  background: #52366f;
+  background: #4C1D95;
   color: #fff;
 }
 

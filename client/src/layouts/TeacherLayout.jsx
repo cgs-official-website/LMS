@@ -377,8 +377,8 @@ export default function TeacherLayout() {
           </div>
 
           <div>
-            <h2>Clario</h2>
-            <span>LEARN · GROW · ACHIEVE</span>
+            <h2>Unified LMS</h2>
+            <span>Learning Management</span>
           </div>
 
           <button

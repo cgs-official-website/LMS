@@ -11,7 +11,7 @@
 
 .perf-card {
   padding: 16px 18px;
-  border: 1px solid #e6e1ee;
+  border: 1px solid #EDE9FE;
   border-radius: 14px;
   background: #fff;
 }
@@ -26,7 +26,7 @@
 .perf-card strong {
   display: block;
   margin-top: 6px;
-  color: #1d356d;
+  color: #2E1065;
   font-size: 26px;
   font-weight: 750;
 }
@@ -62,18 +62,18 @@
 
 .perf-filter {
   padding: 8px 14px;
-  border: 1px solid #ddd6e8;
+  border: 1px solid #EDE9FE;
   border-radius: 999px;
   background: #fff;
-  color: #52366f;
+  color: #4C1D95;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
 
 .perf-filter.active {
-  background: #52366f;
-  border-color: #52366f;
+  background: #4C1D95;
+  border-color: #4C1D95;
   color: #fff;
 }
 
@@ -103,7 +103,7 @@
 .perf-link-button {
   border: 0;
   background: none;
-  color: #52366f;
+  color: #4C1D95;
   font-weight: 800;
   cursor: pointer;
   text-decoration: underline;

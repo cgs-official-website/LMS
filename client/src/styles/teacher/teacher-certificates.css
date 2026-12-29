@@ -1,6 +1,6 @@
 .teacher-certificates-page {
   padding: 24px;
-  color: #0c113b;
+  color: #210F45;
   min-height: 100%;
 }
 
@@ -26,8 +26,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #86396e;
-  background: #eee5ff;
+  color: #9D2F62;
+  background: #F8F7FC;
   border-radius: 15px;
 }
 
@@ -49,8 +49,8 @@
   gap: 9px;
   padding: 12px 17px;
   background: white;
-  border: 1px solid #e5e0ed;
-  color: #52366f;
+  border: 1px solid #EDE9FE;
+  color: #4C1D95;
   border-radius: 11px;
   cursor: pointer;
   font-weight: 600;
@@ -67,13 +67,13 @@
 
 .certificate-summary-card {
   background: white;
-  border: 1px solid #eeeaf4;
+  border: 1px solid #F8F7FC;
   border-radius: 15px;
   padding: 22px;
   display: flex;
   align-items: center;
   gap: 16px;
-  box-shadow: 0 5px 18px rgba(38, 31, 92, 0.04);
+  box-shadow: 0 5px 18px rgba(46, 16, 101, 0.04);
 }
 
 .certificate-summary-icon {
@@ -82,8 +82,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #eee5ff;
-  color: #86396e;
+  background: #F8F7FC;
+  color: #9D2F62;
   border-radius: 12px;
 }
 
@@ -95,7 +95,7 @@
 .certificate-summary-card h2 {
   margin: 5px 0 0;
   font-size: 25px;
-  color: #261f5c;
+  color: #2E1065;
 }
 
 /* SEARCH */
@@ -110,7 +110,7 @@
   align-items: center;
   gap: 10px;
   background: white;
-  border: 1px solid #e5e0ed;
+  border: 1px solid #EDE9FE;
   padding: 0 14px;
   border-radius: 11px;
   color: #77738a;
@@ -122,7 +122,7 @@
   outline: none;
   padding: 13px 0;
   font-size: 14px;
-  color: #0c113b;
+  color: #210F45;
   background: transparent;
 }
 
@@ -136,16 +136,16 @@
 
 .certificate-card {
   background: white;
-  border: 1px solid #eeeaf4;
+  border: 1px solid #F8F7FC;
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 5px 18px rgba(38, 31, 92, 0.05);
+  box-shadow: 0 5px 18px rgba(46, 16, 101, 0.05);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .certificate-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 10px 25px rgba(38, 31, 92, 0.1);
+  box-shadow: 0 10px 25px rgba(46, 16, 101, 0.1);
 }
 
 .certificate-card-top {
@@ -156,7 +156,7 @@
 }
 
 .certificate-card-award {
-  color: #86396e;
+  color: #9D2F62;
 }
 
 .certificate-earned-badge {
@@ -175,8 +175,8 @@
   height: 145px;
   margin: 0 17px;
   border-radius: 11px;
-  background: linear-gradient(135deg, #eee5ff, #f7eafa);
-  color: #86396e;
+  background: linear-gradient(135deg, #F8F7FC, #F8F7FC);
+  color: #9D2F62;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -197,7 +197,7 @@
   font-family: "Playfair Display", serif;
   font-size: 18px;
   margin: 0 0 10px;
-  color: #261f5c;
+  color: #2E1065;
 }
 
 .certificate-number {
@@ -223,7 +223,7 @@
   justify-content: center;
   gap: 9px;
   padding: 12px;
-  background: #261f5c;
+  background: #2E1065;
   border: none;
   border-radius: 9px;
   color: white;
@@ -233,7 +233,7 @@
 }
 
 .certificate-download-btn:hover {
-  background: #86396e;
+  background: #9D2F62;
 }
 
 /* EMPTY STATE */
@@ -241,7 +241,7 @@
 .certificates-empty {
   min-height: 320px;
   background: white;
-  border: 1px dashed #ded7e9;
+  border: 1px dashed #EDE9FE;
   border-radius: 16px;
   display: flex;
   flex-direction: column;
@@ -257,8 +257,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #eee5ff;
-  color: #86396e;
+  background: #F8F7FC;
+  color: #9D2F62;
   border-radius: 20px;
   margin-bottom: 18px;
 }
@@ -278,7 +278,7 @@
 .certificates-explore-btn {
   margin-top: 12px;
   text-decoration: none;
-  background: #261f5c;
+  background: #2E1065;
   color: white;
   padding: 11px 18px;
   border-radius: 9px;
@@ -321,7 +321,7 @@
 .certificates-error button {
   border: none;
   background: transparent;
-  color: #86396e;
+  color: #9D2F62;
   font-weight: 700;
   cursor: pointer;
 }
@@ -341,12 +341,12 @@
   max-width: 1050px;
   margin: 0 auto;
   padding: 15px;
-  border: 8px double #86396e;
+  border: 8px double #9D2F62;
 }
 
 .print-certificate-border {
   min-height: 570px;
-  border: 2px solid #d8c5e5;
+  border: 2px solid #C4B5FD;
   padding: 45px;
   text-align: center;
   display: flex;
@@ -356,20 +356,20 @@
 }
 
 .print-certificate-logo {
-  color: #86396e;
+  color: #9D2F62;
   margin-bottom: 12px;
 }
 
 .print-certificate-platform {
   letter-spacing: 5px;
   font-weight: 700;
-  color: #52366f;
+  color: #4C1D95;
 }
 
 .print-certificate-border h1 {
   font-family: "Playfair Display", serif;
   font-size: 42px;
-  color: #261f5c;
+  color: #2E1065;
   margin: 20px 0;
 }
 
@@ -381,15 +381,15 @@
 .print-certificate-name {
   font-family: "Playfair Display", serif;
   font-size: 34px;
-  color: #86396e;
-  border-bottom: 2px solid #d8c5e5;
+  color: #9D2F62;
+  border-bottom: 2px solid #C4B5FD;
   padding: 10px 35px;
 }
 
 .print-certificate-course {
   font-family: "Playfair Display", serif;
   font-size: 25px;
-  color: #261f5c;
+  color: #2E1065;
   margin: 15px 0 25px;
 }
 
@@ -423,7 +423,7 @@
 }
 
 .print-certificate-seal {
-  color: #86396e;
+  color: #9D2F62;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -448,12 +448,12 @@
 .certificate-close-btn {
   border: 1px solid #ddd;
   background: white;
-  color: #52366f;
+  color: #4C1D95;
 }
 
 .certificate-print-btn {
   border: none;
-  background: #261f5c;
+  background: #2E1065;
   color: white;
 }
 
@@ -487,7 +487,7 @@
 
   .certificate-print-content {
     max-width: none;
-    border: 8px double #86396e;
+    border: 8px double #9D2F62;
   }
 
   .print-certificate-border {

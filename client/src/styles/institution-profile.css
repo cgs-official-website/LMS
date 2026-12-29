@@ -19,7 +19,7 @@
 }
 
 .ip-eyebrow {
-  color: #86396e;
+  color: #9D2F62;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.5px;
@@ -27,7 +27,7 @@
 
 .ip-heading h1 {
   margin: 7px 0;
-  color: #1d356d;
+  color: #2E1065;
   font-family: "Playfair Display", Georgia, serif;
   font-size: 28px;
 }
@@ -44,8 +44,8 @@
   height: 52px;
   place-items: center;
   border-radius: 14px;
-  background: #f0e9f6;
-  color: #86396e;
+  background: #F8F7FC;
+  color: #9D2F62;
 }
 
 /* HERO */
@@ -57,7 +57,7 @@
   padding: 25px;
   border: 1px solid #eadfeb;
   border-radius: 17px;
-  background: linear-gradient(110deg, #eee8f7, #faeaf1);
+  background: linear-gradient(110deg, #F8F7FC, #faeaf1);
 }
 
 .ip-avatar {
@@ -68,11 +68,11 @@
   place-items: center;
   border: 4px solid white;
   border-radius: 22px;
-  background: #52366f;
+  background: #4C1D95;
   color: white;
   font-family: "Playfair Display", Georgia, serif;
   font-size: 34px;
-  box-shadow: 0 7px 20px #52366f20;
+  box-shadow: 0 7px 20px #4C1D9520;
 }
 
 .ip-hero-info {
@@ -87,14 +87,14 @@
   padding: 5px 9px;
   border-radius: 20px;
   background: #ffffffb5;
-  color: #86396e;
+  color: #9D2F62;
   font-size: 9px;
   font-weight: 700;
 }
 
 .ip-hero-info h2 {
   margin: 8px 0 4px;
-  color: #1d356d;
+  color: #2E1065;
   font-family: "Playfair Display", Georgia, serif;
   font-size: 23px;
 }
@@ -137,13 +137,13 @@
 
 .ip-edit-btn,
 .ip-save-btn {
-  background: #1d356d;
+  background: #2E1065;
   color: white;
 }
 
 .ip-edit-btn:hover,
 .ip-save-btn:hover {
-  background: #86396e;
+  background: #9D2F62;
 }
 
 .ip-cancel-btn {
@@ -159,7 +159,7 @@
   border: 1px solid #eae5ef;
   border-radius: 15px;
   background: white;
-  box-shadow: 0 4px 15px #1d356d08;
+  box-shadow: 0 4px 15px #2E106508;
 }
 
 .ip-card-heading {
@@ -175,18 +175,18 @@
   height: 41px;
   place-items: center;
   border-radius: 11px;
-  background: #f0e9f6;
-  color: #52366f;
+  background: #F8F7FC;
+  color: #4C1D95;
 }
 
 .ip-section-icon.institution {
   background: #fbeaf1;
-  color: #86396e;
+  color: #9D2F62;
 }
 
 .ip-card-heading h3 {
   margin: 0;
-  color: #1d356d;
+  color: #2E1065;
   font-family: "Playfair Display", Georgia, serif;
   font-size: 17px;
 }
@@ -219,8 +219,8 @@
   flex-shrink: 0;
   place-items: center;
   border-radius: 10px;
-  background: #f6f2f8;
-  color: #86396e;
+  background: #F8F7FC;
+  color: #9D2F62;
 }
 
 .ip-info-icon svg {
@@ -256,7 +256,7 @@
   margin-bottom: 23px;
   padding: 17px;
   border-radius: 12px;
-  background: #f8f5fa;
+  background: #F8F7FC;
 }
 
 .ip-institution-logo {
@@ -267,8 +267,8 @@
   overflow: hidden;
   place-items: center;
   border-radius: 13px;
-  background: #eee5f3;
-  color: #52366f;
+  background: #EDE9FE;
+  color: #4C1D95;
 }
 
 .ip-institution-logo img {
@@ -279,13 +279,13 @@
 
 .ip-institution-banner h2 {
   margin: 0 0 7px;
-  color: #1d356d;
+  color: #2E1065;
   font-family: "Playfair Display", Georgia, serif;
   font-size: 18px;
 }
 
 .ip-institution-banner span {
-  color: #86396e;
+  color: #9D2F62;
   font-size: 10px;
   font-weight: 700;
 }
@@ -293,13 +293,13 @@
 .ip-description {
   margin-top: 23px;
   padding: 16px;
-  border-left: 3px solid #86396e;
+  border-left: 3px solid #9D2F62;
   border-radius: 5px;
-  background: #faf7fb;
+  background: #F8F7FC;
 }
 
 .ip-description span {
-  color: #86396e;
+  color: #9D2F62;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 1px;
@@ -343,8 +343,8 @@
 }
 
 .ip-field input:focus {
-  border-color: #86396e;
-  box-shadow: 0 0 0 3px #86396e12;
+  border-color: #9D2F62;
+  box-shadow: 0 0 0 3px #9D2F6212;
 }
 
 .ip-form-actions {
@@ -383,7 +383,7 @@
 
 .ip-security-card h3 {
   margin: 0 0 5px;
-  color: #1d356d;
+  color: #2E1065;
   font-family: "Playfair Display", Georgia, serif;
   font-size: 15px;
 }
@@ -399,7 +399,7 @@
   padding: 10px 13px;
   border: 1px solid #e7dce9;
   border-radius: 8px;
-  color: #86396e;
+  color: #9D2F62;
   font-size: 10px;
   font-weight: 700;
   text-decoration: none;
@@ -431,7 +431,7 @@
 
 .ip-alert.error {
   background: #fff0f1;
-  color: #c23e73;
+  color: #C23E73;
 }
 
 /* STATES */
@@ -443,7 +443,7 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  color: #52366f;
+  color: #4C1D95;
   font-size: 12px;
 }
 
@@ -451,13 +451,13 @@
   padding: 9px 15px;
   border: 0;
   border-radius: 8px;
-  background: #1d356d;
+  background: #2E1065;
   color: white;
   cursor: pointer;
 }
 
 .ip-error {
-  color: #c23e73;
+  color: #C23E73;
 }
 
 .ip-spin {

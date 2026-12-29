@@ -67,12 +67,12 @@ export default function InstitutionAdminLayout() {
               margin: "16px 6px",
               padding: "12px",
               borderRadius: 12,
-              background: "#f8fafc",
-              border: "1px solid #e2e8f0",
+              background: "#F8F7FC",
+              border: "1px solid #EDE9FE",
               fontSize: 12,
             }}
           >
-            <strong style={{ display: "block", color: "#0b1d3a", marginBottom: 4 }}>
+            <strong style={{ display: "block", color: "#210F45", marginBottom: 4 }}>
               {subscriptionCtx.planName || "Plan"}
             </strong>
             <div style={{ color: subscriptionCtx.hasActiveSubscription ? "#059669" : "#b45309", fontWeight: 700 }}>

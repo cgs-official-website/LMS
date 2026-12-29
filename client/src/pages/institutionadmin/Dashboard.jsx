@@ -193,11 +193,11 @@ function ProgressDonut({ split }) {
         style={{
           background: total
             ? `conic-gradient(
-                #1D356D 0% ${completed}%,
+                #2E1065 0% ${completed}%,
                 #C23E73 ${completed}% ${second}%,
-                #E9E3EF ${second}% 100%
+                #EDE9FE ${second}% 100%
               )`
-            : "#E9E3EF",
+            : "#EDE9FE",
         }}
       >
         <div>

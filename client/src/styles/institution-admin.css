@@ -8,7 +8,7 @@
   flex-direction: row !important;
   width: 100%;
   min-height: 100vh;
-  background: #F7F5FA;
+  background: #F8F7FC;
 }
 
 /* Sidebar */
@@ -170,7 +170,7 @@
   padding: 12px 15px;
   border-radius: 9px;
   background: #FCECEF;
-  color: #B52F51;
+  color: #9D2F62;
   margin-bottom: 15px;
 }
 
@@ -249,7 +249,7 @@
   border: 1px solid #EAE5EF;
   border-radius: 10px;
   background: #FFFFFF;
-  color: #52366F;
+  color: #4C1D95;
   font-weight: 600;
   cursor: pointer;
 }
@@ -278,14 +278,14 @@
   gap: 5px;
   padding: 4px;
   border-radius: 10px;
-  background: #EEE9F3;
+  background: #F8F7FC;
 }
 
 .people-switch button {
   border: none;
   padding: 9px 15px;
   border-radius: 8px;
-  color: #52366F;
+  color: #4C1D95;
   background: transparent;
   cursor: pointer;
 }
@@ -340,7 +340,7 @@
 .people-bulk-panel label {
   display: grid;
   gap: 8px;
-  color: #1D356D;
+  color: #2E1065;
   font-weight: 600;
 }
 
@@ -349,7 +349,7 @@
   flex-direction: column;
   gap: 7px;
   padding: 15px;
-  background: #F5EFF7;
+  background: #F8F7FC;
   border-radius: 10px;
 }
 

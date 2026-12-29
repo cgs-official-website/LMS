@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-  color: #26324a;
+  color: #2E1065;
   font-family: "Inter", sans-serif;
 }
 
@@ -13,13 +13,13 @@
   justify-content: space-between;
   align-items: center;
   padding: 27px 30px;
-  background: linear-gradient(115deg, #f2eff8, #fbf0f6);
+  background: linear-gradient(115deg, #F8F7FC, #fbf0f6);
   border: 1px solid #eee6f0;
   border-radius: 16px;
 }
 
 .student-help-header > div:first-child > span {
-  color: #86396e;
+  color: #9D2F62;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.5px;
@@ -27,7 +27,7 @@
 
 .student-help-header h1 {
   margin: 9px 0;
-  color: #1d356d;
+  color: #2E1065;
   font-family: "Playfair Display", serif;
   font-size: 30px;
 }
@@ -44,7 +44,7 @@
   display: grid;
   place-items: center;
   color: white;
-  background: linear-gradient(135deg, #52366f, #86396e);
+  background: linear-gradient(135deg, #4C1D95, #9D2F62);
   border-radius: 17px;
 }
 
@@ -59,7 +59,7 @@
 
 .student-help-actions h2 {
   margin: 0 0 6px;
-  color: #1d356d;
+  color: #2E1065;
   font-family: "Playfair Display", serif;
   font-size: 22px;
 }
@@ -79,7 +79,7 @@
   gap: 8px;
   padding: 11px 17px;
   color: white;
-  background: #1d356d;
+  background: #2E1065;
   border: none;
   border-radius: 9px;
   font-size: 12px;
@@ -91,7 +91,7 @@
 .student-help-actions button:hover,
 .student-help-form-actions button:not(.secondary):hover,
 .student-ticket-reply-form button:hover {
-  background: #52366f;
+  background: #4C1D95;
   transform: translateY(-2px);
 }
 
@@ -103,7 +103,7 @@
   background: white;
   border: 1px solid #e9e8ef;
   border-radius: 14px;
-  box-shadow: 0 5px 18px rgba(29, 53, 109, 0.05);
+  box-shadow: 0 5px 18px rgba(46, 16, 101, 0.05);
 }
 
 .student-help-form {
@@ -115,7 +115,7 @@
 
 .student-help-form h2 {
   margin: 0;
-  color: #1d356d;
+  color: #2E1065;
   font-family: "Playfair Display", serif;
 }
 
@@ -123,7 +123,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  color: #52366f;
+  color: #4C1D95;
   font-size: 12px;
   font-weight: 700;
 }
@@ -135,7 +135,7 @@
   width: 100%;
   box-sizing: border-box;
   padding: 12px 13px;
-  color: #344158;
+  color: #2E1065;
   background: #fff;
   border: 1px solid #e1e3eb;
   border-radius: 9px;
@@ -149,8 +149,8 @@
 .student-help-form select:focus,
 .student-help-form textarea:focus,
 .student-ticket-reply-form textarea:focus {
-  border-color: #86396e;
-  box-shadow: 0 0 0 3px rgba(134, 57, 110, 0.09);
+  border-color: #9D2F62;
+  box-shadow: 0 0 0 3px rgba(157, 47, 98, 0.09);
 }
 
 .student-help-form textarea {
@@ -201,7 +201,7 @@
   align-items: flex-start;
   gap: 12px;
   padding: 15px;
-  color: #1d356d;
+  color: #2E1065;
   background: #fff;
   border: 1px solid #eceaf1;
   border-radius: 10px;
@@ -212,12 +212,12 @@
 
 .student-ticket-item:hover {
   border-color: #b8a5c9;
-  background: #faf8fc;
+  background: #F8F7FC;
 }
 
 .student-ticket-item.active {
-  background: #f4eff8;
-  border-color: #86396e;
+  background: #F8F7FC;
+  border-color: #9D2F62;
 }
 
 .student-ticket-item strong,
@@ -238,8 +238,8 @@
 .student-ticket-status {
   display: inline-block;
   padding: 6px 9px;
-  color: #52366f;
-  background: #f1eafa;
+  color: #4C1D95;
+  background: #F8F7FC;
   border-radius: 20px;
   font-size: 9px;
   font-weight: 800;
@@ -262,14 +262,14 @@
 }
 
 .student-ticket-detail-heading > div > span {
-  color: #86396e;
+  color: #9D2F62;
   font-size: 10px;
   font-weight: 700;
 }
 
 .student-ticket-detail-heading h2 {
   margin: 7px 0 0;
-  color: #1d356d;
+  color: #2E1065;
   font-family: "Playfair Display", serif;
   font-size: 21px;
 }
@@ -281,7 +281,7 @@
 
 .student-ticket-description strong,
 .student-ticket-conversation h3 {
-  color: #52366f;
+  color: #4C1D95;
   font-size: 13px;
 }
 
@@ -306,13 +306,13 @@
 .student-ticket-reply {
   margin-top: 13px;
   padding: 15px;
-  background: #f8f5fa;
-  border-left: 3px solid #86396e;
+  background: #F8F7FC;
+  border-left: 3px solid #9D2F62;
   border-radius: 9px;
 }
 
 .student-ticket-reply strong {
-  color: #1d356d;
+  color: #2E1065;
   font-size: 12px;
 }
 
@@ -352,14 +352,14 @@
   align-items: center;
   justify-content: center;
   gap: 11px;
-  color: #86396e;
+  color: #9D2F62;
   text-align: center;
 }
 
 .student-ticket-placeholder h3,
 .student-help-empty h3 {
   margin: 0;
-  color: #1d356d;
+  color: #2E1065;
   font-family: "Playfair Display", serif;
   font-size: 18px;
 }
