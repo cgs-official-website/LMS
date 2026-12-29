@@ -367,24 +367,6 @@ export default function SriPortal({ initialRole = "Learner" }) {
             <div className="stats">
               {[[BookOpen, "Courses", role === "Instructor" ? cloud.courses.length : mine.length], [Video, "Live classes", classes.length], [FileText, "Assignments", work.length], role === "Learner" ? [Star, "Average progress", `${avg}%`] : [Users, "Students", cloud.courses.reduce((n, c) => n + (c.enrollmentCount || 0), 0)]].map(([Icon, name, n]) => <div className="box stat" key={name}><span><Icon size={24} /></span><div><h2>{n}</h2>{name}</div></div>)}
             </div>
-            {role === "Learner" && (
-              <>
-                <h3>Popular courses</h3>
-                <div className="grid">
-                  {START.courses.map((c) => (
-                    <article className="course" key={c.id}>
-                      <Cover c={c} />
-                      <div className="body">
-                        <h3>{c.title}</h3>
-                        <span className="badge">{c.cat}</span>
-                        <p>{c.weeks} weeks · Video lessons</p>
-                        <p><a href={c.yt ? `https://www.youtube.com/watch?v=${c.yt}` : `https://www.youtube.com/results?search_query=${encodeURIComponent("NPTEL " + c.title)}`} target="_blank" rel="noreferrer">{c.yt ? "Watch video" : "Find videos"}</a></p>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </>
-            )}
             <div className="dash">
               {role === "Instructor" ? <div><CloudRequests cloud={cloud} /></div> : (
               <div className="box">
