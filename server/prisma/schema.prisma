@@ -332,6 +332,7 @@ model TeacherProfile {
   classTeacherOf    Section[]          @relation("ClassTeacher")
   resourceDocuments ResourceDocument[]
   courses           TeacherCourse[]
+  isRemoved Boolean @default(false)
 
   @@unique([institutionId, employeeCode])
 }
@@ -356,7 +357,8 @@ model StudentProfile {
   revisionTasks           RevisionTask[]
   mistakes                MistakeEntry[]
   academicYear            String?
-
+  isRemoved Boolean @default(false)
+  
   @@unique([institutionId, rollNumber])
 }
 

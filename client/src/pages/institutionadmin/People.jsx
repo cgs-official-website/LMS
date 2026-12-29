@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import {
   Users,
@@ -18,6 +19,8 @@ import {
   FileSpreadsheet,
   CheckCircle2,
   AlertCircle,
+  Trash2,
+  RotateCcw,
 } from "lucide-react";
 
 import api from "../../services/api";
@@ -65,6 +68,14 @@ export default function People() {
   const [type, setType] = useState("students");
 
   const [rows, setRows] = useState([]);
+
+  const [removedPeople, setRemovedPeople] = useState({
+    students: [],
+    teachers: [],
+  });
+
+  const [removedType, setRemovedType] = useState("students");
+
   const [sections, setSections] = useState([]);
   const [history, setHistory] = useState([]);
 
@@ -107,7 +118,17 @@ export default function People() {
 
   const loadPeople = async (personType = type) => {
     const response = await api.get(`/institution/${personType}`);
+
     setRows(Array.isArray(response.data) ? response.data : []);
+  };
+
+  const loadRemovedPeople = async () => {
+    const response = await api.get("/institution/people/removed");
+
+    setRemovedPeople({
+      students: response.data.students || [],
+      teachers: response.data.teachers || [],
+    });
   };
 
   const loadSetup = async () => {
@@ -130,6 +151,7 @@ export default function People() {
 
   const loadHistory = async () => {
     const response = await api.get("/institution/import-history");
+
     setHistory(Array.isArray(response.data) ? response.data : []);
   };
 
@@ -147,8 +169,13 @@ export default function People() {
 
     if (activePage === "students" || activePage === "teachers") {
       const nextType = activePage;
+
       setType(nextType);
       loadPeople(nextType).catch(handleError);
+    }
+
+    if (activePage === "removed") {
+      loadRemovedPeople().catch(handleError);
     }
   }, [activePage]);
 
@@ -202,6 +229,7 @@ export default function People() {
       await api.post(`/institution/${type}`, body);
 
       setAdding(false);
+
       showMessage(
         `${isStudent ? "Student" : "Teacher"} added successfully.`
       );
@@ -232,7 +260,11 @@ export default function People() {
         ];
 
     const csv = data.map((row) => row.join(",")).join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+
+    const blob = new Blob([csv], {
+      type: "text/csv;charset=utf-8;",
+    });
+
     const url = URL.createObjectURL(blob);
 
     const anchor = document.createElement("a");
@@ -288,10 +320,70 @@ export default function People() {
       });
 
       showMessage(
-        `${person.name} has been ${person.isActive ? "deactivated" : "activated"}.`
+        `${person.name} has been ${
+          person.isActive ? "deactivated" : "activated"
+        }.`
       );
 
       await loadPeople(type);
+    });
+  };
+
+  // --------------------------------------------------
+  // REMOVE / ARCHIVE PERSON
+  // --------------------------------------------------
+
+  const removePerson = async (person) => {
+    const id = isStudent ? person.studentId : person.teacherId;
+
+    if (
+      !window.confirm(
+        `Remove ${person.name} from this institution?\n\nTheir account and academic history will be preserved.`
+      )
+    ) {
+      return;
+    }
+
+    await runAction(async () => {
+      await api.delete(`/institution/people/${type}/${id}`);
+
+      showMessage(
+        `${person.name} has been removed from the institution.`
+      );
+
+      await loadPeople(type);
+    });
+  };
+
+  // --------------------------------------------------
+  // RESTORE ARCHIVED PERSON
+  // --------------------------------------------------
+
+  const restorePerson = async (person) => {
+    const id =
+      removedType === "students"
+        ? person.studentId
+        : person.teacherId;
+
+    if (
+      !window.confirm(
+        `Restore ${person.name} to the institution?`
+      )
+    ) {
+      return;
+    }
+
+    await runAction(async () => {
+      await api.patch(
+        `/institution/people/${removedType}/${id}/restore`
+      );
+
+      showMessage(`${person.name} has been restored successfully.`);
+
+      await Promise.all([
+        loadRemovedPeople(),
+        loadPeople(type),
+      ]);
     });
   };
 
@@ -304,6 +396,7 @@ export default function People() {
 
     await runAction(async () => {
       await api.put("/institution/email-config", emailConfig);
+
       showMessage("Institutional email configuration saved.");
     });
   };
@@ -314,7 +407,10 @@ export default function People() {
 
   const bulkAssign = async () => {
     if (!selected.length || !targetSectionId) {
-      showMessage("Select students and a target class/section.", "error");
+      showMessage(
+        "Select students and a target class/section.",
+        "error"
+      );
       return;
     }
 
@@ -324,8 +420,12 @@ export default function People() {
         sectionId: targetSectionId,
       });
 
+      const count = selected.length;
+
       setSelected([]);
-      showMessage(`${selected.length} students assigned successfully.`);
+
+      showMessage(`${count} students assigned successfully.`);
+
       await loadPeople("students");
     });
   };
@@ -359,8 +459,12 @@ export default function People() {
         toYear,
       });
 
+      const count = selected.length;
+
       setSelected([]);
-      showMessage(`${selected.length} students promoted successfully.`);
+
+      showMessage(`${count} students promoted successfully.`);
+
       await loadPeople("students");
     });
   };
@@ -403,6 +507,7 @@ export default function People() {
   }, [rows, search, statusFilter]);
 
   const activeCount = rows.filter((person) => person.isActive).length;
+
   const inactiveCount = rows.length - activeCount;
 
   // --------------------------------------------------
@@ -432,6 +537,7 @@ export default function People() {
           <div className="people-summary-icon blue">
             <Users size={21} />
           </div>
+
           <div>
             <span>Total {isStudent ? "Students" : "Teachers"}</span>
             <h2>{rows.length}</h2>
@@ -442,6 +548,7 @@ export default function People() {
           <div className="people-summary-icon green">
             <UserCheck size={21} />
           </div>
+
           <div>
             <span>Active Accounts</span>
             <h2>{activeCount}</h2>
@@ -452,6 +559,7 @@ export default function People() {
           <div className="people-summary-icon orange">
             <UserX size={21} />
           </div>
+
           <div>
             <span>Inactive Accounts</span>
             <h2>{inactiveCount}</h2>
@@ -462,7 +570,10 @@ export default function People() {
       <div className="people-directory-card">
         <div className="people-directory-header">
           <div>
-            <h2>{isStudent ? "Student Directory" : "Teacher Directory"}</h2>
+            <h2>
+              {isStudent ? "Student Directory" : "Teacher Directory"}
+            </h2>
+
             <p>
               View, search and manage institution{" "}
               {isStudent ? "students" : "teachers"}.
@@ -481,6 +592,7 @@ export default function People() {
         <div className="people-filter-row">
           <div className="people-search">
             <Search size={17} />
+
             <input
               type="search"
               placeholder="Search by name, email or ID..."
@@ -528,6 +640,7 @@ export default function People() {
                       <div className="people-avatar">
                         {(person.name || "U").charAt(0).toUpperCase()}
                       </div>
+
                       <strong>{person.name}</strong>
                     </div>
                   </td>
@@ -553,15 +666,33 @@ export default function People() {
                   </td>
 
                   <td>
-                    <button
-                      className={`people-action-btn ${
-                        person.isActive ? "deactivate" : "activate"
-                      }`}
-                      onClick={() => toggleStatus(person)}
-                      disabled={busy}
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "8px",
+                        flexWrap: "wrap",
+                      }}
                     >
-                      {person.isActive ? "Deactivate" : "Activate"}
-                    </button>
+                      <button
+                        className={`people-action-btn ${
+                          person.isActive ? "deactivate" : "activate"
+                        }`}
+                        onClick={() => toggleStatus(person)}
+                        disabled={busy}
+                      >
+                        {person.isActive ? "Deactivate" : "Activate"}
+                      </button>
+
+                      <button
+                        className="people-action-btn deactivate"
+                        onClick={() => removePerson(person)}
+                        disabled={busy}
+                        title="Remove from institution"
+                      >
+                        <Trash2 size={14} />
+                        Remove
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -590,9 +721,10 @@ export default function People() {
 
           <div>
             <h3>Bulk Import {isStudent ? "Students" : "Teachers"}</h3>
+
             <p>
-              Register multiple {isStudent ? "students" : "teachers"} using a
-              CSV or Excel file.
+              Register multiple {isStudent ? "students" : "teachers"} using
+              a CSV or Excel file.
             </p>
           </div>
         </div>
@@ -609,6 +741,7 @@ export default function People() {
           <label className="people-file-label">
             <Upload size={16} />
             Choose File
+
             <input
               type="file"
               accept=".csv,.xlsx,.xls"
@@ -631,7 +764,11 @@ export default function People() {
           <div className="people-selected-file">
             <FileSpreadsheet size={15} />
             {file.name}
-            <button onClick={() => setFile(null)} aria-label="Remove file">
+
+            <button
+              onClick={() => setFile(null)}
+              aria-label="Remove file"
+            >
               <X size={15} />
             </button>
           </div>
@@ -639,6 +776,169 @@ export default function People() {
       </div>
     </>
   );
+
+  // --------------------------------------------------
+  // REMOVED PEOPLE DIRECTORY
+  // --------------------------------------------------
+
+  const renderRemovedPeople = () => {
+    const removedRows = removedPeople[removedType] || [];
+
+    const filteredRemoved = removedRows.filter((person) => {
+      const searchText = [
+        person.name,
+        person.email,
+        person.rollNumber,
+        person.employeeCode,
+        person.className,
+        person.section,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+
+      return searchText.includes(search.toLowerCase());
+    });
+
+    const studentView = removedType === "students";
+
+    return (
+      <div className="people-directory-card">
+        <div className="people-directory-header">
+          <div>
+            <h2>Removed People</h2>
+
+            <p>
+              Archived institution accounts. Their records and academic
+              history are preserved.
+            </p>
+          </div>
+
+          <button
+            className="people-secondary-btn"
+            onClick={() => loadRemovedPeople().catch(handleError)}
+            disabled={busy}
+          >
+            <RefreshCw size={16} />
+            Refresh
+          </button>
+        </div>
+
+        <div className="people-filter-row">
+          <select
+            value={removedType}
+            onChange={(event) => setRemovedType(event.target.value)}
+          >
+            <option value="students">Removed Students</option>
+            <option value="teachers">Removed Teachers</option>
+          </select>
+
+          <div className="people-search">
+            <Search size={17} />
+
+            <input
+              type="search"
+              placeholder="Search removed people..."
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="people-table-wrap">
+          <table className="people-table">
+            <thead>
+              <tr>
+                <th>
+                  {studentView ? "Roll Number" : "Employee Code"}
+                </th>
+
+                <th>Name</th>
+                <th>Institutional Login ID</th>
+
+                {studentView && <th>Class / Section</th>}
+
+                <th>Account Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {filteredRemoved.map((person) => {
+                const id = studentView
+                  ? person.studentId
+                  : person.teacherId;
+
+                return (
+                  <tr key={id}>
+                    <td>
+                      {person.rollNumber || person.employeeCode || "-"}
+                    </td>
+
+                    <td>
+                      <div className="people-person">
+                        <div className="people-avatar">
+                          {(person.name || "U").charAt(0).toUpperCase()}
+                        </div>
+
+                        <strong>{person.name}</strong>
+                      </div>
+                    </td>
+
+                    <td>{person.email || "-"}</td>
+
+                    {studentView && (
+                      <td>
+                        {person.className
+                          ? `${person.className} - ${person.section || ""}`
+                          : "Not assigned"}
+                      </td>
+                    )}
+
+                    <td>
+                      <span
+                        className={`people-status ${
+                          person.isActive ? "active" : "inactive"
+                        }`}
+                      >
+                        {person.isActive ? "Active" : "Inactive"}
+                      </span>
+                    </td>
+
+                    <td>
+                      <button
+                        className="people-secondary-btn"
+                        onClick={() => restorePerson(person)}
+                        disabled={busy}
+                      >
+                        <RotateCcw size={15} />
+                        Restore
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+
+          {!filteredRemoved.length && (
+            <div className="people-empty">
+              <Trash2 size={30} />
+              <h3>No removed records</h3>
+              <p>
+                There are no archived people in this category.
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div className="people-table-footer">
+          Showing {filteredRemoved.length} of {removedRows.length} removed
+          records
+        </div>
+      </div>
+    );
+  };
 
   // --------------------------------------------------
   // ADD PERSON MODAL
@@ -666,7 +966,9 @@ export default function People() {
                   <GraduationCap size={21} />
                 )}
               </span>
+
               <h2>Add {isStudent ? "Student" : "Teacher"}</h2>
+
               <p>Enter the account details below.</p>
             </div>
 
@@ -684,6 +986,7 @@ export default function People() {
               {personFields.map(([name, label, inputType]) => (
                 <label key={name}>
                   {label}
+
                   <input
                     name={name}
                     type={inputType}
@@ -696,8 +999,10 @@ export default function People() {
               {isStudent && (
                 <label className="full-width">
                   Class / Section
+
                   <select name="sectionId" defaultValue="">
                     <option value="">Not assigned</option>
+
                     {sections.map((section) => (
                       <option key={section.id} value={section.id}>
                         {section.label}
@@ -790,11 +1095,13 @@ export default function People() {
       <div className="people-bulk-config">
         <label>
           Target Class / Section
+
           <select
             value={targetSectionId}
             onChange={(event) => setTargetSectionId(event.target.value)}
           >
             <option value="">Select target section</option>
+
             {sections.map((section) => (
               <option key={section.id} value={section.id}>
                 {section.label}
@@ -807,6 +1114,7 @@ export default function People() {
           <>
             <label>
               Current academic year
+
               <input
                 value={fromYear}
                 onChange={(event) => setFromYear(event.target.value)}
@@ -816,6 +1124,7 @@ export default function People() {
 
             <label>
               Next academic year
+
               <input
                 value={toYear}
                 onChange={(event) => setToYear(event.target.value)}
@@ -867,6 +1176,7 @@ export default function People() {
         <div className="people-filter-row">
           <div className="people-search">
             <Search size={17} />
+
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -896,8 +1206,10 @@ export default function People() {
                       onChange={() => toggleSelected(person.studentId)}
                     />
                   </td>
+
                   <td>{person.rollNumber}</td>
                   <td>{person.name}</td>
+
                   <td>
                     {person.className
                       ? `${person.className} - ${person.section || ""}`
@@ -931,6 +1243,7 @@ export default function People() {
 
       <div className="people-tool-heading">
         <h2>Institutional Email Configuration</h2>
+
         <p>
           Set the domain and login ID format used for student and teacher
           accounts.
@@ -946,6 +1259,7 @@ export default function People() {
 
           <label>
             Teacher domain
+
             <input
               value={emailConfig.teacherEmailDomain}
               onChange={(event) =>
@@ -961,6 +1275,7 @@ export default function People() {
 
           <label>
             Login ID format
+
             <select
               value={emailConfig.teacherEmailFormat}
               onChange={(event) =>
@@ -973,12 +1288,14 @@ export default function People() {
               <option value="{firstname}.{lastname}">
                 First name + Last name
               </option>
+
               <option value="{employeeCode}">Employee code</option>
             </select>
           </label>
 
           <div className="people-email-example">
             <span>Example</span>
+
             <strong>
               {emailConfig.teacherEmailFormat === "{employeeCode}"
                 ? "T001"
@@ -996,6 +1313,7 @@ export default function People() {
 
           <label>
             Student domain
+
             <input
               value={emailConfig.studentEmailDomain}
               onChange={(event) =>
@@ -1011,6 +1329,7 @@ export default function People() {
 
           <label>
             Login ID format
+
             <select
               value={emailConfig.studentEmailFormat}
               onChange={(event) =>
@@ -1021,6 +1340,7 @@ export default function People() {
               }
             >
               <option value="{rollNumber}">Roll number</option>
+
               <option value="{firstname}.{lastname}">
                 First name + Last name
               </option>
@@ -1029,6 +1349,7 @@ export default function People() {
 
           <div className="people-email-example">
             <span>Example</span>
+
             <strong>
               {emailConfig.studentEmailFormat === "{rollNumber}"
                 ? "101"
@@ -1041,6 +1362,7 @@ export default function People() {
 
       <div className="people-email-warning">
         <AlertCircle size={17} />
+
         These settings generate institutional login IDs. They do not
         automatically create real email inboxes.
       </div>
@@ -1099,14 +1421,17 @@ export default function People() {
                     ? new Date(item.createdAt).toLocaleString()
                     : "-"}
                 </td>
+
                 <td>{item.importType}</td>
                 <td>{item.fileName || "-"}</td>
                 <td>{item.totalRecords}</td>
+
                 <td>
                   <span className="people-status active">
                     {item.successCount}
                   </span>
                 </td>
+
                 <td>
                   <span
                     className={`people-status ${
@@ -1140,7 +1465,9 @@ export default function People() {
       <div className="people-heading">
         <div>
           <span className="people-eyebrow">INSTITUTION MANAGEMENT</span>
+
           <h1>People Management</h1>
+
           <p>
             Manage student and teacher accounts from one place.
           </p>
@@ -1175,6 +1502,18 @@ export default function People() {
         </button>
 
         <button
+          className={activePage === "removed" ? "active" : ""}
+          onClick={() => {
+            setTool("");
+            setSearch("");
+            setActivePage("removed");
+          }}
+        >
+          <Trash2 size={18} />
+          Removed People
+        </button>
+
+        <button
           className={activePage === "tools" ? "active" : ""}
           onClick={() => {
             setTool("");
@@ -1193,7 +1532,9 @@ export default function People() {
           ) : (
             <AlertCircle size={18} />
           )}
+
           <span>{message}</span>
+
           <button onClick={() => setMessage("")}>
             <X size={16} />
           </button>
@@ -1203,12 +1544,15 @@ export default function People() {
       {(activePage === "students" || activePage === "teachers") &&
         renderDirectory()}
 
+      {activePage === "removed" && renderRemovedPeople()}
+
       {activePage === "tools" && (
         <>
           {!tool && (
             <>
               <div className="people-tools-intro">
                 <h2>Management Tools</h2>
+
                 <p>
                   Additional tools to manage institution accounts and
                   academic records.
