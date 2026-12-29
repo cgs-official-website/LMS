@@ -1,9 +1,10 @@
+
 import { Router } from "express";
 import { prisma } from "../../config/database.js";
 
 const router = Router();
 
-const MODULES = [
+export const TEACHER_MODULES = [
   "createCourse",
   "assessments",
   "gradebook",
@@ -12,6 +13,7 @@ const MODULES = [
   "analytics",
   "performance",
   "resources",
+  "attendance",
 ];
 
 const MODULE_DETAILS = {
@@ -55,16 +57,21 @@ const MODULE_DETAILS = {
     description: "Upload and manage teaching resources.",
     category: "Teaching",
   },
+  attendance: {
+    label: "Attendance",
+    description: "Allow access to attendance management APIs.",
+    category: "Academic Management",
+  },
 };
 
-function getInstitutionId(userId) {
+async function getInstitutionId(userId) {
   return prisma.institutionAdminProfile.findUnique({
     where: { userId },
     select: { institutionId: true },
   });
 }
 
-// GET MODULE PERMISSIONS
+// GET: institution's teacher module settings
 router.get("/teacher-module-access", async (req, res, next) => {
   try {
     const admin = await getInstitutionId(req.user.id);
@@ -81,23 +88,23 @@ router.get("/teacher-module-access", async (req, res, next) => {
       },
     });
 
-    const result = MODULES.map((module) => {
-      const saved = rows.find((row) => row.module === module);
+    const saved = new Map(
+      rows.map((row) => [row.module, row.enabled])
+    );
 
-      return {
-        key: module,
-        ...MODULE_DETAILS[module],
-        enabled: saved?.enabled ?? false,
-      };
-    });
+    const result = TEACHER_MODULES.map((module) => ({
+      key: module,
+      ...MODULE_DETAILS[module],
+      enabled: saved.get(module) ?? false,
+    }));
 
-    res.json(result);
+    return res.json(result);
   } catch (error) {
     next(error);
   }
 });
 
-// SAVE MODULE PERMISSIONS
+// PUT: save institution's teacher module settings
 router.put("/teacher-module-access", async (req, res, next) => {
   try {
     const admin = await getInstitutionId(req.user.id);
@@ -108,28 +115,31 @@ router.put("/teacher-module-access", async (req, res, next) => {
       });
     }
 
-    const { modules } = req.body;
+    const { modules } = req.body ?? {};
 
-    if (!Array.isArray(modules)) {
+    if (!Array.isArray(modules) || modules.length === 0) {
       return res.status(400).json({
-        message: "Invalid module permissions.",
+        message: "Please provide at least one module setting.",
       });
     }
 
     const invalid = modules.some(
       (item) =>
-        !MODULES.includes(item.module) ||
+        !item ||
+        !TEACHER_MODULES.includes(item.module) ||
         typeof item.enabled !== "boolean"
     );
 
     if (invalid) {
       return res.status(400).json({
-        message: "Invalid module selection.",
+        message: "Invalid teacher module selection.",
       });
     }
 
     const uniqueModules = [
-      ...new Map(modules.map((item) => [item.module, item])).values(),
+      ...new Map(
+        modules.map((item) => [item.module, item])
+      ).values(),
     ];
 
     await prisma.$transaction(
@@ -153,7 +163,7 @@ router.put("/teacher-module-access", async (req, res, next) => {
       )
     );
 
-    res.json({
+    return res.json({
       success: true,
       message: "Teacher module permissions updated successfully.",
     });

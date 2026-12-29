@@ -1,6 +1,9 @@
+
 import { prisma } from "../../config/database.js";
 
 const SUPPORT_ROLES = ["SUPPORT_ADMIN", "SUPER_ADMIN"];
+const INSTITUTION_ADMIN = "INSTITUTION_ADMIN";
+const INSTITUTION_USERS = ["STUDENT", "TEACHER"];
 
 const httpError = (message, status = 400) =>
   Object.assign(new Error(message), { status });
@@ -19,9 +22,7 @@ const ticketInclude = {
     },
   },
   replies: {
-    orderBy: {
-      createdAt: "asc",
-    },
+    orderBy: { createdAt: "asc" },
     include: {
       author: {
         select: {
@@ -36,6 +37,39 @@ const ticketInclude = {
   },
 };
 
+// Resolve the institution belonging to the logged-in user.
+async function getUserInstitutionId(user) {
+  if (user.role === "STUDENT") {
+    const profile = await prisma.studentProfile.findUnique({
+      where: { userId: user.id },
+      select: { institutionId: true },
+    });
+
+    return profile?.institutionId || null;
+  }
+
+  if (user.role === "TEACHER") {
+    const profile = await prisma.teacherProfile.findUnique({
+      where: { userId: user.id },
+      select: { institutionId: true },
+    });
+
+    return profile?.institutionId || null;
+  }
+
+  if (user.role === INSTITUTION_ADMIN) {
+    const profile = await prisma.institutionAdminProfile.findUnique({
+      where: { userId: user.id },
+      select: { institutionId: true },
+    });
+
+    return profile?.institutionId || null;
+  }
+
+  return null;
+}
+
+// Send notification to one user.
 async function notifyUser(recipientId, title, message, actionUrl) {
   try {
     await prisma.notification.create({
@@ -52,17 +86,46 @@ async function notifyUser(recipientId, title, message, actionUrl) {
   }
 }
 
-async function notifySupportAdmins(title, message, actionUrl) {
-  const admins = await prisma.user.findMany({
+// Notify only Institution Admins belonging to this institution.
+async function notifyInstitutionAdmins(
+  institutionId,
+  title,
+  message,
+  actionUrl
+) {
+  if (!institutionId) return;
+
+  const admins = await prisma.institutionAdminProfile.findMany({
     where: {
-      role: {
-        in: SUPPORT_ROLES,
+      institutionId,
+      user: {
+        isActive: true,
       },
-      isActive: true,
     },
     select: {
-      id: true,
+      userId: true,
     },
+  });
+
+  await Promise.all(
+    admins.map((admin) =>
+      notifyUser(admin.userId, title, message, actionUrl)
+    )
+  );
+}
+
+// Notify Super Admin / Support Admin only for explicitly escalated tickets.
+async function notifyEscalatedSupportAdmins(
+  title,
+  message,
+  actionUrl
+) {
+  const admins = await prisma.user.findMany({
+    where: {
+      role: { in: SUPPORT_ROLES },
+      isActive: true,
+    },
+    select: { id: true },
   });
 
   await Promise.all(
@@ -74,23 +137,76 @@ async function notifySupportAdmins(title, message, actionUrl) {
 
 function generateTicketNumber() {
   const date = new Date();
+
   const datePart = [
     date.getFullYear(),
     String(date.getMonth() + 1).padStart(2, "0"),
     String(date.getDate()).padStart(2, "0"),
   ].join("");
 
-  const randomPart = Math.floor(100000 + Math.random() * 900000);
+  const randomPart = Math.floor(
+    100000 + Math.random() * 900000
+  );
 
   return `SUP-${datePart}-${randomPart}`;
 }
 
-// Create a new ticket.
-export async function createTicket(userId, payload) {
-  const { subject, description, category, priority, attachments } = payload;
+// Check whether a user can access a ticket.
+async function assertTicketAccess(user, ticket) {
+  if (
+    ticket.requesterId === user.id &&
+    ["STUDENT", "TEACHER"].includes(user.role)
+  ) {
+    return;
+  }
 
-  if (!subject?.trim() || !description?.trim() || !category?.trim()) {
-    throw httpError("Subject, description and category are required.");
+  if (user.role === INSTITUTION_ADMIN) {
+    const institutionId = await getUserInstitutionId(user);
+
+    if (
+      institutionId &&
+      ticket.institutionId === institutionId
+    ) {
+      return;
+    }
+
+    throw httpError(
+      "You are not allowed to access this institution's ticket.",
+      403
+    );
+  }
+
+  if (
+    isSupportAdmin(user.role) &&
+    ticket.forwardedToSuperAdmin
+  ) {
+    return;
+  }
+
+  throw httpError(
+    "You are not allowed to access this ticket.",
+    403
+  );
+}
+
+// Create a new support ticket.
+export async function createTicket(userId, payload) {
+  const {
+    subject,
+    description,
+    category,
+    priority,
+    attachments,
+  } = payload;
+
+  if (
+    !subject?.trim() ||
+    !description?.trim() ||
+    !category?.trim()
+  ) {
+    throw httpError(
+      "Subject, description and category are required."
+    );
   }
 
   if (subject.trim().length > 200) {
@@ -98,13 +214,52 @@ export async function createTicket(userId, payload) {
   }
 
   if (description.trim().length > 10000) {
-    throw httpError("Description cannot exceed 10,000 characters.");
+    throw httpError(
+      "Description cannot exceed 10,000 characters."
+    );
   }
 
-  const allowedPriorities = ["LOW", "MEDIUM", "HIGH", "URGENT"];
+  const allowedPriorities = [
+    "LOW",
+    "MEDIUM",
+    "HIGH",
+    "URGENT",
+  ];
 
   if (priority && !allowedPriorities.includes(priority)) {
     throw httpError("Invalid ticket priority.");
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      name: true,
+      role: true,
+    },
+  });
+
+  if (!user) {
+    throw httpError("User not found.", 404);
+  }
+
+  if (
+    !INSTITUTION_USERS.includes(user.role) &&
+    user.role !== INSTITUTION_ADMIN
+  ) {
+    throw httpError(
+      "Only institution users can create institution support tickets.",
+      403
+    );
+  }
+
+  const institutionId = await getUserInstitutionId(user);
+
+  if (!institutionId) {
+    throw httpError(
+      "Your account is not connected to an institution. Please contact your administrator.",
+      403
+    );
   }
 
   const ticket = await prisma.supportTicket.create({
@@ -115,26 +270,51 @@ export async function createTicket(userId, payload) {
       category: category.trim(),
       priority: priority || "MEDIUM",
       requesterId: userId,
-      attachments: Array.isArray(attachments) ? attachments : [],
+      institutionId,
+      attachments: Array.isArray(attachments)
+        ? attachments
+        : [],
     },
     include: ticketInclude,
   });
 
-  await notifySupportAdmins(
+  await notifyInstitutionAdmins(
+    institutionId,
     "New support ticket",
-    `${ticket.requester.name || "A user"} created ticket ${ticket.ticketNumber}.`,
-    "/support"
+    `${user.name || "A user"} created ticket ${ticket.ticketNumber}.`,
+    `/support/tickets/${ticket.id}`
   );
 
   return ticket;
 }
 
-// Get tickets based on the user's role.
+// Retrieve tickets according to the logged-in role.
 export async function getTickets(user, filters = {}) {
   const where = {};
 
-  if (!isSupportAdmin(user.role)) {
+  if (
+    user.role === "STUDENT" ||
+    user.role === "TEACHER"
+  ) {
+    // Students and teachers see only their own tickets.
     where.requesterId = user.id;
+  } else if (user.role === INSTITUTION_ADMIN) {
+    // Institution Admin sees tickets from their own institution.
+    const institutionId = await getUserInstitutionId(user);
+
+    if (!institutionId) {
+      throw httpError(
+        "Institution Admin profile not found.",
+        403
+      );
+    }
+
+    where.institutionId = institutionId;
+  } else if (isSupportAdmin(user.role)) {
+    // Platform Support Admin sees only escalated tickets.
+    where.forwardedToSuperAdmin = true;
+  } else {
+    throw httpError("You are not allowed to view support tickets.", 403);
   }
 
   if (filters.status) {
@@ -171,12 +351,10 @@ export async function getTickets(user, filters = {}) {
   });
 }
 
-// Get one ticket.
+// Retrieve one ticket.
 export async function getTicketById(user, ticketId) {
   const ticket = await prisma.supportTicket.findUnique({
-    where: {
-      id: ticketId,
-    },
+    where: { id: ticketId },
     include: ticketInclude,
   });
 
@@ -184,15 +362,17 @@ export async function getTicketById(user, ticketId) {
     throw httpError("Support ticket not found.", 404);
   }
 
-  if (!isSupportAdmin(user.role) && ticket.requesterId !== user.id) {
-    throw httpError("You are not allowed to access this ticket.", 403);
-  }
+  await assertTicketAccess(user, ticket);
 
   return ticket;
 }
 
 // Add a reply to a ticket.
-export async function addTicketReply(user, ticketId, message) {
+export async function addTicketReply(
+  user,
+  ticketId,
+  message
+) {
   if (!message?.trim()) {
     throw httpError("Reply message cannot be empty.");
   }
@@ -204,7 +384,9 @@ export async function addTicketReply(user, ticketId, message) {
   const ticket = await getTicketById(user, ticketId);
 
   if (ticket.status === "CLOSED") {
-    throw httpError("This ticket is closed and cannot receive new replies.");
+    throw httpError(
+      "This ticket is closed and cannot receive new replies."
+    );
   }
 
   const reply = await prisma.supportTicketReply.create({
@@ -226,17 +408,29 @@ export async function addTicketReply(user, ticketId, message) {
     },
   });
 
-  if (isSupportAdmin(user.role)) {
+  if (
+    user.role === INSTITUTION_ADMIN ||
+    isSupportAdmin(user.role)
+  ) {
+    // Admin response goes to the original requester.
     await notifyUser(
       ticket.requesterId,
       "Support team replied",
-      `A support team member replied to ticket ${ticket.ticketNumber}.`,
+      `An administrator replied to ticket ${ticket.ticketNumber}.`,
+      `/support/tickets/${ticket.id}`
+    );
+  } else if (ticket.forwardedToSuperAdmin) {
+    await notifyEscalatedSupportAdmins(
+      "New ticket reply",
+      `A user replied to escalated ticket ${ticket.ticketNumber}.`,
       `/support/tickets/${ticket.id}`
     );
   } else {
-    await notifySupportAdmins(
+    // Teacher/student response goes to their Institution Admin.
+    await notifyInstitutionAdmins(
+      ticket.institutionId,
       "New ticket reply",
-      `A teacher replied to ticket ${ticket.ticketNumber}.`,
+      `A user replied to ticket ${ticket.ticketNumber}.`,
       `/support/tickets/${ticket.id}`
     );
   }
@@ -245,9 +439,19 @@ export async function addTicketReply(user, ticketId, message) {
 }
 
 // Update ticket status.
-export async function updateTicketStatus(user, ticketId, status) {
-  if (!isSupportAdmin(user.role)) {
-    throw httpError("Only Support Admins and Super Admins can update ticket status.", 403);
+export async function updateTicketStatus(
+  user,
+  ticketId,
+  status
+) {
+  if (
+    user.role !== INSTITUTION_ADMIN &&
+    !isSupportAdmin(user.role)
+  ) {
+    throw httpError(
+      "Only Institution Admins or authorized Support Admins can update ticket status.",
+      403
+    );
   }
 
   const allowedStatuses = [
@@ -261,20 +465,10 @@ export async function updateTicketStatus(user, ticketId, status) {
     throw httpError("Invalid ticket status.");
   }
 
-  const ticket = await prisma.supportTicket.findUnique({
-    where: {
-      id: ticketId,
-    },
-  });
-
-  if (!ticket) {
-    throw httpError("Support ticket not found.", 404);
-  }
+  const ticket = await getTicketById(user, ticketId);
 
   const updatedTicket = await prisma.supportTicket.update({
-    where: {
-      id: ticketId,
-    },
+    where: { id: ticketId },
     data: {
       status,
       resolvedAt:
@@ -296,34 +490,92 @@ export async function updateTicketStatus(user, ticketId, status) {
 }
 
 // Update ticket priority.
-export async function updateTicketPriority(user, ticketId, priority) {
-  if (!isSupportAdmin(user.role)) {
-    throw httpError("Only Support Admins and Super Admins can update priority.", 403);
+export async function updateTicketPriority(
+  user,
+  ticketId,
+  priority
+) {
+  if (
+    user.role !== INSTITUTION_ADMIN &&
+    !isSupportAdmin(user.role)
+  ) {
+    throw httpError(
+      "Only Institution Admins or authorized Support Admins can update ticket priority.",
+      403
+    );
   }
 
-  const allowedPriorities = ["LOW", "MEDIUM", "HIGH", "URGENT"];
+  const allowedPriorities = [
+    "LOW",
+    "MEDIUM",
+    "HIGH",
+    "URGENT",
+  ];
 
   if (!allowedPriorities.includes(priority)) {
     throw httpError("Invalid ticket priority.");
   }
 
-  const ticket = await prisma.supportTicket.findUnique({
-    where: {
-      id: ticketId,
-    },
-  });
-
-  if (!ticket) {
-    throw httpError("Support ticket not found.", 404);
-  }
+  const ticket = await getTicketById(user, ticketId);
 
   return prisma.supportTicket.update({
-    where: {
-      id: ticketId,
-    },
+    where: { id: ticketId },
+    data: { priority },
+    include: ticketInclude,
+  });
+}
+// Forward an Institution Admin ticket to the Super Admin team.
+export async function forwardTicketToSuperAdmin(
+  user,
+  ticketId,
+  escalationNote
+) {
+  if (user.role !== INSTITUTION_ADMIN) {
+    throw httpError(
+      "Only Institution Admins can forward tickets to Super Admin.",
+      403
+    );
+  }
+
+  const ticket = await getTicketById(user, ticketId);
+
+  if (ticket.forwardedToSuperAdmin) {
+    throw httpError(
+      "This ticket has already been forwarded to Super Admin."
+    );
+  }
+
+  const note = String(escalationNote || "").trim();
+
+  if (note.length > 5000) {
+    throw httpError(
+      "Forwarding note cannot exceed 5,000 characters."
+    );
+  }
+
+  const updatedTicket = await prisma.supportTicket.update({
+    where: { id: ticketId },
     data: {
-      priority,
+      forwardedToSuperAdmin: true,
+      forwardedAt: new Date(),
+      escalationNote: note || null,
+      status: "IN_PROGRESS",
     },
     include: ticketInclude,
   });
+
+  await notifyEscalatedSupportAdmins(
+    "New forwarded support ticket",
+    `Institution Admin forwarded ticket ${ticket.ticketNumber}: ${ticket.subject}`,
+    `/superadmin/support/tickets/${ticket.id}`
+  );
+
+  await notifyUser(
+    ticket.requesterId,
+    "Your support ticket was escalated",
+    `Your ticket ${ticket.ticketNumber} has been forwarded to the Super Admin team.`,
+    `/support/tickets/${ticket.id}`
+  );
+
+  return updatedTicket;
 }

@@ -28,6 +28,16 @@ async function check(
     });
   }
 
+  // Subject Teachers must never access attendance.
+  // This restriction overrides previously saved permission records.
+  if (module === "attendance" && role !== "CLASS_TEACHER") {
+    return res.status(403).json({
+      message:
+        "Attendance access is available only to Class Teachers.",
+    });
+  }
+
+
   if (!COLUMN[action]) {
     return res.status(400).json({
       message: "Invalid permission action",

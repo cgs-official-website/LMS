@@ -9,7 +9,6 @@ import {
   updateProfileController,
   todayScheduleController,
 } from "./teachers.controller.js";
-import * as content from "../content/content.controller.js";
 import { gradebookController } from "./gradebook.js";
 import { getAttendance, saveAttendance } from "./attendance.js";
 import { getRemedial, addRemedial, completeRemedial } from "./remedial.js";
@@ -34,16 +33,27 @@ import {
 } from "./settings.controller.js";
 import { requireTeaching } from "../../middleware/teacherPermission.js";
 import sponsoredCoursesRoutes from "./sponsored-courses.routes.js";
-import {
-  getTeacherModuleAccess,
-} from "./teacher-module-access.js";
+import { getTeacherModuleAccess } from "./teacher-module-access.js";
 import { requireTeacherModule } from "../../middleware/requireTeacherModule.js";
-
 
 const router = Router();
 
 router.use(authenticate, authorize("TEACHER"));
 
+router.get("/module-access", getTeacherModuleAccess);
+
+// Institution-level module gates (registered ONCE before protected routes).
+router.use("/courses", requireTeacherModule("createCourse"));
+router.use("/course-files", requireTeacherModule("createCourse"));
+router.use("/lessons", requireTeacherModule("createCourse"));
+router.use("/assignments", requireTeacherModule("assessments"));
+router.use("/gradebook", requireTeacherModule("gradebook"));
+router.use("/attendance", requireTeacherModule("attendance"));
+router.use("/live-classes", requireTeacherModule("liveClasses"));
+router.use("/analytics", requireTeacherModule("analytics"));
+router.use("/performance", requireTeacherModule("performance"));
+
+// Core teacher routes
 router.get("/dashboard", dashboardController);
 router.get("/schedule/today", todayScheduleController);
 router.get("/classes", classesController);
@@ -51,78 +61,90 @@ router.get("/students", studentsController);
 router.get("/profile", getProfileController);
 router.put("/profile", updateProfileController);
 
+// Lesson management
 router.get("/lessons", lessons.teacherListLessons);
-
 router.post("/lessons", lessons.teacherCreateLesson);
-
 router.put("/lessons/:id", lessons.teacherUpdateLesson);
-
 router.delete("/lessons/:id", lessons.teacherDeleteLesson);
 
-// ASSIGNMENT MANAGEMENT
-
-router.get(
-  "/assignments",
-  assignments.teacherListAssignments
-);
-
-router.post(
-  "/assignments",
-  assignments.teacherCreateAssignment
-);
-
-router.put(
-  "/assignments/:id",
-  assignments.teacherUpdateAssignment
-);
-
-router.delete(
-  "/assignments/:id",
-  assignments.teacherDeleteAssignment
-);
-
-router.get(
-  "/assignments/:id/submissions",
-  assignments.teacherListSubmissions
-);
-
+// Assignment management
+router.get("/assignments", assignments.teacherListAssignments);
+router.post("/assignments", assignments.teacherCreateAssignment);
+router.put("/assignments/:id", assignments.teacherUpdateAssignment);
+router.delete("/assignments/:id", assignments.teacherDeleteAssignment);
+router.get("/assignments/:id/submissions", assignments.teacherListSubmissions);
 router.patch(
   "/submissions/:submissionId/grade",
   assignments.teacherGradeSubmission
 );
 
-
+// Teaching-scoped academic modules (per-class/subject permission checks)
+router.get(
+  "/gradebook/:teachingId",
+  requireTeaching("marks", "view"),
+  gradebookController
+);
+router.get(
+  "/attendance/:teachingId",
+  requireTeaching("attendance", "view"),
+  getAttendance
+);
 router.put(
-  "/assignments/:id",
-  content.teacherUpdateAssignment
+  "/attendance/:teachingId",
+  requireTeaching("attendance", "edit"),
+  saveAttendance
 );
-
-router.delete(
-  "/assignments/:id",
-  content.teacherDeleteAssignment
+router.get(
+  "/remedial/:teachingId",
+  requireTeaching("marks", "view"),
+  getRemedial
 );
-
-router.patch(
-  "/submissions/:submissionId/grade",
-  content.teacherGradeSubmission
+router.post(
+  "/remedial/:teachingId",
+  requireTeaching("marks", "add"),
+  addRemedial
 );
-router.get("/gradebook/:teachingId", gradebookController);
-router.get("/attendance/:teachingId", getAttendance);
-router.put("/attendance/:teachingId", saveAttendance);
-router.get("/remedial/:teachingId", getRemedial);
-router.post("/remedial/:teachingId", addRemedial);
 router.patch("/remedial-tasks/:id", completeRemedial);
+
+// Timetable
 router.get("/timetable", listTimetable);
 router.post("/timetable", addPeriod);
 router.delete("/timetable/:id", deletePeriod);
-router.get("/catch-up/:teachingId", getCatchUp);
-router.post("/catch-up/:teachingId", sendCatchUp);
-router.get("/performance/:teachingId", performanceController);
-router.post("/performance/:teachingId/notify", notifyController);
-router.get("/announcements/:teachingId", listAnnouncements);
-router.post("/announcements/:teachingId", createAnnouncement);
+
+// Catch-up, performance, and announcements
+router.get(
+  "/catch-up/:teachingId",
+  requireTeaching("attendance", "view"),
+  getCatchUp
+);
+router.post(
+  "/catch-up/:teachingId",
+  requireTeaching("announcements", "add"),
+  sendCatchUp
+);
+router.get(
+  "/performance/:teachingId",
+  requireTeaching("marks", "view"),
+  performanceController
+);
+router.post(
+  "/performance/:teachingId/notify",
+  requireTeaching("announcements", "add"),
+  notifyController
+);
+router.get(
+  "/announcements/:teachingId",
+  requireTeaching("announcements", "view"),
+  listAnnouncements
+);
+router.post(
+  "/announcements/:teachingId",
+  requireTeaching("announcements", "add"),
+  createAnnouncement
+);
 router.delete("/announcements/:id", deleteAnnouncement);
 
+// Course file uploads
 router.post(
   "/course-files",
   uploadCourseFile.single("file"),
@@ -148,100 +170,36 @@ router.post(
   }
 );
 
-
-// =============================================
-// TEACHER COURSE MANAGEMENT
-// =============================================
-
+// Teacher course management (academic TeacherCourse / TeacherCourseLesson / TeacherCourseMaterial)
 router.get("/courses", courses.listCourses);
-
 router.post("/courses", courses.createCourse);
-
 router.put("/courses/:id", courses.updateCourse);
-
 router.delete("/courses/:id", courses.deleteCourse);
-
 router.post("/courses/:id/chapters", courses.createChapter);
+router.post("/chapters/:chapterId/lessons", courses.createCourseLesson);
+router.post("/lessons/:lessonId/materials", courses.createLessonMaterial);
+router.patch("/courses/:id/publish", courses.publishCourse);
 
-router.post(
-  "/chapters/:chapterId/lessons",
-  courses.createCourseLesson
-);
-
-router.post(
-  "/lessons/:lessonId/materials",
-  courses.createLessonMaterial
-);
-
-router.patch(
-  "/courses/:id/publish",
-  courses.publishCourse
-);
-// LIVE CLASSES
-
+// Live classes
 router.get("/live-classes", liveClasses.teacherListLiveClasses);
-
 router.post("/live-classes", liveClasses.teacherCreateLiveClass);
-
-router.patch(
-  "/live-classes/:id/start",
-  liveClasses.teacherStartLiveClass
-);
-
-router.patch(
-  "/live-classes/:id/end",
-  liveClasses.teacherEndLiveClass
-);
-
-router.get(
-  "/live-classes/:id/room",
-  liveClasses.teacherGetLiveRoom
-);
-
+router.patch("/live-classes/:id/start", liveClasses.teacherStartLiveClass);
+router.patch("/live-classes/:id/end", liveClasses.teacherEndLiveClass);
+router.get("/live-classes/:id/room", liveClasses.teacherGetLiveRoom);
 router.get(
   "/live-classes/:id/participants",
   liveClasses.teacherGetParticipants
 );
 
+// Analytics
 router.get("/analytics", analyticsController);
-// TEACHER SETTINGS
 
+// Settings
 router.get("/settings", getSettingsController);
+router.put("/settings/preferences", updatePreferencesController);
+router.put("/settings/password", changePasswordController);
 
-router.put(
-  "/settings/preferences",
-  updatePreferencesController
-);
-
-router.put(
-  "/settings/password",
-  changePasswordController
-);
-router.get("/gradebook/:teachingId", requireTeaching("marks", "view"), gradebookController);
-router.get("/attendance/:teachingId", requireTeaching("attendance", "view"), getAttendance);
-router.put("/attendance/:teachingId", requireTeaching("attendance", "edit"), saveAttendance);
-router.get("/remedial/:teachingId", requireTeaching("marks", "view"), getRemedial);
-router.post("/remedial/:teachingId", requireTeaching("marks", "add"), addRemedial);
-router.get("/catch-up/:teachingId", requireTeaching("attendance", "view"), getCatchUp);
-router.post("/catch-up/:teachingId", requireTeaching("announcements", "add"), sendCatchUp);
-router.get("/performance/:teachingId", requireTeaching("marks", "view"), performanceController);
-router.post("/performance/:teachingId/notify", requireTeaching("announcements", "add"), notifyController);
-router.get("/announcements/:teachingId", requireTeaching("announcements", "view"), listAnnouncements);
-router.post("/announcements/:teachingId", requireTeaching("announcements", "add"), createAnnouncement);
-
-router.use(
-  "/sponsored-courses",
-  sponsoredCoursesRoutes
-);
-router.get("/module-access", getTeacherModuleAccess);
-router.use("/courses", requireTeacherModule("createCourse"));
-router.use("/live-classes", requireTeacherModule("liveClasses"));
-router.use("/analytics", requireTeacherModule("analytics"));
-
-router.use("/assignments", requireTeacherModule("assignments"));
-router.use("/lessons", requireTeacherModule("lessons"));
-router.use("/gradebook", requireTeacherModule("gradebook"));
-router.use("/attendance", requireTeacherModule("attendance"));
-router.use("/performance", requireTeacherModule("performance"));
+// Sponsored courses
+router.use("/sponsored-courses", sponsoredCoursesRoutes);
 
 export default router;

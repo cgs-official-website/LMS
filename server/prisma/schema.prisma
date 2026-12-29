@@ -779,8 +779,7 @@ model Course {
   @@index([institutionId])
   @@index([categoryId])
   @@index([status])
-}
-  
+} 
 model CourseModule {
   id        String   @id @default(uuid())
   courseId  String

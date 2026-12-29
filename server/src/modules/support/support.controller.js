@@ -1,3 +1,4 @@
+
 import * as supportService from "./support.service.js";
 
 const handleError = (res, error) => {
@@ -10,7 +11,6 @@ const handleError = (res, error) => {
   });
 };
 
-// POST /api/support/tickets
 export async function createTicketController(req, res) {
   try {
     const ticket = await supportService.createTicket(
@@ -27,7 +27,6 @@ export async function createTicketController(req, res) {
   }
 }
 
-// GET /api/support/tickets
 export async function getTicketsController(req, res) {
   try {
     const tickets = await supportService.getTickets(req.user, {
@@ -36,15 +35,12 @@ export async function getTicketsController(req, res) {
       search: req.query.search,
     });
 
-    return res.status(200).json({
-      tickets,
-    });
+    return res.status(200).json({ tickets });
   } catch (error) {
     return handleError(res, error);
   }
 }
 
-// GET /api/support/tickets/:ticketId
 export async function getTicketController(req, res) {
   try {
     const ticket = await supportService.getTicketById(
@@ -52,15 +48,12 @@ export async function getTicketController(req, res) {
       req.params.ticketId
     );
 
-    return res.status(200).json({
-      ticket,
-    });
+    return res.status(200).json({ ticket });
   } catch (error) {
     return handleError(res, error);
   }
 }
 
-// POST /api/support/tickets/:ticketId/replies
 export async function addTicketReplyController(req, res) {
   try {
     const reply = await supportService.addTicketReply(
@@ -78,7 +71,6 @@ export async function addTicketReplyController(req, res) {
   }
 }
 
-// PATCH /api/support/tickets/:ticketId/status
 export async function updateTicketStatusController(req, res) {
   try {
     const ticket = await supportService.updateTicketStatus(
@@ -96,7 +88,6 @@ export async function updateTicketStatusController(req, res) {
   }
 }
 
-// PATCH /api/support/tickets/:ticketId/priority
 export async function updateTicketPriorityController(req, res) {
   try {
     const ticket = await supportService.updateTicketPriority(
@@ -107,6 +98,24 @@ export async function updateTicketPriorityController(req, res) {
 
     return res.status(200).json({
       message: "Ticket priority updated successfully.",
+      ticket,
+    });
+  } catch (error) {
+    return handleError(res, error);
+  }
+}
+
+export async function forwardTicketController(req, res) {
+  try {
+    const ticket =
+      await supportService.forwardTicketToSuperAdmin(
+        req.user,
+        req.params.ticketId,
+        req.body?.escalationNote
+      );
+
+    return res.status(200).json({
+      message: "Ticket forwarded to Super Admin successfully.",
       ticket,
     });
   } catch (error) {
