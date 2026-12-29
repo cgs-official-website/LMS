@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { Home, User, Search, BookOpen, PlusCircle, Users, FileText, Video, Wallet, Bell, GraduationCap, CheckSquare, Award, Heart, Star, Target, Play, Edit3, BarChart2, CalendarDays, Package, Receipt, MessageSquare, HelpCircle, Settings, Send, LogOut, ArrowLeftRight } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import RequestStatus from "../../RequestStatus.jsx";
 import courseText from "../../courseText.js";
@@ -92,7 +93,7 @@ const MENU = {
   "Super Admin": [["Main Menu", ["Dashboard", "Requests", "Courses"]]],
 };
 const ALIAS = { "Explore Courses": "Courses", "My Courses": "Courses", "Create Course": "Create course", "My Learners": "Students", Notifications: "Messages", "My Profile": "Profile", "My Learning": "My learning", "Continue Learning": "My learning" };
-const ICON = { Dashboard: "🏠", Courses: "📚", "Explore Courses": "🔍", "My Courses": "📚", "Create Course": "➕", "My Learners": "👥", Assignments: "📝", "Live classes": "🎥", Earnings: "💰", Notifications: "🔔", "My Profile": "👤", "My Learning": "🎓", Requests: "✅", Certificates: "🏆", Wishlist: "🤍", "My Skills & Competencies": "✨", "Learning Goals & Milestones": "🎯", "Continue Learning": "▶️", Examinations: "✏️", "Results & Progress": "📊", "Personal Study Planner": "🗓️", "My Packages": "📦", "Payment History": "🧾", "Feedback & Suggestions": "💬", "Help & Support": "❓", Settings: "⚙️" };
+const ICON = { "Dashboard": Home, "Courses": BookOpen, "Explore Courses": Search, "My Courses": BookOpen, "Create Course": PlusCircle, "My Learners": Users, "Assignments": FileText, "Live classes": Video, "Earnings": Wallet, "Notifications": Bell, "My Profile": User, "My Learning": GraduationCap, "Requests": CheckSquare, "My Requests": Send, "Certificates": Award, "Wishlist": Heart, "My Skills & Competencies": Star, "Learning Goals & Milestones": Target, "Continue Learning": Play, "Examinations": Edit3, "Results & Progress": BarChart2, "Personal Study Planner": CalendarDays, "My Packages": Package, "Payment History": Receipt, "Feedback & Suggestions": MessageSquare, "Help & Support": HelpCircle, "Settings": Settings };
 const SETTINGS = ["Account Settings", "Change Password", "Notification Preferences", "Learning Preferences", "Privacy Settings"];
 const TABS = ["Course information", "Summary", "Course outline", "Books and references", "Instructor bio", "Certificate", "Videos and PDFs"];
 const START = {
@@ -144,6 +145,8 @@ export default function SriPortal({ initialRole = "Learner" }) {
   const user = authUser?.name || authUser?.firstName || authUser?.email || "User";
   const canSwitchRole = authUser?.role === "INSTRUCTOR";
 
+  const choiceKey = `sri-choice-${authUser?.email}`;
+  const [chosen, setChosen] = useState(() => sessionStorage.getItem(choiceKey));
   const [data, setData] = useState(load);
   const [cert, setCert] = useState(null);
   const [role, setRole] = useState(
@@ -173,6 +176,7 @@ export default function SriPortal({ initialRole = "Learner" }) {
   }, [initialRole]);
 
   const handleLogout = () => {
+    sessionStorage.removeItem(choiceKey);
     authLogout();
     navigate("/login", { replace: true });
   };
@@ -465,6 +469,33 @@ export default function SriPortal({ initialRole = "Learner" }) {
     .slice(0, 2)
     .toUpperCase();
 
+  const chooseRole = (next) => {
+    sessionStorage.setItem(choiceKey, next);
+    setChosen(next);
+    setRole(next);
+    setPage("Dashboard");
+    navigate(next === "Instructor" ? "/instructor/dashboard" : "/learner/dashboard", { replace: true });
+  };
+
+  if (canSwitchRole && !chosen) {
+    const card = { width: 260, padding: 28, borderRadius: 16, border: "1px solid #DDD6FE", background: "#fff", color: "#210F45", cursor: "pointer", textAlign: "center" };
+    return (
+      <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 24, padding: 24, background: "linear-gradient(160deg, #210F45, #4C1D95)" }}>
+        <h1 style={{ color: "#fff", margin: 0, textAlign: "center" }}>Welcome, {user}. Choose a dashboard</h1>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 20, justifyContent: "center" }}>
+          {[["Instructor", Users, "Create courses and teach"], ["Learner", GraduationCap, "Join courses and learn"]].map(([name, Icon, text]) => (
+            <button key={name} type="button" style={card} onClick={() => chooseRole(name)}>
+              <Icon size={40} />
+              <strong style={{ display: "block", fontSize: 18, margin: "12px 0 6px" }}>{name} Dashboard</strong>
+              <span>{text}</span>
+            </button>
+          ))}
+        </div>
+        <button type="button" onClick={handleLogout} style={{ background: "none", border: "none", color: "#C4FFE6", cursor: "pointer" }}>Logout</button>
+      </div>
+    );
+  }
+
   return (
     <div className="layout sri-kavi-shell">
       <nav aria-label="Dashboard navigation">
@@ -485,7 +516,7 @@ export default function SriPortal({ initialRole = "Learner" }) {
             className="sri-switch-btn"
             onClick={handleSwitchRole}
           >
-            <span className="sri-nav-icon">⇄</span>
+            <span className="sri-nav-icon"><ArrowLeftRight size={18} /></span>
             {role === "Instructor" ? "Switch to Learner" : "Switch to Instructor"}
           </button>
         )}
@@ -494,7 +525,7 @@ export default function SriPortal({ initialRole = "Learner" }) {
             <small className="sri-nav-label">{group}</small>
             {items.map((m) => (
               <button key={m} className={m === page ? "on" : ""} onClick={() => { go(m); setCert(null); }}>
-                <span className="sri-nav-icon">{ICON[m]}</span>
+                <span className="sri-nav-icon">{ICON[m] && (() => { const Icon = ICON[m]; return <Icon size={18} />; })()}</span>
                 {m}
                 {m === "Requests" && pending > 0 && <em>{pending}</em>}
               </button>
@@ -510,7 +541,7 @@ export default function SriPortal({ initialRole = "Learner" }) {
             </div>
           </div>
           <button type="button" className="sri-logout-btn" onClick={handleLogout}>
-            <span className="sri-nav-icon">🚪</span>Logout
+            <span className="sri-nav-icon"><LogOut size={18} /></span>Logout
           </button>
         </div>
       </nav>
