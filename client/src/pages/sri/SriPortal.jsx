@@ -10,6 +10,7 @@ import Assignments from "../../Assignments.jsx";
 import { useEffect, useState } from "react";
 import "../../App.css";
 import "../../form.css";
+import "./sri-kavi-theme.css";
 import Modules from "../../Modules.jsx";
 import { Watch, CourseDetails } from "../../Course.jsx";
 
@@ -347,6 +348,9 @@ export default function SriPortal({ initialRole = "Learner" }) {
             {role === "Instructor" && <RequestStatus courses={courses} />}
             <div className="hero">
               <div>
+                <span className="sri-hero-eyebrow">
+                  {role === "Learner" ? "Individual Learner Portal" : "Independent Instructor Studio"}
+                </span>
                 <h3>{role === "Learner" ? "Keep learning, keep growing" : "Manage your classroom"}</h3>
                 <p>{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
               </div>
@@ -453,50 +457,87 @@ export default function SriPortal({ initialRole = "Learner" }) {
     }
   }
 
+  const initials = String(user || "U")
+    .trim()
+    .split(/\s+/)
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
-    <div className="layout">
-      <nav style={{ height: "100vh", overflowY: "auto", position: "sticky", top: 0, boxSizing: "border-box" }}>
-        <h1>Unified LMS</h1>
+    <div className="layout sri-kavi-shell">
+      <nav aria-label="Dashboard navigation">
+        <div className="sri-brand">
+          <div className="sri-brand-mark">U</div>
+          <div className="sri-brand-text">
+            <span className="sri-brand-name">
+              Unified<span>LMS</span>
+            </span>
+            <span className="sri-brand-role">
+              {role === "Instructor" ? "Instructor Studio" : role === "Learner" ? "Learner Portal" : role}
+            </span>
+          </div>
+        </div>
         {canSwitchRole && (
           <button
             type="button"
+            className="sri-switch-btn"
             onClick={handleSwitchRole}
-            style={{
-              textAlign: "left",
-              flexShrink: 0,
-              background: "#4f46e5",
-              color: "#fff",
-              fontWeight: 700,
-              marginBottom: 8,
-            }}
           >
-            <span>⇄</span>
+            <span className="sri-nav-icon">⇄</span>
             {role === "Instructor" ? "Switch to Learner" : "Switch to Instructor"}
           </button>
         )}
         {MENU[role].map(([group, items]) => (
-          <div key={group} style={{ display: "flex", flexDirection: "column", gap: 4, flexShrink: 0 }}>
-            <small style={{ margin: "12px 12px 2px", fontWeight: 700, textTransform: "uppercase", opacity: 0.6 }}>{group}</small>
-            {items.map((m) => <button key={m} className={m === page ? "on" : ""} style={{ textAlign: "left" }} onClick={() => { go(m); setCert(null); }}><span>{ICON[m]}</span>{m}{m === "Requests" && pending > 0 && <em>{pending}</em>}</button>)}
+          <div key={group} className="sri-nav-group">
+            <small className="sri-nav-label">{group}</small>
+            {items.map((m) => (
+              <button key={m} className={m === page ? "on" : ""} onClick={() => { go(m); setCert(null); }}>
+                <span className="sri-nav-icon">{ICON[m]}</span>
+                {m}
+                {m === "Requests" && pending > 0 && <em>{pending}</em>}
+              </button>
+            ))}
           </div>
         ))}
-        <button style={{ textAlign: "left", flexShrink: 0 }} onClick={handleLogout}><span>🚪</span>Logout</button>
+        <div className="sri-sidebar-footer">
+          <div className="sri-sidebar-user">
+            <div className="sri-avatar">{initials}</div>
+            <div className="sri-user-meta">
+              <strong>{user}</strong>
+              <small>{authUser?.email || role}</small>
+            </div>
+          </div>
+          <button type="button" className="sri-logout-btn" onClick={handleLogout}>
+            <span className="sri-nav-icon">🚪</span>Logout
+          </button>
+        </div>
       </nav>
       <main>
         <header>
-          <h2>{page === "Dashboard" ? `Welcome back, ${user}` : page}</h2>
-          <input placeholder="Search courses" value={q} onChange={(e) => { setQ(e.target.value); setPage(coursePage); setOpen(null); }} />
+          <div className="sri-topbar-title">
+            <h2>{page === "Dashboard" ? `Welcome back, ${user}` : page}</h2>
+            <p className="sri-topbar-sub">
+              {role === "Instructor"
+                ? "Your independent teaching studio & courses"
+                : "Your personalized learning overview & courses"}
+            </p>
+          </div>
+          <input placeholder="Search courses..." value={q} onChange={(e) => { setQ(e.target.value); setPage(coursePage); setOpen(null); }} />
           {canSwitchRole && (
-            <button type="button" className="ghost" onClick={handleSwitchRole}>
-              {role === "Instructor" ? "Switch to Learner" : "Switch to Instructor"}
+            <button type="button" className="sri-btn-switch" onClick={handleSwitchRole}>
+              ⇄ {role === "Instructor" ? "Switch to Learner" : "Switch to Instructor"}
             </button>
           )}
           <span className="user">{user} · {role}</span>
           <button className="ghost" onClick={handleLogout}>Logout</button>
         </header>
-        <p role="status" style={{ color: msgColor(note), fontWeight: 700 }}>{note}</p>
-        {content()}
-        {page === "Dashboard" && role !== "Super Admin" && <SupportVector onHelp={() => go("Help & Support")} />}
+        <div className="sri-content">
+          {note && <p role="status" style={{ color: msgColor(note), fontWeight: 700, marginTop: 0 }}>{note}</p>}
+          {content()}
+          {page === "Dashboard" && role !== "Super Admin" && <SupportVector onHelp={() => go("Help & Support")} />}
+        </div>
       </main>
     </div>
   );
