@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { GraduationCap, Menu, Search, X } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
+import { getRoleRoute } from "../../routes/roleRoutes";
 
 const NAV_LINKS = [
   { label: "Home", href: "/#home", hash: "#home" },
@@ -10,6 +12,7 @@ const NAV_LINKS = [
 ];
 
 function Navbar({ forceSolid = false }) {
+  const { user, isAuthenticated } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(forceSolid);
@@ -32,12 +35,28 @@ function Navbar({ forceSolid = false }) {
     setMobileOpen(false);
   }, [location.pathname, location.hash]);
 
-  const handleNavClick = (e, item) => {
+  const handleHashNavClick = (e, item) => {
+    setMobileOpen(false);
+    setSearchOpen(false);
     if (location.pathname === "/") {
       e.preventDefault();
-      const target = document.querySelector(item.hash);
-      if (target) target.scrollIntoView({ behavior: "smooth" });
-      setMobileOpen(false);
+      if (item.hash === "#home") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        const target = document.querySelector(item.hash);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      if (location.hash !== item.hash) {
+        navigate(`/${item.hash}`, { replace: true });
+      }
+    }
+  };
+
+  const handleRouteNavClick = (targetPath) => {
+    setMobileOpen(false);
+    setSearchOpen(false);
+    if (location.pathname === targetPath) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -51,7 +70,7 @@ function Navbar({ forceSolid = false }) {
   return (
     <header className={`pub-nav ${scrolled ? "scrolled" : ""}`}>
       <div className="pub-nav-inner">
-        <Link to="/" className="pub-logo">
+        <Link to="/" className="pub-logo" onClick={() => handleRouteNavClick("/")}>
           <span className="pub-logo-mark">
             <GraduationCap size={20} />
           </span>
@@ -70,7 +89,7 @@ function Navbar({ forceSolid = false }) {
                   key={item.label}
                   to={item.to}
                   className={isRouteActive ? "active" : ""}
-                  onClick={() => setMobileOpen(false)}
+                  onClick={() => handleRouteNavClick(item.to)}
                 >
                   {item.label}
                 </Link>
@@ -81,14 +100,14 @@ function Navbar({ forceSolid = false }) {
               (location.pathname === "/" && location.hash === item.hash) ||
               (item.hash === "#courses" && location.pathname === "/courses");
             return (
-              <a
+              <Link
                 key={item.label}
-                href={item.href}
+                to={item.href}
                 className={isActive ? "active" : ""}
-                onClick={(e) => handleNavClick(e, item)}
+                onClick={(e) => handleHashNavClick(e, item)}
               >
                 {item.label}
-              </a>
+              </Link>
             );
           })}
         </nav>
@@ -103,13 +122,21 @@ function Navbar({ forceSolid = false }) {
             <Search size={17} />
           </button>
 
-          <Link to="/login" className="pub-login-link">
-            Login
-          </Link>
+          {isAuthenticated && user ? (
+            <Link to={getRoleRoute(user.role)} className="pub-signup-btn">
+              Dashboard
+            </Link>
+          ) : (
+            <>
+              <Link to="/login" className="pub-login-link">
+                Login
+              </Link>
 
-          <Link to="/register" className="pub-signup-btn">
-            Sign Up
-          </Link>
+              <Link to="/register" className="pub-signup-btn">
+                Sign Up
+              </Link>
+            </>
+          )}
 
           <button
             type="button"

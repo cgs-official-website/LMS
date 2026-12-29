@@ -41,6 +41,21 @@ const NAV_ITEMS = [
   { to: "settings", label: "Settings", icon: Settings },
 ];
 
+const ROUTE_META = [
+  { match: "/superadmin/organizations", title: "Organizations", sub: "Approve, onboard, and manage partner institutions" },
+  { match: "/superadmin/courses", title: "Course Management", sub: "Create courses and review instructor submissions" },
+  { match: "/superadmin/users", title: "User Management", sub: "Search accounts, roles, and activation status" },
+  { match: "/superadmin/instructors", title: "Instructors", sub: "Manage instructor profiles and pending requests" },
+  { match: "/superadmin/notifications", title: "Notifications", sub: "Real-time platform activity and audit alerts" },
+  { match: "/superadmin/plans", title: "Subscription Plans", sub: "Configure institution and instructor plan tiers" },
+  { match: "/superadmin/payments", title: "Payment Management", sub: "Monitor platform transactions and revenue" },
+  { match: "/superadmin/reports", title: "Reports & Analytics", sub: "Inspect enrollments, revenue, and export data" },
+  { match: "/superadmin/support", title: "Support Desk", sub: "Review and respond to institution support tickets" },
+  { match: "/superadmin/email-templates", title: "Email Templates", sub: "Manage automated login and onboarding emails" },
+  { match: "/superadmin/settings", title: "System Settings", sub: "Configure platform identity, maintenance, and region" },
+  { match: "/superadmin/dashboard", title: "Super Admin Dashboard", sub: "Your centralized Unified LMS control overview" },
+];
+
 const formatNotifTime = (iso) => {
   if (!iso) return "";
   return new Date(iso).toLocaleString("en-IN", {
@@ -55,6 +70,9 @@ export default function SuperAdminLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth();
+  const pageMeta =
+    ROUTE_META.find((r) => location.pathname.startsWith(r.match)) ||
+    ROUTE_META[ROUTE_META.length - 1];
   const {
     notifications,
     unreadCount,
@@ -179,11 +197,14 @@ export default function SuperAdminLayout() {
         <div className="sa-brand-row">
           <div className="sa-brand">
             <span className="sa-logo">
-              <GraduationCap size={19} />
+              <GraduationCap size={20} />
             </span>
-            <span className="sa-brand-name">
-              Unified <span className="sa-brand-accent">LMS</span>
-            </span>
+            <div className="sa-brand-text">
+              <span className="sa-brand-name">
+                Unified<span>LMS</span>
+              </span>
+              <span className="sa-brand-role">Super Admin Portal</span>
+            </div>
           </div>
           <button
             type="button"
@@ -195,17 +216,8 @@ export default function SuperAdminLayout() {
           </button>
         </div>
 
-        <div className="sa-hq-card">
-          <span className="sa-hq-ico">
-            <Building2 size={17} />
-          </span>
-          <div>
-            <b>Unified LMS HQ</b>
-            <span>SUPER ADMIN</span>
-          </div>
-        </div>
-
         <nav className="sa-nav">
+          <span className="sa-nav-section-label">Platform Control</span>
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={`/superadmin/${to}`}>
               <Icon size={18} className="sa-nav-ico" />
@@ -219,20 +231,21 @@ export default function SuperAdminLayout() {
 
         <div className="sa-side-foot">
           <div className="sa-side-user">
-            <span className="sa-side-av">{initials[0]}</span>
+            <span className="sa-side-av">{initials}</span>
             <div>
               <b>{displayName}</b>
-              <span>{user?.email || "SUPER ADMIN"}</span>
+              <span>{user?.email || "Super Admin"}</span>
             </div>
           </div>
           <button
             type="button"
             className="sa-logout"
             onClick={handleLogout}
-            title="Logout"
-            aria-label="Logout"
+            title="Sign Out"
+            aria-label="Sign Out"
           >
-            <LogOut size={18} />
+            <LogOut size={15} />
+            <span>Sign Out</span>
           </button>
         </div>
       </aside>
@@ -249,6 +262,13 @@ export default function SuperAdminLayout() {
               <Menu size={20} />
             </button>
 
+            <div className="sa-topbar-title">
+              <h2>{pageMeta.title}</h2>
+              <p>{pageMeta.sub}</p>
+            </div>
+          </div>
+
+          <div className="sa-topbar-right">
             <div className="sa-search-wrap" ref={searchRef}>
               <Search size={16} className="sa-search-ico" />
               <input
@@ -286,9 +306,7 @@ export default function SuperAdminLayout() {
                 </div>
               )}
             </div>
-          </div>
 
-          <div className="sa-topbar-right">
             <button
               type="button"
               className={`sa-icon-btn${refreshing ? " spinning" : ""}`}
@@ -296,7 +314,7 @@ export default function SuperAdminLayout() {
               title="Refresh data"
               aria-label="Refresh"
             >
-              <RefreshCw size={18} />
+              <RefreshCw size={17} />
             </button>
 
             <button
@@ -306,7 +324,7 @@ export default function SuperAdminLayout() {
               title={dark ? "Switch to light mode" : "Switch to dark mode"}
               aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
             >
-              {dark ? <Sun size={18} /> : <Moon size={18} />}
+              {dark ? <Sun size={17} /> : <Moon size={17} />}
             </button>
 
             <div className="sa-notif-wrap" ref={notifRef}>
@@ -317,7 +335,7 @@ export default function SuperAdminLayout() {
                 title={streamConnected ? "Live Notifications (Connected)" : "Notifications"}
                 aria-label="Notifications"
               >
-                <Bell size={18} />
+                <Bell size={17} />
                 {unreadCount > 0 && (
                   <span className="sa-notif-badge">
                     {unreadCount > 99 ? "99+" : unreadCount}
@@ -396,14 +414,6 @@ export default function SuperAdminLayout() {
                   </div>
                 </div>
               )}
-            </div>
-
-            <div className="sa-profile">
-              <div className="sa-profile-text">
-                <b>{displayName}</b>
-                <span>{user?.email || "Unified LMS"}</span>
-              </div>
-              <span className="sa-profile-av">{initials}</span>
             </div>
           </div>
         </header>

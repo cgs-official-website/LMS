@@ -37,7 +37,7 @@ export default function Settings() {
         if (!mounted) return;
         const data = res.data?.data || {};
         setPlatformName(data.platform?.platformName ?? "Unified LMS");
-        setSupportEmail(data.platform?.supportEmail ?? "support@unifiedlms.edu");
+        setSupportEmail(data.platform?.supportEmail ?? "teamlms1111@gmail.com");
         setMaintenanceMode(Boolean(data.configuration?.maintenanceMode));
         setTimezone(data.general?.timezone || "Asia/Kolkata");
       })
@@ -143,7 +143,7 @@ export default function Settings() {
                   type="email"
                   value={supportEmail}
                   onChange={(e) => setSupportEmail(e.target.value)}
-                  placeholder="support@unifiedlms.edu"
+                  placeholder="teamlms1111@gmail.com"
                 />
                 {fieldErrors.supportEmail && <span className="st-err">{fieldErrors.supportEmail}</span>}
               </div>
