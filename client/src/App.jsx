@@ -1,3 +1,7 @@
+import RequestStatus from "./RequestStatus.jsx";
+import courseText from "./courseText.js";
+import Certificate from "./Certificate";
+import Records, { msgColor } from "./Records.jsx";
 import Profile from "./Profile.jsx";
 import SupportVector from "./SupportVector.jsx";
 import Assignments from "./Assignments.jsx";
@@ -75,7 +79,7 @@ const MENU = {
     ["Account", ["Settings"]],
   ],
   Instructor: [
-    ["Main Menu", ["Dashboard", "My Profile", "My Courses", "Create Course", "My Learners"]],
+    ["Main Menu", ["Dashboard", "My Profile", "My Courses", "Create Course", "My Requests", "My Learners"]],
     ["Teaching", ["Assignments", "Live classes", "Examinations", "Results & Progress"]],
     ["Payments", ["Earnings", "Payment History"]],
     COMM,
@@ -175,7 +179,7 @@ export default function App() {
       const add = async (image) => {
         let files;
         try { files = await saveFiles(uploads); } catch { setNote("Files could not be saved."); return; }
-        setData((d) => ({ ...d, courses: [...d.courses, { ...v, image, files, id: Date.now(), status: "Pending" }] }));
+        setData((d) => ({ ...d, courses: [...d.courses, { ...v, image, files, id: Date.now(), status: "Pending" }], msgs: [msg("Instructor", `Request sent to Super Admin: "${v.title}". Waiting for approval.`), ...d.msgs] }));
         go("My Courses");
         setNote("Course sent to Super Admin for approval.");
       };
@@ -214,10 +218,7 @@ export default function App() {
   function detail(c) {
     const j = joinOf(c.id);
     const info = {
-      "Course information": c.about,
-      "Course outline": c.outline,
-      "Books and references": [...(BOOKS[c.title] || [c.books]).map((b) => `${b}`), "", "Read the chapter for each week before watching the lecture.", "Make short notes and try the examples yourself.", "Revise all four weeks before the exam."].join("\n"),
-      "Instructor bio": data.profile.Instructor?.about || c.by,
+      ...courseText({ ...c, books: BOOKS[c.title] ? BOOKS[c.title].join("\n") : c.books }, data.profile.Instructor?.about),
       Certificate: c.certificate || "Certificate is given after watching the course video.",
     };
     return (
@@ -236,8 +237,8 @@ export default function App() {
           </div>
           <div className="box">
             <h3>{tab}</h3>
-            {tab === "Videos and PDFs" ? lessons(c) : tab === "Summary" ? (
-              <table><tbody>{[["Course status", c.status], ["Category", c.cat], ["Duration", `${c.weeks} weeks`], ["Fee", price(c)], ["Starts", day(c.start, 0)]].map(([k, v]) => <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
+            {tab === "Certificate" ? <Certificate course={c.title} student={role === "Learner" ? user : undefined} /> : tab === "Videos and PDFs" ? lessons(c) : tab === "Summary" ? (
+              <table><tbody>{[["Course status", c.status], ["Category", c.cat], ["Duration", `${c.weeks} weeks`], ["Fee", price(c)], ["Starts", day(c.start, 0)], ["Enrolment ends", day(c.start, 7)], ["Exam registration ends", day(c.start, 25)], ["Exam date", day(c.start, c.weeks * 7 + 14)], ["Instructor", c.by], ["Learners enrolled", approved.filter((x) => x.course === c.id).length], ["Certificate", "Given after the full course video"]].map(([k, v]) => <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
             ) : <p className="pre">{info[tab]}</p>}
             <p className="price">{price(c)}</p>
             {role === "Learner" && (j ? <p>Request: {j.status}</p> : <button onClick={() => request(c.id)}>Join the course</button>)}
@@ -276,6 +277,7 @@ export default function App() {
           {[["📚", "Total courses", courses.length], ["⏳", "Pending requests", pending], ["✅", "Approved joins", approved.length], ["💰", "Revenue", `₹${approved.reduce((n, j) => n + Number(byId(j.course).price), 0)}`]].map(([icon, name, n]) => <div className="box stat" key={name}><span>{icon}</span><div><h2>{n}</h2>{name}</div></div>)}
         </div>
         <button onClick={() => go("Requests")}>Review requests ({pending})</button>
+        <Records courses={courses} />
       </>
     );
     switch (ALIAS[page] || page) {
@@ -306,6 +308,7 @@ export default function App() {
         const avg = mine.length ? Math.round(mine.reduce((n, c) => n + progress(c), 0) / mine.length) : 0;
         return (
           <>
+            {role === "Instructor" && <RequestStatus courses={courses} />}
             <div className="hero">
               <div>
                 <h3>{role === "Learner" ? "Keep learning, keep growing" : "Manage your classroom"}</h3>
@@ -335,9 +338,10 @@ export default function App() {
               <aside>
                 <Calendar />
                 <div className="box"><h3>Upcoming live classes</h3>{classes.length === 0 && <p>None scheduled.</p>}{classes.map((l, i) => <div className="row" key={i}><span>{byId(l.course).title}<br /><small>{l.time.replace("T", " ")}</small></span>{l.link && <a href={l.link} target="_blank" rel="noreferrer">Join</a>}</div>)}</div>
-                <div className="box"><h3>Announcements</h3>{msgs.filter((m) => m.to === role).slice(0, 4).map((m, i) => <p key={i}>{m.text}</p>)}<p>New courses are open for enrolment.</p></div>
+                <div className="box"><h3>Announcements</h3>{msgs.filter((m) => m.to === role).slice(0, 4).map((m, i) => <p key={i} style={{ color: msgColor(m.text) }}>{m.text}</p>)}<p>New courses are open for enrolment.</p></div>
               </aside>
             </div>
+            {role === "Instructor" && <Records courses={courses} />}
             {role === "Learner" && (
               <>
                 <h3>Recommended for you</h3>
@@ -392,7 +396,7 @@ export default function App() {
       case "Live classes":
         return (<><form className="box" onSubmit={submit("live")}>{select("course")}<input name="time" type="datetime-local" required /><input name="link" type="url" placeholder="Meeting link" /><button>Schedule</button></form>{live.map((l, i) => <p className="box" key={i}>{byId(l.course)?.title}: {l.time.replace("T", " ")}</p>)}</>);
       case "Earnings": return <div className="box"><h2>₹{approved.reduce((s, j) => s + Number(byId(j.course).price), 0)}</h2>From approved paid courses (demo)</div>;
-      case "Messages": return list(msgs.filter((m) => m.to === role).map((m, i) => <p className="box" key={i}>{m.text}</p>), "No messages yet.");
+      case "Messages": return list(msgs.filter((m) => m.to === role).map((m, i) => <p className="box" key={i} style={{ color: msgColor(m.text) }}>{m.text}</p>), "No messages yet.");
       case "Profile":
         return <Profile key={role} role={role} user={user} saved={data.profile[role]} onSubmit={submit("profile")} />;
       case "OldSettings":
@@ -402,6 +406,8 @@ export default function App() {
             <div className="box"><h3>{setting}</h3><p>Coming soon.</p></div>
           </div>
         );
+      case "My Requests":
+        return <Records courses={courses.filter((c) => c.status !== "Approved" || c.id > 1000)} />;
       case "Requests":
         return list([
           ...courses.filter((c) => c.status === "Pending").map((c) => <div className="box" key={c.id}><CourseDetails c={c} />{c.files.map((f) => <Lesson key={f.key} f={f} />)}<button onClick={() => decideCourse(c, "Approved")}>Approve</button> <button className="ghost" onClick={() => decideCourse(c, "Rejected")}>Reject</button></div>),
@@ -432,7 +438,7 @@ export default function App() {
           <span className="user">{user} · {role}</span>
           <button className="ghost" onClick={() => setUser(null)}>Logout</button>
         </header>
-        <p role="status">{note}</p>
+        <p role="status" style={{ color: msgColor(note), fontWeight: 700 }}>{note}</p>
         {content()}
         {page === "Dashboard" && role !== "Super Admin" && <SupportVector onHelp={() => go("Help & Support")} />}
       </main>

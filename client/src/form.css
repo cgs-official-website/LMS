@@ -1,0 +1,21 @@
+form.box {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  align-content: start;
+}
+
+form.box > button,
+form.box > textarea,
+form.box > label:has(textarea) {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 900px) {
+  form.box {
+    grid-template-columns: 1fr;
+  }
+}
