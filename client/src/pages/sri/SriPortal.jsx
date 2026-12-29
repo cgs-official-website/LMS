@@ -166,7 +166,7 @@ export default function SriPortal({ initialRole = "Learner" }) {
   const [fee, setFee] = useState("");
   const [dur, setDur] = useState("");
   const [note, setNote] = useState("");
-  const cloud = useCloudCourses(role === "Instructor");
+  const cloud = useCloudCourses(canSwitchRole);
 
   useEffect(() => {
     if (initialRole === "Instructor" || initialRole === "Learner") {
@@ -353,7 +353,7 @@ export default function SriPortal({ initialRole = "Learner" }) {
         const avg = mine.length ? Math.round(mine.reduce((n, c) => n + progress(c), 0) / mine.length) : 0;
         return (
           <>
-            {role === "Instructor" && <RequestMessages cloud={cloud} />}
+            {canSwitchRole && <RequestMessages cloud={cloud} />}
             <div className="hero">
               <div>
                 <span className="sri-hero-eyebrow">
