@@ -23,6 +23,7 @@ async function getInstitutionId(userId) {
 // ============================================
 // GET SPONSORED COURSE CATALOG
 // GET /institution/sponsored/catalog
+// Uses the same published courses as the landing page.
 // ============================================
 
 router.get("/catalog", async (req, res, next) => {
@@ -30,6 +31,9 @@ router.get("/catalog", async (req, res, next) => {
     const courses = await prisma.publicCourse.findMany({
       where: {
         status: "PUBLISHED",
+        sourceCourseId: {
+          not: null,
+        },
       },
       include: {
         instructor: {
@@ -47,10 +51,10 @@ router.get("/catalog", async (req, res, next) => {
     const categories = [
       ...new Set(
         courses
-          .map((course) => course.category)
+          .map((course) => course.category?.trim())
           .filter(Boolean)
       ),
-    ];
+    ].sort((a, b) => a.localeCompare(b));
 
     res.json({
       courses,
@@ -160,6 +164,9 @@ router.post("/requests", async (req, res, next) => {
           in: courseIds,
         },
         status: "PUBLISHED",
+        sourceCourseId: {
+          not: null,
+        },
       },
       select: {
         id: true,

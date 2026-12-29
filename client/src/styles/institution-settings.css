@@ -829,3 +829,39 @@
     justify-content: flex-start;
   }
 }
+.ias-password-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.ias-password-input input {
+  width: 100%;
+  padding-right: 45px;
+}
+
+.ias-password-input button {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  padding: 5px;
+}
+
+.ias-password-input button:hover {
+  color: #1d356d;
+}
+
+.ias-password-input button:focus-visible {
+  outline: 2px solid #1d356d;
+  outline-offset: 2px;
+  border-radius: 4px;
+}

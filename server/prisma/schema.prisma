@@ -162,15 +162,15 @@ enum EmailLogStatus {
 }
 
 model User {
-  id           String        @id @default(uuid())
-  userCode     String?       @unique
-  email        String        @unique
-  passwordHash String
-  firstName    String
-  lastName     String
-  name         String
-  phone        String?
-  photo        String?
+  id                  String        @id @default(uuid())
+  userCode            String?       @unique
+  email               String        @unique
+  passwordHash        String
+  firstName           String
+  lastName            String
+  name                String
+  phone               String?
+  photo               String?
   role                Role
   status              AccountStatus @default(ACTIVE)
   isActive            Boolean       @default(true)
@@ -183,17 +183,17 @@ model User {
   studentProfile          StudentProfile?
   institutionAdminProfile InstitutionAdminProfile?
   notifications           Notification[]
-  supportTicketsCreated   SupportTicket[]           @relation("SupportTicketRequester")
-  supportTicketReplies    SupportTicketReply[]      @relation("SupportReplyAuthor")
+  supportTicketsCreated   SupportTicket[]              @relation("SupportTicketRequester")
+  supportTicketReplies    SupportTicketReply[]         @relation("SupportReplyAuthor")
   teacherSettings         TeacherSettings?
-  publicCoursesCreated    PublicCourse[]            @relation("PublicCourseInstructor")
+  publicCoursesCreated    PublicCourse[]               @relation("PublicCourseInstructor")
   publicEnrollments       PublicCourseEnrollment[]
   publicWishlists         PublicCourseWishlist[]
   publicCertificates      PublicCourseCertificate[]
-  instructedCourses       Course[]                  @relation("CourseInstructor")
+  instructedCourses       Course[]                     @relation("CourseInstructor")
   courseEnrollments       CourseEnrollment[]
   paymentTransactions     PaymentTransaction[]
-  submittedReports        SupportReport[]           @relation("SubmittedSupportReports")
+  submittedReports        SupportReport[]              @relation("SubmittedSupportReports")
   supportReplies          SupportReply[]
   emailLogs               EmailLog[]
   instructorSubscriptions InstructorSubscription[]
@@ -759,27 +759,29 @@ model Course {
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 
-  category      CourseCategory?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  institution   Institution?         @relation(fields: [institutionId], references: [id], onDelete: SetNull)
-  instructor    User                 @relation("CourseInstructor", fields: [instructorId], references: [id], onDelete: Cascade)
-  modules       CourseModule[]
-  materials     CourseMaterial[]
-  quizzes       CourseQuiz[]
-  assignments   CourseAssignment[]
-  enrollments   CourseEnrollment[]
-  payments      PaymentTransaction[]
-  liveSessions  CourseLiveSession[]
-  reviews       CourseReview[]
-  announcements CourseAnnouncement[]
-  discussions   CourseDiscussion[]
-  wishlists     CourseWishlist[]
-  certificates  CourseCertificate[]
+  category             CourseCategory?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  institution          Institution?         @relation(fields: [institutionId], references: [id], onDelete: SetNull)
+  instructor           User                 @relation("CourseInstructor", fields: [instructorId], references: [id], onDelete: Cascade)
+  modules              CourseModule[]
+  materials            CourseMaterial[]
+  quizzes              CourseQuiz[]
+  assignments          CourseAssignment[]
+  enrollments          CourseEnrollment[]
+  payments             PaymentTransaction[]
+  liveSessions         CourseLiveSession[]
+  reviews              CourseReview[]
+  announcements        CourseAnnouncement[]
+  discussions          CourseDiscussion[]
+  wishlists            CourseWishlist[]
+  certificates         CourseCertificate[]
+  publicLearningCourse PublicCourse?
 
   @@index([instructorId])
   @@index([institutionId])
   @@index([categoryId])
   @@index([status])
-} 
+}
+
 model CourseModule {
   id        String   @id @default(uuid())
   courseId  String
@@ -954,21 +956,23 @@ enum PublicEnrollmentStatus {
 }
 
 model PublicCourse {
-  id           String             @id @default(uuid())
-  title        String
-  description  String
-  thumbnail    String?
-  category     String?
-  level        String?
-  language     String             @default("English")
-  price        Float              @default(0)
-  isFree       Boolean            @default(true)
-  status       PublicCourseStatus @default(DRAFT)
-  instructorId String
-  createdAt    DateTime           @default(now())
-  updatedAt    DateTime           @updatedAt
+  id             String             @id @default(uuid())
+  title          String
+  description    String
+  thumbnail      String?
+  category       String?
+  level          String?
+  language       String             @default("English")
+  price          Float              @default(0)
+  isFree         Boolean            @default(true)
+  status         PublicCourseStatus @default(DRAFT)
+  instructorId   String
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  sourceCourseId String?            @unique
 
   instructor   User                      @relation("PublicCourseInstructor", fields: [instructorId], references: [id], onDelete: Cascade)
+  sourceCourse Course?                   @relation(fields: [sourceCourseId], references: [id], onDelete: SetNull)
   chapters     PublicCourseChapter[]
   enrollments  PublicCourseEnrollment[]
   wishlists    PublicCourseWishlist[]

@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 
 import {
@@ -19,6 +20,44 @@ import api from "../../services/api";
 
 import "../../styles/institution-theme.css";
 import "../../styles/sponsored-courses.css";
+
+function getCategoryName(category) {
+  if (!category) return "General";
+
+  if (typeof category === "string") return category;
+
+  return category.name || category.title || "General";
+}
+
+function getCourseImage(course) {
+  const image = course.thumbnail || course.thumbnailUrl;
+
+  if (!image || typeof image !== "string") return "";
+
+  const value = image.trim();
+
+  if (!value) return "";
+
+  if (
+    value.startsWith("http://") ||
+    value.startsWith("https://") ||
+    value.startsWith("data:") ||
+    value.startsWith("blob:")
+  ) {
+    return value;
+  }
+
+  const baseURL = api.defaults?.baseURL || window.location.origin;
+
+  try {
+    return new URL(
+      value.startsWith("/") ? value : `/${value}`,
+      baseURL
+    ).toString();
+  } catch {
+    return value;
+  }
+}
 
 export default function SponsoredCourses() {
   const [tab, setTab] = useState("marketplace");
@@ -55,6 +94,8 @@ export default function SponsoredCourses() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
+  const [failedImages, setFailedImages] = useState([]);
+
   const notifyError = (e) => {
     setError(
       e.response?.data?.message ||
@@ -67,7 +108,20 @@ export default function SponsoredCourses() {
       "/institution/sponsored/catalog"
     );
 
-    setCatalog(response.data);
+    const courses = Array.isArray(response.data?.courses)
+      ? response.data.courses
+      : [];
+
+    const categories = Array.isArray(response.data?.categories)
+      ? response.data.categories
+      : [];
+
+    setCatalog({
+      courses,
+      categories,
+    });
+
+    setFailedImages([]);
   };
 
   const loadRequests = async () => {
@@ -75,7 +129,9 @@ export default function SponsoredCourses() {
       "/institution/sponsored/requests"
     );
 
-    setRequests(response.data);
+    setRequests(
+      Array.isArray(response.data) ? response.data : []
+    );
   };
 
   const loadSetup = async () => {
@@ -108,15 +164,36 @@ export default function SponsoredCourses() {
     refresh();
   }, []);
 
+  const categoryOptions = useMemo(() => {
+    const values = [
+      ...catalog.categories.map(getCategoryName),
+      ...catalog.courses.map((course) =>
+        getCategoryName(course.category)
+      ),
+    ];
+
+    return [...new Set(
+      values
+        .map((value) => String(value || "").trim())
+        .filter((value) => value && value !== "General")
+    )].sort((a, b) => a.localeCompare(b));
+  }, [catalog]);
+
   const filteredCourses = useMemo(() => {
     return catalog.courses.filter((course) => {
+      const title = String(course.title || "");
+      const description = String(course.description || "");
+      const courseCategory = getCategoryName(course.category);
+
+      const searchValue = search.trim().toLowerCase();
+
       const matchesSearch =
-        course.title
-          .toLowerCase()
-          .includes(search.toLowerCase());
+        title.toLowerCase().includes(searchValue) ||
+        description.toLowerCase().includes(searchValue);
 
       const matchesCategory =
-        !category || course.category === category;
+        !category ||
+        courseCategory.toLowerCase() === category.toLowerCase();
 
       return matchesSearch && matchesCategory;
     });
@@ -165,10 +242,7 @@ export default function SponsoredCourses() {
     }
   };
 
-  const openAudienceEditor = (
-    request,
-    course
-  ) => {
+  const openAudienceEditor = (request, course) => {
     setActiveRequest(request);
     setActiveCourse(course);
 
@@ -216,7 +290,7 @@ export default function SponsoredCourses() {
     }
   };
 
-  const toggleItem = (id, values, setter) => {
+  const toggleItem = (id, setter) => {
     setter((old) =>
       old.includes(id)
         ? old.filter((x) => x !== id)
@@ -236,7 +310,7 @@ export default function SponsoredCourses() {
 
   const totalCourses = requests.reduce(
     (total, request) =>
-      total + request.courses.length,
+      total + (request.courses?.length || 0),
     0
   );
 
@@ -272,6 +346,7 @@ export default function SponsoredCourses() {
         <button
           className="sc-refresh"
           onClick={refresh}
+          disabled={loading}
         >
           <RefreshCw size={16} />
           Refresh
@@ -283,6 +358,7 @@ export default function SponsoredCourses() {
       {error && (
         <div className="sc-alert error">
           {error}
+
           <button onClick={() => setError("")}>
             <X size={16} />
           </button>
@@ -293,6 +369,7 @@ export default function SponsoredCourses() {
         <div className="sc-alert success">
           <CheckCircle size={17} />
           {message}
+
           <button onClick={() => setMessage("")}>
             <X size={16} />
           </button>
@@ -308,8 +385,8 @@ export default function SponsoredCourses() {
           </div>
 
           <div>
-            <span>Total Courses</span>
-            <strong>{totalCourses}</strong>
+            <span>Marketplace Courses</span>
+            <strong>{catalog.courses.length}</strong>
           </div>
         </div>
 
@@ -364,6 +441,7 @@ export default function SponsoredCourses() {
         >
           <ShoppingCart size={17} />
           My Requests
+
           {pendingCount > 0 && (
             <span className="sc-count">
               {pendingCount}
@@ -422,7 +500,7 @@ export default function SponsoredCourses() {
                 All categories
               </option>
 
-              {catalog.categories.map((item) => (
+              {categoryOptions.map((item) => (
                 <option key={item} value={item}>
                   {item}
                 </option>
@@ -435,6 +513,11 @@ export default function SponsoredCourses() {
               const isSelected =
                 selected.includes(course.id);
 
+              const imageUrl = getCourseImage(course);
+
+              const imageFailed =
+                failedImages.includes(course.id);
+
               return (
                 <div
                   className={`sc-course-card ${
@@ -443,17 +526,28 @@ export default function SponsoredCourses() {
                   key={course.id}
                 >
                   <div className="sc-course-image">
-                    {course.thumbnail ? (
+
+                    {imageUrl && !imageFailed ? (
                       <img
-                        src={course.thumbnail}
+                        src={imageUrl}
                         alt={course.title}
+                        loading="lazy"
+                        onError={() => {
+                          setFailedImages((old) =>
+                            old.includes(course.id)
+                              ? old
+                              : [...old, course.id]
+                          );
+                        }}
                       />
                     ) : (
-                      <BookOpen size={38} />
+                      <div className="sc-image-fallback">
+                        <BookOpen size={38} />
+                      </div>
                     )}
 
                     <span>
-                      {course.category || "General"}
+                      {getCategoryName(course.category)}
                     </span>
                   </div>
 
@@ -628,7 +722,7 @@ export default function SponsoredCourses() {
                     <span>{course.title}</span>
 
                     <small>
-                      {course.category}
+                      {getCategoryName(course.category)}
                     </small>
                   </div>
                 ))}
@@ -728,7 +822,7 @@ export default function SponsoredCourses() {
                       <h4>{course.title}</h4>
 
                       <span>
-                        {course.category || "General"}
+                        {getCategoryName(course.category)}
                       </span>
 
                       <div className="sc-seat-progress">
@@ -748,9 +842,11 @@ export default function SponsoredCourses() {
                               width: `${
                                 Math.min(
                                   100,
-                                  (course.enrolled /
-                                    request.seats) *
-                                    100
+                                  request.seats > 0
+                                    ? (course.enrolled /
+                                        request.seats) *
+                                      100
+                                    : 0
                                 )
                               }%`,
                             }}
@@ -837,7 +933,6 @@ export default function SponsoredCourses() {
                       onChange={() =>
                         toggleItem(
                           section.id,
-                          selectedSections,
                           setSelectedSections
                         )
                       }
@@ -872,7 +967,6 @@ export default function SponsoredCourses() {
                       onChange={() =>
                         toggleItem(
                           department.id,
-                          selectedDepartments,
                           setSelectedDepartments
                         )
                       }

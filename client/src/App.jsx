@@ -438,6 +438,10 @@ function AppRoutes() {
             element={<StudentAssessmentsPage />}
           />
           <Route
+            path="results"
+            element={<StudentAssessmentsPage />}
+          />
+          <Route
             path="live-classes"
             element={<StudentLiveClassesPage />}
           />

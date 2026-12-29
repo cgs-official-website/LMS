@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 
 import {
@@ -16,38 +17,19 @@ import {
   AlertCircle,
   Loader2,
   Settings as SettingsIcon,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 
 import api from "../../services/api";
-
 import "../../styles/institution-settings.css";
 
 const TABS = [
-  {
-    id: "institution",
-    label: "Institution Profile",
-    icon: Building2,
-  },
-  {
-    id: "academic",
-    label: "Academic Preferences",
-    icon: GraduationCap,
-  },
-  {
-    id: "notifications",
-    label: "Notifications",
-    icon: Bell,
-  },
-  {
-    id: "branding",
-    label: "Branding",
-    icon: Palette,
-  },
-  {
-    id: "account",
-    label: "Account & Security",
-    icon: ShieldCheck,
-  },
+  { id: "institution", label: "Institution Profile", icon: Building2 },
+  { id: "academic", label: "Academic Preferences", icon: GraduationCap },
+  { id: "notifications", label: "Notifications", icon: Bell },
+  { id: "branding", label: "Branding", icon: Palette },
+  { id: "account", label: "Account & Security", icon: ShieldCheck },
 ];
 
 const DEFAULT_PREFERENCES = {
@@ -57,7 +39,6 @@ const DEFAULT_PREFERENCES = {
   attendanceThreshold: 75,
   timezone: "Asia/Kolkata",
   dateFormat: "DD/MM/YYYY",
-
   studentActivityNotifications: true,
   teacherActivityNotifications: true,
   attendanceAlerts: true,
@@ -65,22 +46,62 @@ const DEFAULT_PREFERENCES = {
   supportTicketUpdates: true,
   systemAnnouncements: true,
   emailNotifications: true,
-
   primaryColor: "#1D356D",
   secondaryColor: "#86396E",
-
   websiteUrl: "",
   description: "",
 };
 
+// Keep reusable components outside Settings to prevent input remounting.
+
+function Field({ label, children, hint }) {
+  return (
+    <div className="ias-field">
+      <label>{label}</label>
+      {children}
+      {hint && <small>{hint}</small>}
+    </div>
+  );
+}
+
+function Toggle({ title, description, checked, onChange }) {
+  return (
+    <div className="ias-toggle-row">
+      <div className="ias-toggle-info">
+        <strong>{title}</strong>
+        <p>{description}</p>
+      </div>
+
+      <label className="ias-switch">
+        <input
+          type="checkbox"
+          checked={Boolean(checked)}
+          onChange={(e) => onChange(e.target.checked)}
+        />
+        <span className="ias-switch-slider" />
+      </label>
+    </div>
+  );
+}
+
+function SaveButton({ children = "Save changes", saving = false }) {
+  return (
+    <button type="submit" className="ias-save-btn" disabled={saving}>
+      {saving ? (
+        <Loader2 size={17} className="ias-spinner" />
+      ) : (
+        <Save size={17} />
+      )}
+      {saving ? "Saving..." : children}
+    </button>
+  );
+}
+
 export default function Settings() {
   const [activeTab, setActiveTab] = useState("institution");
-
   const [data, setData] = useState(null);
 
-  const [preferences, setPreferences] = useState(
-    DEFAULT_PREFERENCES
-  );
+  const [preferences, setPreferences] = useState(DEFAULT_PREFERENCES);
 
   const [institutionForm, setInstitutionForm] = useState({
     contactEmail: "",
@@ -99,21 +120,22 @@ export default function Settings() {
     confirmPassword: "",
   });
 
+  // Password visibility state
+  const [passwordVisibility, setPasswordVisibility] = useState({
+    currentPassword: false,
+    newPassword: false,
+    confirmPassword: false,
+  });
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  /* =========================================
-     LOAD SETTINGS
-  ========================================= */
+  /* LOAD SETTINGS */
 
   const loadSettings = async () => {
-    const response = await api.get(
-      "/institution/settings"
-    );
-
+    const response = await api.get("/institution/settings");
     const result = response.data;
 
     setData(result);
@@ -124,14 +146,9 @@ export default function Settings() {
     });
 
     setInstitutionForm({
-      contactEmail:
-        result.institution.contactEmail || "",
-
-      phone:
-        result.institution.phone || "",
-
-      address:
-        result.institution.address || "",
+      contactEmail: result.institution.contactEmail || "",
+      phone: result.institution.phone || "",
+      address: result.institution.address || "",
     });
 
     setAccountForm({
@@ -147,7 +164,7 @@ export default function Settings() {
       } catch (err) {
         setError(
           err.response?.data?.message ||
-          "Unable to load institution settings."
+            "Unable to load institution settings."
         );
       } finally {
         setLoading(false);
@@ -157,9 +174,7 @@ export default function Settings() {
     initialize();
   }, []);
 
-  /* =========================================
-     HELPERS
-  ========================================= */
+  /* HELPERS */
 
   const notifySuccess = (text) => {
     setMessage(text);
@@ -174,9 +189,8 @@ export default function Settings() {
   const notifyError = (err) => {
     setError(
       err.response?.data?.message ||
-      "Something went wrong. Please try again."
+        "Something went wrong. Please try again."
     );
-
     setMessage("");
   };
 
@@ -184,6 +198,13 @@ export default function Settings() {
     setPreferences((prev) => ({
       ...prev,
       [key]: value,
+    }));
+  };
+
+  const togglePasswordVisibility = (field) => {
+    setPasswordVisibility((prev) => ({
+      ...prev,
+      [field]: !prev[field],
     }));
   };
 
@@ -207,9 +228,7 @@ export default function Settings() {
     }
   };
 
-  /* =========================================
-     SAVE INSTITUTION PROFILE
-  ========================================= */
+  /* SAVE INSTITUTION PROFILE */
 
   const saveInstitution = async (e) => {
     e.preventDefault();
@@ -220,101 +239,65 @@ export default function Settings() {
     );
   };
 
-  /* =========================================
-     SAVE ACADEMIC PREFERENCES
-  ========================================= */
+  /* SAVE ACADEMIC PREFERENCES */
 
   const saveAcademic = async (e) => {
     e.preventDefault();
 
-    await saveRequest(
-      "/institution/settings/academic",
-      {
-        academicYear: preferences.academicYear,
-        academicTerm: preferences.academicTerm,
-        gradingSystem: preferences.gradingSystem,
-        attendanceThreshold: Number(
-          preferences.attendanceThreshold
-        ),
-        timezone: preferences.timezone,
-        dateFormat: preferences.dateFormat,
-      }
-    );
+    await saveRequest("/institution/settings/academic", {
+      academicYear: preferences.academicYear,
+      academicTerm: preferences.academicTerm,
+      gradingSystem: preferences.gradingSystem,
+      attendanceThreshold: Number(preferences.attendanceThreshold),
+      timezone: preferences.timezone,
+      dateFormat: preferences.dateFormat,
+    });
   };
 
-  /* =========================================
-     SAVE NOTIFICATIONS
-  ========================================= */
+  /* SAVE NOTIFICATIONS */
 
   const saveNotifications = async () => {
-    await saveRequest(
-      "/institution/settings/notifications",
-      {
-        studentActivityNotifications:
-          preferences.studentActivityNotifications,
-
-        teacherActivityNotifications:
-          preferences.teacherActivityNotifications,
-
-        attendanceAlerts:
-          preferences.attendanceAlerts,
-
-        assessmentReminders:
-          preferences.assessmentReminders,
-
-        supportTicketUpdates:
-          preferences.supportTicketUpdates,
-
-        systemAnnouncements:
-          preferences.systemAnnouncements,
-
-        emailNotifications:
-          preferences.emailNotifications,
-      }
-    );
+    await saveRequest("/institution/settings/notifications", {
+      studentActivityNotifications:
+        preferences.studentActivityNotifications,
+      teacherActivityNotifications:
+        preferences.teacherActivityNotifications,
+      attendanceAlerts: preferences.attendanceAlerts,
+      assessmentReminders: preferences.assessmentReminders,
+      supportTicketUpdates: preferences.supportTicketUpdates,
+      systemAnnouncements: preferences.systemAnnouncements,
+      emailNotifications: preferences.emailNotifications,
+    });
   };
 
-  /* =========================================
-     SAVE BRANDING
-  ========================================= */
+  /* SAVE BRANDING */
 
   const saveBranding = async (e) => {
     e.preventDefault();
 
-    await saveRequest(
-      "/institution/settings/branding",
-      {
-        primaryColor: preferences.primaryColor,
-        secondaryColor: preferences.secondaryColor,
-        websiteUrl: preferences.websiteUrl,
-        description: preferences.description,
-      }
-    );
+    await saveRequest("/institution/settings/branding", {
+      primaryColor: preferences.primaryColor,
+      secondaryColor: preferences.secondaryColor,
+      websiteUrl: preferences.websiteUrl,
+      description: preferences.description,
+    });
   };
 
-  /* =========================================
-     SAVE ACCOUNT
-  ========================================= */
+  /* SAVE ACCOUNT */
 
   const saveAccount = async (e) => {
     e.preventDefault();
 
-    await saveRequest(
-      "/institution/settings/account",
-      accountForm
-    );
+    await saveRequest("/institution/settings/account", accountForm);
   };
 
-  /* =========================================
-     CHANGE PASSWORD
-  ========================================= */
+  /* CHANGE PASSWORD */
 
   const changePassword = async (e) => {
     e.preventDefault();
 
     if (
-      passwordForm.newPassword !==
-      passwordForm.confirmPassword
+      passwordForm.newPassword !== passwordForm.confirmPassword
     ) {
       setError("New password and confirmation do not match.");
       setMessage("");
@@ -337,6 +320,12 @@ export default function Settings() {
         confirmPassword: "",
       });
 
+      setPasswordVisibility({
+        currentPassword: false,
+        newPassword: false,
+        confirmPassword: false,
+      });
+
       notifySuccess(
         response.data.message || "Password changed successfully."
       );
@@ -347,9 +336,7 @@ export default function Settings() {
     }
   };
 
-  /* =========================================
-     LOGO UPLOAD
-  ========================================= */
+  /* LOGO UPLOAD */
 
   const uploadLogo = async (e) => {
     const file = e.target.files?.[0];
@@ -375,7 +362,6 @@ export default function Settings() {
     }
 
     const formData = new FormData();
-
     formData.append("logo", file);
 
     setSaving(true);
@@ -383,13 +369,9 @@ export default function Settings() {
     setMessage("");
 
     try {
-      await api.post(
-        "/institution/settings/logo",
-        formData
-      );
+      await api.post("/institution/settings/logo", formData);
 
       await loadSettings();
-
       notifySuccess("Institution logo updated successfully.");
     } catch (err) {
       notifyError(err);
@@ -399,24 +381,22 @@ export default function Settings() {
     }
   };
 
-  /* =========================================
-     REMOVE LOGO
-  ========================================= */
+  /* REMOVE LOGO */
 
   const removeLogo = async () => {
-    if (!window.confirm("Are you sure you want to remove the institution logo?")) {
+    if (
+      !window.confirm(
+        "Are you sure you want to remove the institution logo?"
+      )
+    ) {
       return;
     }
 
     setSaving(true);
 
     try {
-      await api.delete(
-        "/institution/settings/logo"
-      );
-
+      await api.delete("/institution/settings/logo");
       await loadSettings();
-
       notifySuccess("Institution logo removed successfully.");
     } catch (err) {
       notifyError(err);
@@ -453,69 +433,8 @@ export default function Settings() {
     ? `${api.defaults.baseURL || ""}${institution.logoUrl}`
     : null;
 
-  /* =========================================
-     INPUT COMPONENTS
-  ========================================= */
-
-  const Field = ({
-    label,
-    children,
-    hint,
-  }) => (
-    <div className="ias-field">
-      <label>{label}</label>
-      {children}
-      {hint && <small>{hint}</small>}
-    </div>
-  );
-
-  const Toggle = ({
-    title,
-    description,
-    checked,
-    onChange,
-  }) => (
-    <div className="ias-toggle-row">
-      <div className="ias-toggle-info">
-        <strong>{title}</strong>
-        <p>{description}</p>
-      </div>
-
-      <label className="ias-switch">
-        <input
-          type="checkbox"
-          checked={Boolean(checked)}
-          onChange={(e) => onChange(e.target.checked)}
-        />
-
-        <span className="ias-switch-slider" />
-      </label>
-    </div>
-  );
-
-  const SaveButton = ({ children = "Save changes" }) => (
-    <button
-      type="submit"
-      className="ias-save-btn"
-      disabled={saving}
-    >
-      {saving ? (
-        <Loader2 size={17} className="ias-spinner" />
-      ) : (
-        <Save size={17} />
-      )}
-
-      {saving ? "Saving..." : children}
-    </button>
-  );
-
-  /* =========================================
-     MAIN PAGE
-  ========================================= */
-
   return (
     <div className="ias-page">
-
       {/* HEADER */}
 
       <div className="ias-header">
@@ -557,14 +476,10 @@ export default function Settings() {
       {/* SETTINGS LAYOUT */}
 
       <div className="ias-layout">
-
         {/* SIDEBAR */}
 
         <aside className="ias-sidebar">
-
-          <div className="ias-sidebar-title">
-            SETTINGS MENU
-          </div>
+          <div className="ias-sidebar-title">SETTINGS MENU</div>
 
           {TABS.map((tab) => {
             const Icon = tab.icon;
@@ -582,7 +497,6 @@ export default function Settings() {
                 }}
               >
                 <Icon size={18} />
-
                 <span>{tab.label}</span>
               </button>
             );
@@ -596,20 +510,15 @@ export default function Settings() {
               <small>Configuration access</small>
             </div>
           </div>
-
         </aside>
 
         {/* CONTENT */}
 
         <main className="ias-content">
-
-          {/* =================================
-              INSTITUTION PROFILE
-          ================================= */}
+          {/* INSTITUTION PROFILE */}
 
           {activeTab === "institution" && (
             <section className="ias-section">
-
               <div className="ias-section-heading">
                 <div className="ias-section-icon">
                   <Building2 size={21} />
@@ -627,10 +536,8 @@ export default function Settings() {
               {/* LOGO */}
 
               <div className="ias-card ias-logo-card">
-
                 <div>
                   <h3>Institution Logo</h3>
-
                   <p>
                     Upload your institution's official logo.
                     PNG, JPG and WebP formats are supported.
@@ -638,20 +545,15 @@ export default function Settings() {
                 </div>
 
                 <div className="ias-logo-actions">
-
                   <div className="ias-logo-preview">
                     {logoUrl ? (
-                      <img
-                        src={logoUrl}
-                        alt="Institution logo"
-                      />
+                      <img src={logoUrl} alt="Institution logo" />
                     ) : (
                       <Building2 size={35} />
                     )}
                   </div>
 
                   <div className="ias-logo-buttons">
-
                     <label className="ias-upload-btn">
                       <Upload size={16} />
                       Upload logo
@@ -676,39 +578,25 @@ export default function Settings() {
                         Remove
                       </button>
                     )}
-
                   </div>
-
                 </div>
-
               </div>
 
               {/* INSTITUTION DETAILS */}
 
-              <form
-                className="ias-card"
-                onSubmit={saveInstitution}
-              >
-
+              <form className="ias-card" onSubmit={saveInstitution}>
                 <div className="ias-card-heading">
                   <h3>Institution Information</h3>
                   <p>Basic institutional contact details.</p>
                 </div>
 
                 <div className="ias-form-grid">
-
                   <Field label="Institution Name">
-                    <input
-                      value={institution.name}
-                      disabled
-                    />
+                    <input value={institution.name} disabled />
                   </Field>
 
                   <Field label="Institution Code">
-                    <input
-                      value={institution.code}
-                      disabled
-                    />
+                    <input value={institution.code} disabled />
                   </Field>
 
                   <Field label="Contact Email">
@@ -716,10 +604,10 @@ export default function Settings() {
                       type="email"
                       value={institutionForm.contactEmail}
                       onChange={(e) =>
-                        setInstitutionForm({
-                          ...institutionForm,
+                        setInstitutionForm((prev) => ({
+                          ...prev,
                           contactEmail: e.target.value,
-                        })
+                        }))
                       }
                     />
                   </Field>
@@ -728,10 +616,10 @@ export default function Settings() {
                     <input
                       value={institutionForm.phone}
                       onChange={(e) =>
-                        setInstitutionForm({
-                          ...institutionForm,
+                        setInstitutionForm((prev) => ({
+                          ...prev,
                           phone: e.target.value,
-                        })
+                        }))
                       }
                     />
                   </Field>
@@ -742,15 +630,14 @@ export default function Settings() {
                         rows={3}
                         value={institutionForm.address}
                         onChange={(e) =>
-                          setInstitutionForm({
-                            ...institutionForm,
+                          setInstitutionForm((prev) => ({
+                            ...prev,
                             address: e.target.value,
-                          })
+                          }))
                         }
                       />
                     </Field>
                   </div>
-
                 </div>
 
                 <div className="ias-form-footer">
@@ -759,21 +646,16 @@ export default function Settings() {
                     the platform administrator.
                   </small>
 
-                  <SaveButton />
+                  <SaveButton saving={saving} />
                 </div>
-
               </form>
-
             </section>
           )}
 
-          {/* =================================
-              ACADEMIC PREFERENCES
-          ================================= */}
+          {/* ACADEMIC PREFERENCES */}
 
           {activeTab === "academic" && (
             <section className="ias-section">
-
               <div className="ias-section-heading">
                 <div className="ias-section-icon">
                   <GraduationCap size={21} />
@@ -788,11 +670,7 @@ export default function Settings() {
                 </div>
               </div>
 
-              <form
-                className="ias-card"
-                onSubmit={saveAcademic}
-              >
-
+              <form className="ias-card" onSubmit={saveAcademic}>
                 <div className="ias-card-heading">
                   <h3>Academic Configuration</h3>
                   <p>
@@ -802,15 +680,11 @@ export default function Settings() {
                 </div>
 
                 <div className="ias-form-grid">
-
                   <Field label="Academic Year">
                     <input
                       value={preferences.academicYear}
                       onChange={(e) =>
-                        updatePreference(
-                          "academicYear",
-                          e.target.value
-                        )
+                        updatePreference("academicYear", e.target.value)
                       }
                       placeholder="2026-2027"
                       required
@@ -821,10 +695,7 @@ export default function Settings() {
                     <select
                       value={preferences.academicTerm}
                       onChange={(e) =>
-                        updatePreference(
-                          "academicTerm",
-                          e.target.value
-                        )
+                        updatePreference("academicTerm", e.target.value)
                       }
                     >
                       <option value="Semester 1">Semester 1</option>
@@ -841,23 +712,12 @@ export default function Settings() {
                     <select
                       value={preferences.gradingSystem}
                       onChange={(e) =>
-                        updatePreference(
-                          "gradingSystem",
-                          e.target.value
-                        )
+                        updatePreference("gradingSystem", e.target.value)
                       }
                     >
-                      <option value="PERCENTAGE">
-                        Percentage
-                      </option>
-
-                      <option value="GRADE">
-                        Grade
-                      </option>
-
-                      <option value="GPA">
-                        GPA
-                      </option>
+                      <option value="PERCENTAGE">Percentage</option>
+                      <option value="GRADE">Grade</option>
+                      <option value="GPA">GPA</option>
                     </select>
                   </Field>
 
@@ -884,31 +744,16 @@ export default function Settings() {
                     <select
                       value={preferences.timezone}
                       onChange={(e) =>
-                        updatePreference(
-                          "timezone",
-                          e.target.value
-                        )
+                        updatePreference("timezone", e.target.value)
                       }
                     >
                       <option value="Asia/Kolkata">
                         India (Asia/Kolkata)
                       </option>
-
-                      <option value="Asia/Dubai">
-                        Dubai
-                      </option>
-
-                      <option value="Europe/London">
-                        London
-                      </option>
-
-                      <option value="America/New_York">
-                        New York
-                      </option>
-
-                      <option value="Asia/Singapore">
-                        Singapore
-                      </option>
+                      <option value="Asia/Dubai">Dubai</option>
+                      <option value="Europe/London">London</option>
+                      <option value="America/New_York">New York</option>
+                      <option value="Asia/Singapore">Singapore</option>
                     </select>
                   </Field>
 
@@ -916,31 +761,18 @@ export default function Settings() {
                     <select
                       value={preferences.dateFormat}
                       onChange={(e) =>
-                        updatePreference(
-                          "dateFormat",
-                          e.target.value
-                        )
+                        updatePreference("dateFormat", e.target.value)
                       }
                     >
-                      <option value="DD/MM/YYYY">
-                        DD/MM/YYYY
-                      </option>
-
-                      <option value="MM/DD/YYYY">
-                        MM/DD/YYYY
-                      </option>
-
-                      <option value="YYYY-MM-DD">
-                        YYYY-MM-DD
-                      </option>
+                      <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                      <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                      <option value="YYYY-MM-DD">YYYY-MM-DD</option>
                     </select>
                   </Field>
-
                 </div>
 
                 <div className="ias-info-box">
                   <AlertCircle size={18} />
-
                   <p>
                     These are institution-level preferences.
                     Existing modules must be connected to
@@ -951,24 +783,18 @@ export default function Settings() {
 
                 <div className="ias-form-footer">
                   <span />
-
-                  <SaveButton>
+                  <SaveButton saving={saving}>
                     Save Academic Preferences
                   </SaveButton>
                 </div>
-
               </form>
-
             </section>
           )}
 
-          {/* =================================
-              NOTIFICATIONS
-          ================================= */}
+          {/* NOTIFICATIONS */}
 
           {activeTab === "notifications" && (
             <section className="ias-section">
-
               <div className="ias-section-heading">
                 <div className="ias-section-icon">
                   <Bell size={21} />
@@ -984,7 +810,6 @@ export default function Settings() {
               </div>
 
               <div className="ias-card">
-
                 <div className="ias-card-heading">
                   <h3>Activity Notifications</h3>
                   <p>
@@ -998,10 +823,7 @@ export default function Settings() {
                   description="Updates related to student activities."
                   checked={preferences.studentActivityNotifications}
                   onChange={(v) =>
-                    updatePreference(
-                      "studentActivityNotifications",
-                      v
-                    )
+                    updatePreference("studentActivityNotifications", v)
                   }
                 />
 
@@ -1010,10 +832,7 @@ export default function Settings() {
                   description="Updates related to teacher activities."
                   checked={preferences.teacherActivityNotifications}
                   onChange={(v) =>
-                    updatePreference(
-                      "teacherActivityNotifications",
-                      v
-                    )
+                    updatePreference("teacherActivityNotifications", v)
                   }
                 />
 
@@ -1021,9 +840,7 @@ export default function Settings() {
                   title="Attendance Alerts"
                   description="Notifications related to student attendance."
                   checked={preferences.attendanceAlerts}
-                  onChange={(v) =>
-                    updatePreference("attendanceAlerts", v)
-                  }
+                  onChange={(v) => updatePreference("attendanceAlerts", v)}
                 />
 
                 <Toggle
@@ -1031,10 +848,7 @@ export default function Settings() {
                   description="Reminders about upcoming examinations and assessments."
                   checked={preferences.assessmentReminders}
                   onChange={(v) =>
-                    updatePreference(
-                      "assessmentReminders",
-                      v
-                    )
+                    updatePreference("assessmentReminders", v)
                   }
                 />
 
@@ -1043,10 +857,7 @@ export default function Settings() {
                   description="Updates about support tickets raised by teachers and students."
                   checked={preferences.supportTicketUpdates}
                   onChange={(v) =>
-                    updatePreference(
-                      "supportTicketUpdates",
-                      v
-                    )
+                    updatePreference("supportTicketUpdates", v)
                   }
                 />
 
@@ -1055,10 +866,7 @@ export default function Settings() {
                   description="Important platform and institutional announcements."
                   checked={preferences.systemAnnouncements}
                   onChange={(v) =>
-                    updatePreference(
-                      "systemAnnouncements",
-                      v
-                    )
+                    updatePreference("systemAnnouncements", v)
                   }
                 />
 
@@ -1073,12 +881,7 @@ export default function Settings() {
                   title="Email Notifications"
                   description="Enable email notification delivery where supported."
                   checked={preferences.emailNotifications}
-                  onChange={(v) =>
-                    updatePreference(
-                      "emailNotifications",
-                      v
-                    )
-                  }
+                  onChange={(v) => updatePreference("emailNotifications", v)}
                 />
 
                 <div className="ias-form-footer">
@@ -1095,23 +898,17 @@ export default function Settings() {
                     ) : (
                       <Save size={17} />
                     )}
-
                     {saving ? "Saving..." : "Save Preferences"}
                   </button>
                 </div>
-
               </div>
-
             </section>
           )}
 
-          {/* =================================
-              BRANDING
-          ================================= */}
+          {/* BRANDING */}
 
           {activeTab === "branding" && (
             <section className="ias-section">
-
               <div className="ias-section-heading">
                 <div className="ias-section-icon">
                   <Palette size={21} />
@@ -1126,11 +923,7 @@ export default function Settings() {
                 </div>
               </div>
 
-              <form
-                className="ias-card"
-                onSubmit={saveBranding}
-              >
-
+              <form className="ias-card" onSubmit={saveBranding}>
                 <div className="ias-card-heading">
                   <h3>Brand Identity</h3>
                   <p>
@@ -1140,7 +933,6 @@ export default function Settings() {
                 </div>
 
                 <div className="ias-color-grid">
-
                   <div className="ias-color-card">
                     <label>Primary Colour</label>
 
@@ -1149,20 +941,14 @@ export default function Settings() {
                         type="color"
                         value={preferences.primaryColor}
                         onChange={(e) =>
-                          updatePreference(
-                            "primaryColor",
-                            e.target.value
-                          )
+                          updatePreference("primaryColor", e.target.value)
                         }
                       />
 
                       <input
                         value={preferences.primaryColor}
                         onChange={(e) =>
-                          updatePreference(
-                            "primaryColor",
-                            e.target.value
-                          )
+                          updatePreference("primaryColor", e.target.value)
                         }
                       />
                     </div>
@@ -1176,25 +962,18 @@ export default function Settings() {
                         type="color"
                         value={preferences.secondaryColor}
                         onChange={(e) =>
-                          updatePreference(
-                            "secondaryColor",
-                            e.target.value
-                          )
+                          updatePreference("secondaryColor", e.target.value)
                         }
                       />
 
                       <input
                         value={preferences.secondaryColor}
                         onChange={(e) =>
-                          updatePreference(
-                            "secondaryColor",
-                            e.target.value
-                          )
+                          updatePreference("secondaryColor", e.target.value)
                         }
                       />
                     </div>
                   </div>
-
                 </div>
 
                 <div className="ias-brand-preview">
@@ -1222,7 +1001,6 @@ export default function Settings() {
                 </div>
 
                 <div className="ias-form-grid">
-
                   <div className="ias-full">
                     <Field label="Institution Website">
                       <div className="ias-input-icon">
@@ -1232,10 +1010,7 @@ export default function Settings() {
                           type="url"
                           value={preferences.websiteUrl}
                           onChange={(e) =>
-                            updatePreference(
-                              "websiteUrl",
-                              e.target.value
-                            )
+                            updatePreference("websiteUrl", e.target.value)
                           }
                           placeholder="https://www.example.com"
                         />
@@ -1250,38 +1025,26 @@ export default function Settings() {
                         maxLength={1000}
                         value={preferences.description}
                         onChange={(e) =>
-                          updatePreference(
-                            "description",
-                            e.target.value
-                          )
+                          updatePreference("description", e.target.value)
                         }
                         placeholder="Write a short description about your institution..."
                       />
                     </Field>
                   </div>
-
                 </div>
 
                 <div className="ias-form-footer">
                   <span />
-
-                  <SaveButton>
-                    Save Branding
-                  </SaveButton>
+                  <SaveButton saving={saving}>Save Branding</SaveButton>
                 </div>
-
               </form>
-
             </section>
           )}
 
-          {/* =================================
-              ACCOUNT & SECURITY
-          ================================= */}
+          {/* ACCOUNT & SECURITY */}
 
           {activeTab === "account" && (
             <section className="ias-section">
-
               <div className="ias-section-heading">
                 <div className="ias-section-icon">
                   <ShieldCheck size={21} />
@@ -1298,32 +1061,24 @@ export default function Settings() {
 
               {/* ACCOUNT DETAILS */}
 
-              <form
-                className="ias-card"
-                onSubmit={saveAccount}
-              >
-
+              <form className="ias-card" onSubmit={saveAccount}>
                 <div className="ias-card-heading">
                   <h3>
                     <UserRound size={18} />
                     Personal Information
                   </h3>
-
-                  <p>
-                    Update your administrator profile.
-                  </p>
+                  <p>Update your administrator profile.</p>
                 </div>
 
                 <div className="ias-form-grid">
-
                   <Field label="First Name">
                     <input
                       value={accountForm.firstName}
                       onChange={(e) =>
-                        setAccountForm({
-                          ...accountForm,
+                        setAccountForm((prev) => ({
+                          ...prev,
                           firstName: e.target.value,
-                        })
+                        }))
                       }
                       required
                     />
@@ -1333,21 +1088,17 @@ export default function Settings() {
                     <input
                       value={accountForm.lastName}
                       onChange={(e) =>
-                        setAccountForm({
-                          ...accountForm,
+                        setAccountForm((prev) => ({
+                          ...prev,
                           lastName: e.target.value,
-                        })
+                        }))
                       }
                       required
                     />
                   </Field>
 
                   <Field label="Email Address">
-                    <input
-                      value={account.email}
-                      disabled
-                    />
-
+                    <input value={account.email} disabled />
                     <small>
                       Contact your platform administrator
                       if your login email needs to change.
@@ -1360,17 +1111,12 @@ export default function Settings() {
                       disabled
                     />
                   </Field>
-
                 </div>
 
                 <div className="ias-form-footer">
                   <span />
-
-                  <SaveButton>
-                    Save Profile
-                  </SaveButton>
+                  <SaveButton saving={saving}>Save Profile</SaveButton>
                 </div>
-
               </form>
 
               {/* CHANGE PASSWORD */}
@@ -1379,13 +1125,11 @@ export default function Settings() {
                 className="ias-card ias-password-card"
                 onSubmit={changePassword}
               >
-
                 <div className="ias-card-heading">
                   <h3>
                     <LockKeyhole size={18} />
                     Change Password
                   </h3>
-
                   <p>
                     Use a strong password to protect
                     your administrator account.
@@ -1393,76 +1137,164 @@ export default function Settings() {
                 </div>
 
                 <div className="ias-form-grid">
+                  {/* CURRENT PASSWORD */}
 
                   <Field label="Current Password">
-                    <input
-                      type="password"
-                      autoComplete="current-password"
-                      value={passwordForm.currentPassword}
-                      onChange={(e) =>
-                        setPasswordForm({
-                          ...passwordForm,
-                          currentPassword: e.target.value,
-                        })
-                      }
-                      required
-                    />
+                    <div className="ias-password-input">
+                      <input
+                        type={
+                          passwordVisibility.currentPassword
+                            ? "text"
+                            : "password"
+                        }
+                        autoComplete="current-password"
+                        value={passwordForm.currentPassword}
+                        onChange={(e) =>
+                          setPasswordForm((prev) => ({
+                            ...prev,
+                            currentPassword: e.target.value,
+                          }))
+                        }
+                        required
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          togglePasswordVisibility("currentPassword")
+                        }
+                        aria-label={
+                          passwordVisibility.currentPassword
+                            ? "Hide current password"
+                            : "Show current password"
+                        }
+                        title={
+                          passwordVisibility.currentPassword
+                            ? "Hide password"
+                            : "Show password"
+                        }
+                      >
+                        {passwordVisibility.currentPassword ? (
+                          <EyeOff size={18} />
+                        ) : (
+                          <Eye size={18} />
+                        )}
+                      </button>
+                    </div>
                   </Field>
 
                   <div />
 
-                  <Field label="New Password">
-                    <input
-                      type="password"
-                      minLength={8}
-                      maxLength={72}
-                      autoComplete="new-password"
-                      value={passwordForm.newPassword}
-                      onChange={(e) =>
-                        setPasswordForm({
-                          ...passwordForm,
-                          newPassword: e.target.value,
-                        })
-                      }
-                      required
-                    />
-                    <small>Minimum 8 characters.</small>
+                  {/* NEW PASSWORD */}
+
+                  <Field
+                    label="New Password"
+                    hint="Minimum 8 characters."
+                  >
+                    <div className="ias-password-input">
+                      <input
+                        type={
+                          passwordVisibility.newPassword
+                            ? "text"
+                            : "password"
+                        }
+                        minLength={8}
+                        maxLength={72}
+                        autoComplete="new-password"
+                        value={passwordForm.newPassword}
+                        onChange={(e) =>
+                          setPasswordForm((prev) => ({
+                            ...prev,
+                            newPassword: e.target.value,
+                          }))
+                        }
+                        required
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          togglePasswordVisibility("newPassword")
+                        }
+                        aria-label={
+                          passwordVisibility.newPassword
+                            ? "Hide new password"
+                            : "Show new password"
+                        }
+                        title={
+                          passwordVisibility.newPassword
+                            ? "Hide password"
+                            : "Show password"
+                        }
+                      >
+                        {passwordVisibility.newPassword ? (
+                          <EyeOff size={18} />
+                        ) : (
+                          <Eye size={18} />
+                        )}
+                      </button>
+                    </div>
                   </Field>
+
+                  {/* CONFIRM PASSWORD */}
 
                   <Field label="Confirm New Password">
-                    <input
-                      type="password"
-                      minLength={8}
-                      maxLength={72}
-                      autoComplete="new-password"
-                      value={passwordForm.confirmPassword}
-                      onChange={(e) =>
-                        setPasswordForm({
-                          ...passwordForm,
-                          confirmPassword: e.target.value,
-                        })
-                      }
-                      required
-                    />
-                  </Field>
+                    <div className="ias-password-input">
+                      <input
+                        type={
+                          passwordVisibility.confirmPassword
+                            ? "text"
+                            : "password"
+                        }
+                        minLength={8}
+                        maxLength={72}
+                        autoComplete="new-password"
+                        value={passwordForm.confirmPassword}
+                        onChange={(e) =>
+                          setPasswordForm((prev) => ({
+                            ...prev,
+                            confirmPassword: e.target.value,
+                          }))
+                        }
+                        required
+                      />
 
+                      <button
+                        type="button"
+                        onClick={() =>
+                          togglePasswordVisibility("confirmPassword")
+                        }
+                        aria-label={
+                          passwordVisibility.confirmPassword
+                            ? "Hide confirm password"
+                            : "Show confirm password"
+                        }
+                        title={
+                          passwordVisibility.confirmPassword
+                            ? "Hide password"
+                            : "Show password"
+                        }
+                      >
+                        {passwordVisibility.confirmPassword ? (
+                          <EyeOff size={18} />
+                        ) : (
+                          <Eye size={18} />
+                        )}
+                      </button>
+                    </div>
+                  </Field>
                 </div>
 
                 <div className="ias-form-footer">
                   <span />
-
-                  <SaveButton>
+                  <SaveButton saving={saving}>
                     Update Password
                   </SaveButton>
                 </div>
-
               </form>
-
             </section>
           )}
-
         </main>
-
       </div>
     </div>
   );
