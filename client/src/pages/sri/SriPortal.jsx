@@ -1,7 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import { Home, User, Search, BookOpen, PlusCircle, Users, FileText, Video, Wallet, Bell, GraduationCap, CheckSquare, Award, Heart, Star, Target, Play, Edit3, BarChart2, CalendarDays, Package, Receipt, MessageSquare, HelpCircle, Settings, Send, LogOut, ArrowLeftRight } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
-import RequestStatus from "../../RequestStatus.jsx";
+import { useCloudCourses, RequestMessages, CloudRequests, CreateCloudCourse } from "./CloudCourses.jsx";
+import cloudModule from "./CloudModules.jsx";
 import courseText from "../../courseText.js";
 import Certificate from "../../Certificate";
 import Records, { msgColor } from "../../Records.jsx";
@@ -78,7 +79,7 @@ const COMM = ["Communication", ["Feedback & Suggestions", "Notifications", "Help
 const MENU = {
   Learner: [
     ["Main Menu", ["Dashboard", "My Profile", "Explore Courses", "My Learning", "Wishlist", "My Skills & Competencies", "Learning Goals & Milestones"]],
-    ["Learning", ["Continue Learning", "Assignments", "Examinations", "Results & Progress", "Certificates", "Personal Study Planner"]],
+    ["Learning", ["Continue Learning", "Live classes", "Assignments", "Examinations", "Results & Progress", "Certificates", "Personal Study Planner"]],
     ["Payments", ["My Packages", "Payment History"]],
     COMM,
     ["Account", ["Settings"]],
@@ -165,6 +166,7 @@ export default function SriPortal({ initialRole = "Learner" }) {
   const [fee, setFee] = useState("");
   const [dur, setDur] = useState("");
   const [note, setNote] = useState("");
+  const cloud = useCloudCourses(role === "Instructor");
 
   useEffect(() => {
     if (initialRole === "Instructor" || initialRole === "Learner") {
@@ -312,10 +314,12 @@ export default function SriPortal({ initialRole = "Learner" }) {
 
   function content() {
     if (open) return detail(byId(open));
+    const fromCloud = cloudModule(page, role, authUser?.role === "INDIVIDUAL_LEARNER", cloud.courses);
+    if (fromCloud) return fromCloud;
     if (role === "Super Admin" && page === "Dashboard") return (
       <>
         <div className="stats">
-          {[["📚", "Total courses", courses.length], ["⏳", "Pending requests", pending], ["✅", "Approved joins", approved.length], ["💰", "Revenue", `₹${approved.reduce((n, j) => n + Number(byId(j.course).price), 0)}`]].map(([icon, name, n]) => <div className="box stat" key={name}><span>{icon}</span><div><h2>{n}</h2>{name}</div></div>)}
+          {[[BookOpen, "Total courses", courses.length], [Send, "Pending requests", pending], [CheckSquare, "Approved joins", approved.length], [Wallet, "Revenue", `₹${approved.reduce((n, j) => n + Number(byId(j.course).price), 0)}`]].map(([Icon, name, n]) => <div className="box stat" key={name}><span><Icon size={24} /></span><div><h2>{n}</h2>{name}</div></div>)}
         </div>
         <button onClick={() => go("Requests")}>Review requests ({pending})</button>
         <Records courses={courses} />
@@ -349,7 +353,7 @@ export default function SriPortal({ initialRole = "Learner" }) {
         const avg = mine.length ? Math.round(mine.reduce((n, c) => n + progress(c), 0) / mine.length) : 0;
         return (
           <>
-            {role === "Instructor" && <RequestStatus courses={courses} />}
+            {role === "Instructor" && <RequestMessages cloud={cloud} />}
             <div className="hero">
               <div>
                 <span className="sri-hero-eyebrow">
@@ -361,9 +365,28 @@ export default function SriPortal({ initialRole = "Learner" }) {
               <button onClick={() => go(role === "Learner" ? "Explore Courses" : "Create Course")}>{role === "Learner" ? "Explore courses" : "+ Create course"}</button>
             </div>
             <div className="stats">
-              {[["📘", "Courses", mine.length], ["🎥", "Live classes", classes.length], ["📝", "Assignments", work.length], role === "Learner" ? ["⭐", "Average progress", `${avg}%`] : ["👥", "Students", approved.length]].map(([icon, name, n]) => <div className="box stat" key={name}><span>{icon}</span><div><h2>{n}</h2>{name}</div></div>)}
+              {[[BookOpen, "Courses", role === "Instructor" ? cloud.courses.length : mine.length], [Video, "Live classes", classes.length], [FileText, "Assignments", work.length], role === "Learner" ? [Star, "Average progress", `${avg}%`] : [Users, "Students", cloud.courses.reduce((n, c) => n + (c.enrollmentCount || 0), 0)]].map(([Icon, name, n]) => <div className="box stat" key={name}><span><Icon size={24} /></span><div><h2>{n}</h2>{name}</div></div>)}
             </div>
+            {role === "Learner" && (
+              <>
+                <h3>Popular courses</h3>
+                <div className="grid">
+                  {START.courses.map((c) => (
+                    <article className="course" key={c.id}>
+                      <Cover c={c} />
+                      <div className="body">
+                        <h3>{c.title}</h3>
+                        <span className="badge">{c.cat}</span>
+                        <p>{c.weeks} weeks · Video lessons</p>
+                        <p><a href={c.yt ? `https://www.youtube.com/watch?v=${c.yt}` : `https://www.youtube.com/results?search_query=${encodeURIComponent("NPTEL " + c.title)}`} target="_blank" rel="noreferrer">{c.yt ? "Watch video" : "Find videos"}</a></p>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </>
+            )}
             <div className="dash">
+              {role === "Instructor" ? <div><CloudRequests cloud={cloud} /></div> : (
               <div className="box">
                 <h3>Your courses</h3>
                 {mine.length === 0 && <p>No courses yet.</p>}
@@ -379,13 +402,13 @@ export default function SriPortal({ initialRole = "Learner" }) {
                   </div>
                 ))}
               </div>
+              )}
               <aside>
                 <Calendar />
                 <div className="box"><h3>Upcoming live classes</h3>{classes.length === 0 && <p>None scheduled.</p>}{classes.map((l, i) => <div className="row" key={i}><span>{byId(l.course).title}<br /><small>{l.time.replace("T", " ")}</small></span>{l.link && <a href={l.link} target="_blank" rel="noreferrer">Join</a>}</div>)}</div>
-                <div className="box"><h3>Announcements</h3>{msgs.filter((m) => m.to === role).slice(0, 4).map((m, i) => <p key={i} style={{ color: msgColor(m.text) }}>{m.text}</p>)}<p>New courses are open for enrolment.</p></div>
+                <div className="box"><h3>Announcements</h3>{msgs.filter((m) => role === "Learner" && m.to === role).slice(0, 4).map((m, i) => <p key={i} style={{ color: msgColor(m.text) }}>{m.text}</p>)}<p>New courses are open for enrolment.</p></div>
               </aside>
             </div>
-            {role === "Instructor" && <Records courses={courses} />}
             {role === "Learner" && (
               <>
                 <h3>Recommended for you</h3>
@@ -396,6 +419,7 @@ export default function SriPortal({ initialRole = "Learner" }) {
         );
       }
       case "Courses": {
+        if (role === "Instructor") return <CloudRequests cloud={cloud} />;
         const shown = courses.filter((c) => (role !== "Learner" || c.status === "Approved") && c.title.toLowerCase().includes(q.toLowerCase()) && (!cat || c.cat === cat) && (!fee || (fee === "Free") === !Number(c.price)) && (!dur || Number(c.weeks) === Number(dur)));
         return (
           <>
@@ -415,25 +439,7 @@ export default function SriPortal({ initialRole = "Learner" }) {
       }
       case "My learning": return <div className="grid">{list(mine.map(card), "Join a course first.")}</div>;
       case "Create course":
-        return (
-          <form className="box" onSubmit={submit("courses")}>
-            <label>Course name<input name="title" required /></label>
-            <label>Instructor name<input name="by" required /></label>
-            <label>Category<select name="cat">{CATS.map((x) => <option key={x}>{x}</option>)}</select></label>
-            <label>Price in ₹ (0 = free)<input name="price" type="number" min="0" defaultValue="0" required /></label>
-            <label>Weeks<input name="weeks" type="number" min="1" defaultValue="4" required /></label>
-            <label>Start date<input name="start" type="date" required /></label>
-            <label>Course image<input name="image" type="file" accept="image/*" /></label>
-            <label>YouTube link<input name="yt" type="url" required /></label>
-            <label>PDF notes link<input name="notes" type="url" required /></label>
-            <label>Videos and PDFs<input name="files" type="file" accept="video/*,application/pdf" multiple /></label>
-            <label>About<textarea name="about" required /></label>
-            <label>Weekly outline<textarea name="outline" required /></label>
-            <label>Books and references<textarea name="books" /></label>
-            <label>Certificate details<textarea name="certificate" required /></label>
-            <button>Send for approval</button>
-          </form>
-        );
+        return <CreateCloudCourse categories={CATS} onSent={async () => { await cloud.refresh(); go("My Courses"); setNote("Course sent to Super Admin for approval."); }} />;
       case "Students": return list(approved.map((j) => <p className="box" key={j.course}>Learner joined {byId(j.course).title}</p>), "No students yet.");
       case "Assignments":
         return <Assignments role={role} user={user} data={data} setData={setData} mine={mine} saveFiles={saveFiles} File={Lesson} />;
@@ -451,7 +457,7 @@ export default function SriPortal({ initialRole = "Learner" }) {
           </div>
         );
       case "My Requests":
-        return <Records courses={courses.filter((c) => c.status !== "Approved" || c.id > 1000)} />;
+        return <CloudRequests cloud={cloud} />;
       case "Requests":
         return list([
           ...courses.filter((c) => c.status === "Pending").map((c) => <div className="box" key={c.id}><CourseDetails c={c} />{c.files.map((f) => <Lesson key={f.key} f={f} />)}<button onClick={() => decideCourse(c, "Approved")}>Approve</button> <button className="ghost" onClick={() => decideCourse(c, "Rejected")}>Reject</button></div>),
@@ -500,7 +506,7 @@ export default function SriPortal({ initialRole = "Learner" }) {
     <div className="layout sri-kavi-shell">
       <nav aria-label="Dashboard navigation">
         <div className="sri-brand">
-          <div className="sri-brand-mark">U</div>
+          <div className="sri-brand-mark"><GraduationCap size={22} /></div>
           <div className="sri-brand-text">
             <span className="sri-brand-name">
               Unified<span>LMS</span>
