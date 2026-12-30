@@ -1049,3 +1049,105 @@
   color: #64748B;
   font-size: 13px;
 }
+/* ===== Same sidebar: student and admin ===== */
+.panel.student-theme .sidebar,
+.panel.institution-theme .sidebar {
+  width: 260px;
+  min-width: 260px;
+  padding: 24px 16px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  background: linear-gradient(180deg, #2E1065 0%, #2E1065 55%, #4C1D95 100%);
+}
+.panel .sidebar::-webkit-scrollbar { display: none; }
+.panel .sidebar .sidebar-nav { gap: 6px; }
+.panel .sidebar .nav-link {
+  gap: 13px;
+  padding: 12px 13px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+/* Sidebar scrollbar: same as teacher */
+.panel.student-theme .sidebar,
+.panel.institution-theme .sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: #6D28D9 #2E1065;
+}
+/* ===== Student dark theme ===== */
+html[data-theme="dark"] .panel.student-theme,
+html[data-theme="dark"] .panel.student-theme :is(.main-section, .page-content) {
+  background: #120A24 !important;
+}
+
+/* boxes (progress bars keep their colour) */
+html[data-theme="dark"] .panel.student-theme .page-content :is(div, section, article, header, main, aside, form, fieldset, table, thead, tbody, tr, th, td, ul, li, nav, a):not([class*="bar"], [class*="fill"], [class*="progress"], [class*="dot"]) {
+  background-color: #1C1133 !important;
+  background-image: none !important;
+  border-color: #3D2C5E !important;
+}
+html[data-theme="dark"] .panel.student-theme :is(.topbar, .topbar-user, .profile-dropdown, .profile-dropdown *) {
+  background-color: #1C1133 !important;
+  border-color: #3D2C5E !important;
+}
+
+/* text */
+html[data-theme="dark"] .panel.student-theme :is(.page-content, .topbar) * {
+  color: #F4F1FF !important;
+  -webkit-text-fill-color: #F4F1FF !important;
+}
+html[data-theme="dark"] .panel.student-theme .page-content :is(p, small) {
+  color: #C9C0E0 !important;
+  -webkit-text-fill-color: #C9C0E0 !important;
+}
+html[data-theme="dark"] .panel.student-theme .page-content svg text {
+  fill: #F4F1FF !important;
+}
+
+/* form fields */
+html[data-theme="dark"] .panel.student-theme .page-content :is(input:not([type="checkbox"], [type="radio"]), select, textarea, option) {
+  background-color: #251842 !important;
+  border-color: #4C3A75 !important;
+}
+html[data-theme="dark"] .panel.student-theme ::placeholder {
+  color: #A99FC4 !important;
+  -webkit-text-fill-color: #A99FC4 !important;
+}
+
+/* buttons */
+html[data-theme="dark"] .panel.student-theme .page-content :is(button, a[class*="button"], a[class*="btn"]) {
+  background-color: #5B21B6 !important;
+  border-color: #6D28D9 !important;
+}
+html[data-theme="dark"] .panel.student-theme .page-content :is(button.active, button.selected) {
+  background-color: #9D2F62 !important;
+  border-color: #C23E73 !important;
+}
+/* Student profile dropdown: same as teacher */
+
+/* no highlight box on the profile name */
+.panel.student-theme .topbar-profile-wrapper .topbar-user:hover,
+.panel.student-theme .topbar-profile-wrapper .topbar-user.profile-active {
+  background: transparent;
+}
+
+/* dropdown shadow */
+.panel.student-theme .profile-dropdown {
+  border: 1px solid #F8F7FC;
+  border-radius: 15px;
+  box-shadow: 0 15px 45px rgba(46, 16, 101, 0.15);
+}
+
+/* menu item hover */
+.panel.student-theme .profile-dropdown-item:hover,
+.panel.student-theme .profile-dropdown-item:hover svg {
+  background: #F8F7FC;
+  color: #5B21B6;
+}
+
+/* logout hover */
+.panel.student-theme .profile-dropdown-item.logout-item:hover,
+.panel.student-theme .profile-dropdown-item.logout-item:hover svg {
+  background: #fff0f5;
+  color: #C23E73;
+}

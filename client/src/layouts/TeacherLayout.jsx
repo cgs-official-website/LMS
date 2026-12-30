@@ -38,7 +38,7 @@ import EduAIAssistant from "../components/common/EduAIAssistant";
 import NotificationPanel from "../components/teacher/NotificationPanel";
 
 import "../styles/teacher/teacher.css";
-
+import "../styles/teacher/teacher-dark.css";
 /*
 |--------------------------------------------------------------------------
 | TEACHER SIDEBAR MODULES
@@ -437,9 +437,6 @@ export default function TeacherLayout() {
             ))
           )}
         </nav>
-
-        {/* SIDEBAR PROMO */}
-
         <div className="teacher-sidebar-promo">
           <div className="promo-trophy">🏆</div>
 
@@ -454,6 +451,24 @@ export default function TeacherLayout() {
             <ChevronRight size={15} />
           </NavLink>
         </div>
+        <div className="teacher-sidebar-bottom">
+  <div className="teacher-sidebar-user">
+    <div className="teacher-sidebar-avatar">{initials}</div>
+    <div>
+      <strong>{user?.name || "Teacher"}</strong>
+      <span>Teacher</span>
+    </div>
+  </div>
+
+  <button type="button" onClick={handleLogout}>
+    <LogOut size={18} />
+    Logout
+  </button>
+</div>
+
+        {/* SIDEBAR PROMO */}
+
+        
       </aside>
 
       {/* MAIN CONTENT */}
@@ -605,6 +620,11 @@ export default function TeacherLayout() {
                     <BookOpen size={18} />
                     My Courses
                   </button>
+
+                  <button onClick={() => handleProfileNavigation("/teacher/help")}>
+  <LifeBuoy size={18} />
+  Help &amp; Support
+</button>
 
                   <button
                     onClick={() =>

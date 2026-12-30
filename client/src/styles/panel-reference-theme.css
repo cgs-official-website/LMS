@@ -1,0 +1,410 @@
+
+/* ==========================================
+   UNIFIED LMS - SHARED PANEL REFERENCE THEME
+   Based on the Super Admin screenshot
+   Applies to Student, Teacher and Institution
+========================================== */
+
+:root {
+  --ref-deep-purple: #210F45;
+  --ref-sidebar-purple: #2E1065;
+  --ref-purple: #71328B;
+  --ref-berry: #86396E;
+  --ref-pink: #C23E73;
+  --ref-mint: #C4FFE6;
+
+  --ref-background: #F8F7FC;
+  --ref-surface: #FFFFFF;
+  --ref-border: #EAE5F2;
+
+  --ref-heading: #251640;
+  --ref-text: #514B65;
+  --ref-muted: #858096;
+
+  --ref-hover-shadow:
+    0 8px 22px rgba(46, 16, 101, 0.13),
+    0 3px 8px rgba(194, 62, 115, 0.10);
+
+  --ref-active-shadow:
+    0 6px 18px rgba(194, 62, 115, 0.25);
+}
+
+/* ==========================================
+   PANEL BACKGROUNDS
+========================================== */
+
+.panel.student-theme,
+.panel.institution-theme,
+.teacher-app {
+  background: var(--ref-background);
+  color: var(--ref-heading);
+}
+
+/* ==========================================
+   SIDEBAR - ALL THREE PANELS
+========================================== */
+
+.panel.student-theme .sidebar,
+.panel.institution-theme .sidebar,
+.teacher-app .teacher-sidebar {
+  background: linear-gradient(
+    180deg,
+    #2E1065 0%,
+    #210F45 65%,
+    #17092D 100%
+  );
+
+  color: #FFFFFF;
+  border-right: 1px solid rgba(255,255,255,0.07);
+}
+
+/* Sidebar brand */
+
+.panel.student-theme .brand-icon,
+.panel.institution-theme .brand-icon,
+.teacher-app .teacher-brand-icon {
+  background: linear-gradient(
+    135deg,
+    #C23E73,
+    #71328B
+  );
+
+  color: #FFFFFF;
+  box-shadow: 0 5px 18px rgba(194,62,115,0.25);
+}
+
+.panel.student-theme .brand-text h2,
+.panel.institution-theme .brand-text h2,
+.teacher-app .teacher-brand h2 {
+  color: #FFFFFF;
+}
+
+.panel.student-theme .brand-text span,
+.panel.institution-theme .brand-text span,
+.teacher-app .teacher-brand span {
+  color: #D9C9EF;
+}
+
+/* Sidebar section labels */
+
+.panel.student-theme .sidebar-label,
+.panel.institution-theme .sidebar-label,
+.teacher-app .teacher-nav-heading {
+  color: #C9B5E8;
+}
+
+/* ==========================================
+   NAVIGATION LINKS
+========================================== */
+
+.panel.student-theme .nav-link,
+.panel.institution-theme .nav-link,
+.teacher-app .teacher-nav-link {
+  color: #EDE7F8;
+  border-radius: 10px;
+  transition:
+    background 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.22s ease;
+}
+
+/* Hover */
+
+.panel.student-theme .nav-link:hover,
+.panel.institution-theme .nav-link:hover,
+.teacher-app .teacher-nav-link:hover {
+  background: rgba(196,255,230,0.12);
+  color: #FFFFFF;
+
+  box-shadow:
+    0 5px 15px rgba(0,0,0,0.12),
+    0 3px 10px rgba(194,62,115,0.12);
+
+  transform: translateX(3px);
+}
+
+/* Active navigation */
+
+.panel.student-theme .nav-link.active,
+.panel.institution-theme .nav-link.active,
+.teacher-app .teacher-nav-link.active {
+  background: linear-gradient(
+    100deg,
+    #C23E73 0%,
+    #86396E 55%,
+    #71328B 100%
+  );
+
+  color: #FFFFFF;
+  box-shadow: var(--ref-active-shadow);
+  font-weight: 700;
+}
+
+/* ==========================================
+   SIDEBAR PROFILE AND LOGOUT
+========================================== */
+
+.panel.student-theme .sidebar-user,
+.panel.institution-theme .sidebar-user {
+  border-top-color: rgba(255,255,255,0.15);
+}
+
+.panel.student-theme .user-avatar,
+.panel.institution-theme .user-avatar {
+  background: linear-gradient(
+    135deg,
+    #C23E73,
+    #71328B
+  );
+
+  color: #FFFFFF;
+}
+
+.panel.student-theme .sidebar-user-info h4,
+.panel.institution-theme .sidebar-user-info h4 {
+  color: #FFFFFF;
+}
+
+.panel.student-theme .sidebar-user-info span,
+.panel.institution-theme .sidebar-user-info span {
+  color: #D9C9EF;
+}
+
+.panel.student-theme .logout-button,
+.panel.institution-theme .logout-button {
+  color: #EDE7F8;
+  transition: all 0.22s ease;
+}
+
+.panel.student-theme .logout-button:hover,
+.panel.institution-theme .logout-button:hover {
+  background: rgba(194,62,115,0.20);
+  color: #FFFFFF;
+  box-shadow: 0 5px 15px rgba(194,62,115,0.15);
+}
+
+/* ==========================================
+   MAIN CONTENT BACKGROUND
+========================================== */
+
+.panel.student-theme .main-section,
+.panel.institution-theme .main-section,
+.teacher-app .teacher-main {
+  background: var(--ref-background);
+}
+
+/* ==========================================
+   TOPBAR
+========================================== */
+
+.panel.student-theme .topbar,
+.panel.institution-theme .topbar,
+.teacher-app .teacher-topbar {
+  background: rgba(255,255,255,0.96);
+  border-bottom: 1px solid var(--ref-border);
+  box-shadow: 0 3px 12px rgba(33,15,69,0.035);
+}
+
+.panel.student-theme .breadcrumb strong,
+.panel.institution-theme .breadcrumb strong {
+  color: var(--ref-deep-purple);
+}
+
+/* ==========================================
+   TOPBAR BUTTONS
+========================================== */
+
+.panel.student-theme .notification-button,
+.panel.institution-theme .notification-button {
+  background: #F5F1FA;
+  color: var(--ref-deep-purple);
+  transition: all 0.22s ease;
+}
+
+.panel.student-theme .notification-button:hover,
+.panel.institution-theme .notification-button:hover {
+  background: var(--ref-mint);
+  color: var(--ref-deep-purple);
+  box-shadow: 0 5px 14px rgba(46,16,101,0.12);
+}
+
+.panel.student-theme .topbar-avatar,
+.panel.institution-theme .topbar-avatar {
+  background: #F2ECF8;
+  color: var(--ref-deep-purple);
+}
+
+.panel.student-theme .topbar-profile-wrapper .topbar-user:hover,
+.panel.institution-theme .topbar-profile-wrapper .topbar-user:hover {
+  background: #F5EFF9;
+  box-shadow: 0 4px 13px rgba(46,16,101,0.09);
+}
+
+/* ==========================================
+   PROFILE DROPDOWN
+========================================== */
+
+.panel.student-theme .profile-dropdown,
+.panel.institution-theme .profile-dropdown {
+  border: 1px solid var(--ref-border);
+  box-shadow: 0 14px 38px rgba(33,15,69,0.16);
+}
+
+.panel.student-theme .profile-dropdown-item:hover,
+.panel.institution-theme .profile-dropdown-item:hover {
+  background: #F7EAF2;
+  color: var(--ref-pink);
+}
+
+/* ==========================================
+   PAGE CONTENT
+========================================== */
+
+.panel.student-theme .page-content,
+.panel.institution-theme .page-content,
+.teacher-app .teacher-page-content {
+  background: var(--ref-background);
+}
+
+/* ==========================================
+   COMMON CARD HOVER SHADOWS
+========================================== */
+
+.panel.student-theme .page-content :is(
+  .card,
+  .summary-card,
+  .stat-card,
+  .dashboard-card,
+  .metric-card,
+  .assignment-card,
+  .course-card,
+  .resource-card,
+  .assessment-card
+),
+.panel.institution-theme .page-content :is(
+  .card,
+  .summary-card,
+  .stat-card,
+  .dashboard-card,
+  .metric-card,
+  .ia-card
+),
+.teacher-app .teacher-page-content :is(
+  .card,
+  .summary-card,
+  .stat-card,
+  .dashboard-card,
+  .metric-card,
+  .teacher-card
+) {
+  transition:
+    box-shadow 0.24s ease,
+    border-color 0.24s ease,
+    transform 0.24s ease;
+}
+
+.panel.student-theme .page-content :is(
+  .card,
+  .summary-card,
+  .stat-card,
+  .dashboard-card,
+  .metric-card,
+  .assignment-card,
+  .course-card,
+  .resource-card,
+  .assessment-card
+):hover,
+.panel.institution-theme .page-content :is(
+  .card,
+  .summary-card,
+  .stat-card,
+  .dashboard-card,
+  .metric-card,
+  .ia-card
+):hover,
+.teacher-app .teacher-page-content :is(
+  .card,
+  .summary-card,
+  .stat-card,
+  .dashboard-card,
+  .metric-card,
+  .teacher-card
+):hover {
+  box-shadow: var(--ref-hover-shadow);
+  border-color: #DCC5E5;
+}
+
+/* ==========================================
+   PRIMARY BUTTON HOVER
+========================================== */
+
+.panel.student-theme .page-content button:not(:disabled),
+.panel.institution-theme .page-content button:not(:disabled),
+.teacher-app .teacher-page-content button:not(:disabled) {
+  transition:
+    background 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.22s ease;
+}
+
+.panel.student-theme .page-content button:not(:disabled):hover,
+.panel.institution-theme .page-content button:not(:disabled):hover,
+.teacher-app .teacher-page-content button:not(:disabled):hover {
+  box-shadow: 0 5px 15px rgba(46,16,101,0.12);
+}
+
+/* ==========================================
+   FOCUS STATES
+========================================== */
+
+.panel.student-theme :is(input, select, textarea):focus,
+.panel.institution-theme :is(input, select, textarea):focus,
+.teacher-app :is(input, select, textarea):focus {
+  outline: none;
+  border-color: var(--ref-pink);
+  box-shadow: 0 0 0 3px rgba(194,62,115,0.12);
+}
+
+/* ==========================================
+   SCROLLBAR
+========================================== */
+
+/* ==========================================
+   SIDEBAR SCROLLBAR - ALL THREE PANELS
+========================================== */
+
+.panel.student-theme .sidebar,
+.panel.institution-theme .sidebar,
+.teacher-app .teacher-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: #817493 #24113F;
+}
+
+/* Chrome, Edge and Safari */
+
+.panel.student-theme .sidebar::-webkit-scrollbar,
+.panel.institution-theme .sidebar::-webkit-scrollbar,
+.teacher-app .teacher-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.panel.student-theme .sidebar::-webkit-scrollbar-track,
+.panel.institution-theme .sidebar::-webkit-scrollbar-track,
+.teacher-app .teacher-sidebar::-webkit-scrollbar-track {
+  background: #24113F;
+}
+
+.panel.student-theme .sidebar::-webkit-scrollbar-thumb,
+.panel.institution-theme .sidebar::-webkit-scrollbar-thumb,
+.teacher-app .teacher-sidebar::-webkit-scrollbar-thumb {
+  background: #817493;
+  border-radius: 10px;
+}
+
+.panel.student-theme .sidebar::-webkit-scrollbar-thumb:hover,
+.panel.institution-theme .sidebar::-webkit-scrollbar-thumb:hover,
+.teacher-app .teacher-sidebar::-webkit-scrollbar-thumb:hover {
+  background: #B9A6D1;
+}

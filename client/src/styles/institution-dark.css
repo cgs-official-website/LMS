@@ -1,0 +1,52 @@
+/* Settings page: one column */
+.ias-stack { display: flex; flex-direction: column; gap: 20px; width: 100%; }
+
+/* Dark theme for the institution admin panel */
+html[data-institution-theme="dark"] .panel.institution-theme,
+html[data-institution-theme="dark"] .panel.institution-theme :is(.main-section, .page-content) {
+  background: #120A24 !important;
+}
+
+/* every box becomes dark (progress bars and chart fills keep their colour) */
+html[data-institution-theme="dark"] .panel.institution-theme .page-content :is(div, section, article, header, main, aside, form, fieldset, table, thead, tbody, tr, th, td, ul, li, nav, a):not([class*="bar"], [class*="fill"], [class*="progress"], [class*="dot"], .ias-preview-banner, .ias-preview-banner *) {
+  background-color: #1C1133 !important;
+  background-image: none !important;
+  border-color: #3D2C5E !important;
+}
+html[data-institution-theme="dark"] .panel.institution-theme :is(.topbar, .profile-dropdown, .profile-dropdown *, .topbar *) {
+  background-color: #1C1133 !important;
+  border-color: #3D2C5E !important;
+}
+
+/* all text light */
+html[data-institution-theme="dark"] .panel.institution-theme :is(.page-content, .topbar, .profile-dropdown) * {
+  color: #F4F1FF !important;
+  -webkit-text-fill-color: #F4F1FF !important;
+}
+html[data-institution-theme="dark"] .panel.institution-theme .page-content :is(p, small) {
+  color: #C9C0E0 !important;
+  -webkit-text-fill-color: #C9C0E0 !important;
+}
+html[data-institution-theme="dark"] .panel.institution-theme .page-content svg text {
+  fill: #F4F1FF !important;
+}
+
+/* form fields */
+html[data-institution-theme="dark"] .panel.institution-theme :is(.page-content, .topbar) :is(input:not([type="checkbox"], [type="radio"]), select, textarea, option) {
+  background-color: #251842 !important;
+  border-color: #4C3A75 !important;
+}
+html[data-institution-theme="dark"] .panel.institution-theme ::placeholder {
+  color: #A99FC4 !important;
+  -webkit-text-fill-color: #A99FC4 !important;
+}
+
+/* buttons */
+html[data-institution-theme="dark"] .panel.institution-theme .page-content :is(button, a[class*="button"], a[class*="btn"]) {
+  background-color: #5B21B6 !important;
+  border-color: #6D28D9 !important;
+}
+html[data-institution-theme="dark"] .panel.institution-theme .page-content :is(button.active, button.selected) {
+  background-color: #9D2F62 !important;
+  border-color: #C23E73 !important;
+}

@@ -910,3 +910,43 @@
   font-size: 11px;
   letter-spacing: 0;
 }
+.teacher-app .teacher-nav-link[href="/teacher/settings"],
+.teacher-app .teacher-nav-link[href="/teacher/help"] {
+  display: none;
+}
+/* Sidebar user and logout */
+.teacher-app .teacher-sidebar { display: flex; flex-direction: column; }
+.teacher-app .teacher-navigation { flex: none; overflow: visible; }
+.teacher-app .teacher-sidebar-bottom { margin-top: auto; padding-top: 20px; }
+.teacher-app .teacher-sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.teacher-app .teacher-sidebar-avatar {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #C23E73;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+.teacher-app .teacher-sidebar-user strong { display: block; color: #FFFFFF; font-size: 12px; }
+.teacher-app .teacher-sidebar-user span { color: #C4B5FD; font-size: 10px; }
+.teacher-app .teacher-sidebar-bottom button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 13px;
+  border: 0;
+  background: transparent;
+  color: #EDE9FE;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}

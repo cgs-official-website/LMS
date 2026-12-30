@@ -1,25 +1,13 @@
 import { useEffect, useState } from "react";
 
 import {
-  UserRound,
-  ShieldCheck,
-  Bell,
-  Palette,
-  LockKeyhole,
-  Save,
-  RefreshCw,
-  CheckCircle2,
-  AlertCircle,
-  Eye,
-  EyeOff,
-  Building2,
-  Mail,
-  BriefcaseBusiness,
+  UserRound, ShieldCheck, Bell, Palette, LockKeyhole, Save, RefreshCw,
+  CheckCircle2, AlertCircle, Eye, EyeOff, Settings, Sun, Moon, Monitor,
 } from "lucide-react";
 
 import api from "../../services/api";
 
-import "../../styles/teacher-settings.css";
+import "../../styles/student/student-settings.css";
 
 const defaultPreferences = {
   classReminders: true,
@@ -195,6 +183,18 @@ export default function TeacherSettingsPage() {
   }
 }
 
+  async function changeTheme(value) {
+    const next = { ...preferences, theme: value };
+    updatePreference("theme", value);
+
+    try {
+      await api.put("/teacher/settings/preferences", next);
+      showMessage("Theme saved.");
+    } catch (error) {
+      setError(error.response?.data?.message || "Unable to save the theme.");
+    }
+  }
+
   if (loading) {
     return (
       <div className="teacher-settings-loading">
@@ -204,548 +204,201 @@ export default function TeacherSettingsPage() {
     );
   }
 
-  const tabs = [
-    {
-      id: "account",
-      label: "My Account",
-      icon: UserRound,
-    },
-    {
-      id: "security",
-      label: "Security",
-      icon: ShieldCheck,
-    },
-    {
-      id: "notifications",
-      label: "Notifications",
-      icon: Bell,
-    },
-    {
-      id: "appearance",
-      label: "Appearance",
-      icon: Palette,
-    },
-    {
-      id: "privacy",
-      label: "Privacy",
-      icon: LockKeyhole,
-    },
+  const themes = [
+    { id: "LIGHT", label: "Light", text: "Use the light interface.", icon: Sun },
+    { id: "DARK", label: "Dark", text: "Use the dark interface.", icon: Moon },
+    { id: "SYSTEM", label: "System", text: "Follow your device preference.", icon: Monitor },
   ];
 
+  const notifications = [
+    ["classReminders", "Class reminders", "Reminders about classes and live sessions."],
+    ["assessmentReminders", "Assessment reminders", "Updates about assessments and deadlines."],
+    ["studentAlerts", "Student alerts", "Notifications about student progress."],
+    ["systemUpdates", "System updates", "Important updates and announcements."],
+  ];
+
+  const passwordFields = [
+    ["currentPassword", "Current Password"],
+    ["newPassword", "New Password"],
+    ["confirmPassword", "Confirm New Password"],
+  ];
+
+  const sectionHeading = (Icon, title, text) => (
+    <div className="student-settings-section-heading">
+      <div className="student-settings-section-icon">
+        <Icon size={21} />
+      </div>
+      <div>
+        <h2>{title}</h2>
+        <p>{text}</p>
+      </div>
+    </div>
+  );
+
   return (
-    <main className="teacher-settings-page">
-
-      <header className="teacher-settings-header">
+    <main className="student-settings-page">
+      <header className="student-settings-header teacher-settings-header">
         <div>
-          <span className="settings-eyebrow">
-            ACCOUNT MANAGEMENT
-          </span>
-
+          <span>ACCOUNT PREFERENCES</span>
           <h1>Settings</h1>
-
-          <p>
-            Manage your account, security and preferences.
-          </p>
+          <p>Manage your teaching preferences and notifications.</p>
         </div>
-
-        <div className="settings-header-icon">
-          <ShieldCheck size={28} />
+        <div className="student-settings-header-icon">
+          <Settings size={27} />
         </div>
       </header>
 
       {error && (
-        <div className="settings-message error">
-          <AlertCircle size={18} />
-          {error}
+        <div className="student-password-error">
+          <AlertCircle size={17} /> {error}
         </div>
       )}
 
       {success && (
-        <div className="settings-message success">
-          <CheckCircle2 size={18} />
-          {success}
+        <div className="student-settings-success">
+          <CheckCircle2 size={17} /> {success}
         </div>
       )}
 
-      <div className="teacher-settings-layout">
+      <section className="student-settings-profile">
+        <div className="student-settings-avatar">
+          {account?.firstName?.[0]?.toUpperCase() || "T"}
+        </div>
+        <div>
+          <strong>{account?.firstName} {account?.lastName}</strong>
+          <span>{account?.email}</span>
+          <small>Teacher Account</small>
+        </div>
+      </section>
 
-        <aside className="settings-sidebar">
+      <section className="student-settings-card">
+        {sectionHeading(Palette, "Appearance", "Choose how your Teacher panel looks.")}
+        <div className="student-theme-options">
+          {themes.map(({ id, label, text, icon: Icon }) => (
+            <button
+              type="button"
+              key={id}
+              className={
+                preferences.theme === id
+                  ? "student-theme-option selected"
+                  : "student-theme-option"
+              }
+              onClick={() => changeTheme(id)}
+            >
+              <Icon size={21} />
+              <strong>{label}</strong>
+              <span>{text}</span>
+            </button>
+          ))}
+        </div>
+      </section>
 
-          <div className="settings-user-card">
-            <div className="settings-avatar">
-              {account?.firstName?.[0]}
-              {account?.lastName?.[0]}
-            </div>
-
+      <section className="student-settings-card">
+        {sectionHeading(Bell, "Notifications", "Choose which reminders you want to receive.")}
+        {notifications.map(([key, title, text]) => (
+          <div className="student-settings-toggle-row" key={key}>
             <div>
-              <strong>
-                {account?.firstName} {account?.lastName}
-              </strong>
+              <strong>{title}</strong>
+              <p>{text}</p>
+            </div>
+            <label className="student-settings-switch">
+              <input
+                type="checkbox"
+                checked={preferences[key]}
+                onChange={(event) => updatePreference(key, event.target.checked)}
+              />
+              <span />
+            </label>
+          </div>
+        ))}
+        <button
+          type="button"
+          className="student-password-submit"
+          onClick={savePreferences}
+          disabled={saving}
+        >
+          <Save size={17} /> {saving ? "Saving..." : "Save Preferences"}
+        </button>
+      </section>
 
-              <span>Teacher Account</span>
+      <section className="student-settings-card">
+        {sectionHeading(ShieldCheck, "Account and Security", "Manage your account and password.")}
+
+        <div className="student-settings-account-row">
+          <UserRound size={19} />
+          <div>
+            <strong>Profile information</strong>
+            <p>View your professional details.</p>
+          </div>
+          <a href="/teacher/profile">View Profile</a>
+        </div>
+
+        <form className="student-password-form" onSubmit={saveProfile}>
+          {[["firstName", "First Name"], ["lastName", "Last Name"]].map(([key, label]) => (
+            <div className="student-password-field" key={key}>
+              <label>{label}</label>
+              <div className="student-password-input-wrap">
+                <input
+                  value={profile[key]}
+                  onChange={(event) =>
+                    setProfile({ ...profile, [key]: event.target.value })
+                  }
+                  required
+                />
+              </div>
+            </div>
+          ))}
+          <button type="submit" className="student-password-submit" disabled={saving}>
+            <Save size={17} /> Save Name
+          </button>
+        </form>
+
+        <div className="student-password-section">
+          <div className="student-password-heading">
+            <div className="student-settings-section-icon">
+              <LockKeyhole size={21} />
+            </div>
+            <div>
+              <h3>Change Password</h3>
+              <p>Update your password regularly to keep your account secure.</p>
             </div>
           </div>
 
-          <nav className="settings-navigation">
-            {tabs.map((tab) => {
-              const Icon = tab.icon;
-
-              return (
-                <button
-                  type="button"
-                  key={tab.id}
-                  className={
-                    activeTab === tab.id
-                      ? "active"
-                      : ""
-                  }
-                  onClick={() => {
-                    setActiveTab(tab.id);
-                    setError("");
-                    setSuccess("");
-                  }}
-                >
-                  <Icon size={18} />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-
-        </aside>
-
-        <section className="settings-content">
-
-          {/* ACCOUNT */}
-
-          {activeTab === "account" && (
-            <div className="settings-section">
-
-              <div className="settings-section-title">
-                <div>
-                  <h2>My Account</h2>
-                  <p>
-                    Manage your personal and professional information.
-                  </p>
-                </div>
-
-                <UserRound size={23} />
-              </div>
-
-              <form onSubmit={saveProfile}>
-
-                <div className="settings-form-grid">
-
-                  <div className="settings-field">
-                    <label>First Name</label>
-
-                    <input
-                      value={profile.firstName}
-                      onChange={(event) =>
-                        setProfile({
-                          ...profile,
-                          firstName: event.target.value,
-                        })
-                      }
-                      required
-                    />
-                  </div>
-
-                  <div className="settings-field">
-                    <label>Last Name</label>
-
-                    <input
-                      value={profile.lastName}
-                      onChange={(event) =>
-                        setProfile({
-                          ...profile,
-                          lastName: event.target.value,
-                        })
-                      }
-                      required
-                    />
-                  </div>
-
-                  <div className="settings-field">
-                    <label>Email Address</label>
-
-                    <div className="settings-readonly">
-                      <Mail size={17} />
-                      <input
-                        value={account?.email || ""}
-                        readOnly
-                      />
-                    </div>
-
-                    <small>
-                      Contact your institution administrator
-                      if your email needs to be changed.
-                    </small>
-                  </div>
-
-                  <div className="settings-field">
-                    <label>Employee Code</label>
-
-                    <div className="settings-readonly">
-                      <BriefcaseBusiness size={17} />
-                      <input
-                        value={account?.employeeCode || ""}
-                        readOnly
-                      />
-                    </div>
-                  </div>
-
-                  <div className="settings-field full">
-                    <label>Institution</label>
-
-                    <div className="settings-readonly">
-                      <Building2 size={17} />
-                      <input
-                        value={account?.institution || ""}
-                        readOnly
-                      />
-                    </div>
-                  </div>
-
-                  <div className="settings-field full">
-                    <label>Department</label>
-
-                    <input
-                      value={account?.department || ""}
-                      readOnly
-                    />
-                  </div>
-
-                </div>
-
-                <div className="settings-footer">
-                  <button
-                    type="submit"
-                    className="settings-primary-button"
-                    disabled={saving}
-                  >
-                    <Save size={17} />
-                    {saving ? "Saving..." : "Save Changes"}
-                  </button>
-                </div>
-
-              </form>
-            </div>
-          )}
-
-          {/* SECURITY */}
-
-          {activeTab === "security" && (
-            <div className="settings-section">
-
-              <div className="settings-section-title">
-                <div>
-                  <h2>Security</h2>
-                  <p>
-                    Keep your account protected.
-                  </p>
-                </div>
-
-                <ShieldCheck size={23} />
-              </div>
-
-              <form onSubmit={updatePassword}>
-
-                {[
-                  {
-                    key: "currentPassword",
-                    label: "Current Password",
-                  },
-                  {
-                    key: "newPassword",
-                    label: "New Password",
-                  },
-                  {
-                    key: "confirmPassword",
-                    label: "Confirm New Password",
-                  },
-                ].map((field) => (
-                  <div
-                    className="settings-field password-field"
-                    key={field.key}
-                  >
-                    <label>{field.label}</label>
-
-                    <div className="password-input-wrapper">
-                      <input
-                        type={
-                          showPasswords
-                            ? "text"
-                            : "password"
-                        }
-                        value={passwords[field.key]}
-                        onChange={(event) =>
-                          setPasswords({
-                            ...passwords,
-                            [field.key]: event.target.value,
-                          })
-                        }
-                        required
-                        minLength={field.key !== "currentPassword" ? 8 : undefined}
-                        maxLength={72}
-                      />
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setShowPasswords(!showPasswords)
-                        }
-                        aria-label="Toggle password visibility"
-                      >
-                        {showPasswords ? (
-                          <EyeOff size={18} />
-                        ) : (
-                          <Eye size={18} />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                ))}
-
-                <div className="settings-security-note">
-                  <LockKeyhole size={18} />
-
-                  <p>
-                    Use at least 8 characters. Avoid using
-                    passwords that you use on other websites.
-                  </p>
-                </div>
-
-                <div className="settings-footer">
-                  <button
-                    type="submit"
-                    className="settings-primary-button"
-                    disabled={saving}
-                  >
-                    <ShieldCheck size={17} />
-                    {saving ? "Updating..." : "Change Password"}
-                  </button>
-                </div>
-
-              </form>
-            </div>
-          )}
-
-          {/* NOTIFICATIONS */}
-
-          {activeTab === "notifications" && (
-            <div className="settings-section">
-
-              <div className="settings-section-title">
-                <div>
-                  <h2>Notification Preferences</h2>
-                  <p>
-                    Choose which notifications you want to receive.
-                  </p>
-                </div>
-
-                <Bell size={23} />
-              </div>
-
-              {[
-                {
-                  key: "classReminders",
-                  title: "Class Reminders",
-                  description:
-                    "Reminders about upcoming classes and live sessions.",
-                },
-                {
-                  key: "assessmentReminders",
-                  title: "Assessment Reminders",
-                  description:
-                    "Updates about assessments, deadlines and examinations.",
-                },
-                {
-                  key: "studentAlerts",
-                  title: "Student Alerts",
-                  description:
-                    "Notifications about student performance and learning progress.",
-                },
-                {
-                  key: "systemUpdates",
-                  title: "System Updates",
-                  description:
-                    "Important updates and announcements from Unified LMS.",
-                },
-              ].map((item) => (
-                <div className="settings-toggle-row" key={item.key}>
-                  <div>
-                    <strong>{item.title}</strong>
-                    <p>{item.description}</p>
-                  </div>
-
-                  <label className="settings-switch">
-                    <input
-                      type="checkbox"
-                      checked={preferences[item.key]}
-                      onChange={(event) =>
-                        updatePreference(
-                          item.key,
-                          event.target.checked
-                        )
-                      }
-                    />
-
-                    <span />
-                  </label>
-                </div>
-              ))}
-
-              <div className="settings-footer">
-                <button
-                  type="button"
-                  className="settings-primary-button"
-                  onClick={savePreferences}
-                  disabled={saving}
-                >
-                  <Save size={17} />
-                  {saving ? "Saving..." : "Save Preferences"}
-                </button>
-              </div>
-
-            </div>
-          )}
-
-          {/* APPEARANCE */}
-
-          {activeTab === "appearance" && (
-            <div className="settings-section">
-
-              <div className="settings-section-title">
-                <div>
-                  <h2>Appearance</h2>
-                  <p>
-                    Choose your preferred interface theme.
-                  </p>
-                </div>
-
-                <Palette size={23} />
-              </div>
-
-              <div className="settings-theme-options">
-
-                {[
-                  {
-                    value: "LIGHT",
-                    title: "Light",
-                    description: "Bright and clean interface.",
-                  },
-                  {
-                    value: "DARK",
-                    title: "Dark",
-                    description: "Dark appearance preference.",
-                  },
-                  {
-                    value: "SYSTEM",
-                    title: "System Default",
-                    description: "Follow your device preference.",
-                  },
-                ].map((theme) => (
+          <form className="student-password-form" onSubmit={updatePassword}>
+            {passwordFields.map(([key, label]) => (
+              <div className="student-password-field" key={key}>
+                <label>{label}</label>
+                <div className="student-password-input-wrap">
+                  <input
+                    type={showPasswords ? "text" : "password"}
+                    value={passwords[key]}
+                    onChange={(event) =>
+                      setPasswords({ ...passwords, [key]: event.target.value })
+                    }
+                    minLength={key === "currentPassword" ? undefined : 8}
+                    maxLength={72}
+                    required
+                  />
                   <button
                     type="button"
-                    key={theme.value}
-                    className={
-                      preferences.theme === theme.value
-                        ? "selected"
-                        : ""
-                    }
-                    onClick={() =>
-                      updatePreference("theme", theme.value)
-                    }
+                    className="student-password-toggle"
+                    onClick={() => setShowPasswords(!showPasswords)}
+                    aria-label="Toggle password visibility"
                   >
-                    <div className={`theme-preview ${theme.value.toLowerCase()}`}>
-                      <span />
-                      <span />
-                      <span />
-                    </div>
-
-                    <strong>{theme.title}</strong>
-
-                    <small>{theme.description}</small>
+                    {showPasswords ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
-                ))}
-
-              </div>
-
-              <div className="settings-footer">
-                <button
-                  type="button"
-                  className="settings-primary-button"
-                  onClick={savePreferences}
-                  disabled={saving}
-                >
-                  <Save size={17} />
-                  {saving ? "Saving..." : "Save Appearance"}
-                </button>
-              </div>
-
-            </div>
-          )}
-
-          {/* PRIVACY */}
-
-          {activeTab === "privacy" && (
-            <div className="settings-section">
-
-              <div className="settings-section-title">
-                <div>
-                  <h2>Privacy and Account Information</h2>
-                  <p>
-                    Information about your account and data.
-                  </p>
-                </div>
-
-                <LockKeyhole size={23} />
-              </div>
-
-              <div className="settings-privacy-card">
-                <ShieldCheck size={25} />
-
-                <div>
-                  <strong>Protected Account</strong>
-
-                  <p>
-                    Your account is accessible through
-                    authenticated login. Your password is
-                    stored as a secure hash and is never
-                    displayed in your profile.
-                  </p>
                 </div>
               </div>
-
-              <div className="settings-privacy-item">
-                <span>Account email</span>
-                <strong>{account?.email}</strong>
-              </div>
-
-              <div className="settings-privacy-item">
-                <span>Account role</span>
-                <strong>Teacher</strong>
-              </div>
-
-              <div className="settings-privacy-item">
-                <span>Institution</span>
-                <strong>{account?.institution}</strong>
-              </div>
-
-              <div className="settings-privacy-note">
-                For account deletion, email changes or
-                institution-related access requests, contact
-                your institution administrator.
-              </div>
-
-            </div>
-          )}
-
-        </section>
-
-      </div>
-
+            ))}
+            <p className="student-password-hint">
+              Your new password must contain at least 8 characters.
+            </p>
+            <button type="submit" className="student-password-submit" disabled={saving}>
+              <Save size={17} /> {saving ? "Updating..." : "Update Password"}
+            </button>
+          </form>
+        </div>
+      </section>
     </main>
   );
 }

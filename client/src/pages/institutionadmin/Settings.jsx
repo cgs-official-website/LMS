@@ -19,18 +19,29 @@ import {
   Settings as SettingsIcon,
   Eye,
   EyeOff,
+  Sun,
+  Moon,
+  Monitor,
 } from "lucide-react";
 
 import api from "../../services/api";
 import "../../styles/institution-settings.css";
+import "../../styles/student/student-settings.css";
+import "../../styles/institution-dark.css";
 
-const TABS = [
-  { id: "institution", label: "Institution Profile", icon: Building2 },
-  { id: "academic", label: "Academic Preferences", icon: GraduationCap },
-  { id: "notifications", label: "Notifications", icon: Bell },
-  { id: "branding", label: "Branding", icon: Palette },
-  { id: "account", label: "Account & Security", icon: ShieldCheck },
-];
+/* Theme: this runs when the app loads, so the choice survives a refresh */
+const THEME_KEY = "institution_theme";
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+function applyTheme(theme) {
+  document.documentElement.dataset.institutionTheme =
+    theme === "system" ? (darkQuery.matches ? "dark" : "light") : theme;
+}
+
+const savedTheme = () => localStorage.getItem(THEME_KEY) || "light";
+
+applyTheme(savedTheme());
+darkQuery.addEventListener("change", () => applyTheme(savedTheme()));
 
 const DEFAULT_PREFERENCES = {
   academicYear: "2026-2027",
@@ -98,7 +109,13 @@ function SaveButton({ children = "Save changes", saving = false }) {
 }
 
 export default function Settings() {
-  const [activeTab, setActiveTab] = useState("institution");
+  const [theme, setTheme] = useState(savedTheme);
+
+  const changeTheme = (value) => {
+    localStorage.setItem(THEME_KEY, value);
+    applyTheme(value);
+    setTheme(value);
+  };
   const [data, setData] = useState(null);
 
   const [preferences, setPreferences] = useState(DEFAULT_PREFERENCES);
@@ -475,49 +492,55 @@ export default function Settings() {
 
       {/* SETTINGS LAYOUT */}
 
-      <div className="ias-layout">
-        {/* SIDEBAR */}
+      <div className="ias-stack">
+        <section className="student-settings-profile">
+          <div className="student-settings-avatar">
+            {account.firstName?.[0]?.toUpperCase() || "A"}
+          </div>
+          <div>
+            <strong>{account.firstName} {account.lastName}</strong>
+            <span>{account.email}</span>
+            <small>Institution Admin Account</small>
+          </div>
+        </section>
 
-        <aside className="ias-sidebar">
-          <div className="ias-sidebar-title">SETTINGS MENU</div>
-
-          {TABS.map((tab) => {
-            const Icon = tab.icon;
-
-            return (
-              <button
-                key={tab.id}
-                className={`ias-nav-item ${
-                  activeTab === tab.id ? "active" : ""
-                }`}
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  setMessage("");
-                  setError("");
-                }}
-              >
-                <Icon size={18} />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-
-          <div className="ias-sidebar-footer">
-            <ShieldCheck size={18} />
-
+        <section className="student-settings-card">
+          <div className="student-settings-section-heading">
+            <div className="student-settings-section-icon">
+              <Palette size={21} />
+            </div>
             <div>
-              <strong>Institution Admin</strong>
-              <small>Configuration access</small>
+              <h2>Appearance</h2>
+              <p>Choose how your Institution panel looks.</p>
             </div>
           </div>
-        </aside>
 
-        {/* CONTENT */}
+          <div className="student-theme-options">
+            {[
+              ["light", "Light", "Use the light interface.", Sun],
+              ["dark", "Dark", "Use the dark interface.", Moon],
+              ["system", "System", "Follow your device preference.", Monitor],
+            ].map(([id, label, text, Icon]) => (
+              <button
+                type="button"
+                key={id}
+                className={
+                  theme === id
+                    ? "student-theme-option selected"
+                    : "student-theme-option"
+                }
+                onClick={() => changeTheme(id)}
+              >
+                <Icon size={21} />
+                <strong>{label}</strong>
+                <span>{text}</span>
+              </button>
+            ))}
+          </div>
+        </section>
 
-        <main className="ias-content">
           {/* INSTITUTION PROFILE */}
 
-          {activeTab === "institution" && (
             <section className="ias-section">
               <div className="ias-section-heading">
                 <div className="ias-section-icon">
@@ -650,11 +673,9 @@ export default function Settings() {
                 </div>
               </form>
             </section>
-          )}
 
           {/* ACADEMIC PREFERENCES */}
 
-          {activeTab === "academic" && (
             <section className="ias-section">
               <div className="ias-section-heading">
                 <div className="ias-section-icon">
@@ -789,11 +810,9 @@ export default function Settings() {
                 </div>
               </form>
             </section>
-          )}
 
           {/* NOTIFICATIONS */}
 
-          {activeTab === "notifications" && (
             <section className="ias-section">
               <div className="ias-section-heading">
                 <div className="ias-section-icon">
@@ -903,11 +922,9 @@ export default function Settings() {
                 </div>
               </div>
             </section>
-          )}
 
           {/* BRANDING */}
 
-          {activeTab === "branding" && (
             <section className="ias-section">
               <div className="ias-section-heading">
                 <div className="ias-section-icon">
@@ -1039,11 +1056,9 @@ export default function Settings() {
                 </div>
               </form>
             </section>
-          )}
 
           {/* ACCOUNT & SECURITY */}
 
-          {activeTab === "account" && (
             <section className="ias-section">
               <div className="ias-section-heading">
                 <div className="ias-section-icon">
@@ -1293,8 +1308,6 @@ export default function Settings() {
                 </div>
               </form>
             </section>
-          )}
-        </main>
       </div>
     </div>
   );

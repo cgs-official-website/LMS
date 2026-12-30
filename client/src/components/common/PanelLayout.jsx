@@ -173,10 +173,10 @@ export default function PanelLayout({ title, links = [] }) {
       ================================= */}
 
       <aside
-        className={`sidebar ${
-          sidebarOpen ? "sidebar-open" : ""
-        }`}
-      >
+  className={`sidebar ${isStudent ? "panel-sidebar" : ""} ${
+    sidebarOpen ? "sidebar-open" : ""
+  }`}
+>
         {/* BRAND */}
 
         <div className="sidebar-brand">

@@ -1,0 +1,49 @@
+/* Dark theme for the teacher panel */
+.teacher-app[data-theme="dark"],
+.teacher-app[data-theme="dark"] :is(.teacher-main, .teacher-page-content) {
+  background: #120A24 !important;
+}
+
+/* every box becomes dark (progress bars and chart fills keep their colour) */
+.teacher-app[data-theme="dark"] .teacher-page-content :is(div, section, article, header, main, aside, form, fieldset, table, thead, tbody, tr, th, td, ul, li, nav, a):not([class*="bar"], [class*="fill"], [class*="progress"], [class*="dot"]) {
+  background-color: #1C1133 !important;
+  background-image: none !important;
+  border-color: #3D2C5E !important;
+}
+.teacher-app[data-theme="dark"] :is(.teacher-topbar, .teacher-profile-dropdown, .teacher-profile-dropdown *, .teacher-search, .teacher-profile-button, .teacher-menu-button, .teacher-notification-button) {
+  background-color: #1C1133 !important;
+  border-color: #3D2C5E !important;
+}
+
+/* all text light */
+.teacher-app[data-theme="dark"] :is(.teacher-page-content, .teacher-topbar, .teacher-profile-dropdown) * {
+  color: #F4F1FF !important;
+  -webkit-text-fill-color: #F4F1FF !important;
+}
+.teacher-app[data-theme="dark"] .teacher-page-content :is(p, small) {
+  color: #C9C0E0 !important;
+  -webkit-text-fill-color: #C9C0E0 !important;
+}
+.teacher-app[data-theme="dark"] .teacher-page-content svg text {
+  fill: #F4F1FF !important;
+}
+
+/* form fields */
+.teacher-app[data-theme="dark"] :is(.teacher-page-content, .teacher-topbar) :is(input:not([type="checkbox"], [type="radio"]), select, textarea, option) {
+  background-color: #251842 !important;
+  border-color: #4C3A75 !important;
+}
+.teacher-app[data-theme="dark"] ::placeholder {
+  color: #A99FC4 !important;
+  -webkit-text-fill-color: #A99FC4 !important;
+}
+
+/* buttons */
+.teacher-app[data-theme="dark"] .teacher-page-content :is(button, a[class*="button"], a[class*="btn"]) {
+  background-color: #5B21B6 !important;
+  border-color: #6D28D9 !important;
+}
+.teacher-app[data-theme="dark"] .teacher-page-content :is(button.active, button.selected) {
+  background-color: #9D2F62 !important;
+  border-color: #C23E73 !important;
+}
