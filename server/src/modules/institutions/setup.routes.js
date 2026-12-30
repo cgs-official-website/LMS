@@ -1,6 +1,10 @@
 
 import { Router } from "express";
 import { prisma } from "../../config/database.js";
+import {
+  assertStudentCreationWithinLimit,
+  assertTeacherCreationWithinLimit,
+} from "../superadmin/plans/subscriptionAccess.service.js";
 
 // Mounted after authentication and Institution Admin authorization
 const router = Router();
@@ -419,6 +423,12 @@ router.patch(
       },
       "Archived person"
     );
+
+    if (model === "teacherProfile") {
+      await assertTeacherCreationWithinLimit({ institutionId, additionalCount: 1 });
+    } else {
+      await assertStudentCreationWithinLimit({ institutionId, additionalCount: 1 });
+    }
 
     await prisma[model].update({
       where: { id: person.id },

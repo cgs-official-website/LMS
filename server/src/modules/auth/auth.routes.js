@@ -25,6 +25,8 @@ router.post("/activate-instructor/checkout", instructorCheckoutController);
 router.post("/activate-instructor/verify-payment", instructorVerifyPaymentController);
 router.post("/activate-instructor", activateInstructorController);
 router.post("/activate-instructor/resend", resendInstructorActivationController);
+
+// Get logged-in user
 router.get("/me", authenticate, meController);
 router.get("/subscription", authenticate, subscriptionSummaryController);
 

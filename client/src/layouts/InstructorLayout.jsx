@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
+import api, { API_BASE_URL } from "../services/api";
 import { instructorApi } from "../services/instructorApi";
 import { AvatarInitials, NotificationBell } from "../components/dashboard/DashboardShared";
 
@@ -63,6 +64,8 @@ function InstructorLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [notifData, setNotifData] = useState({ unreadCount: 0, notifications: [] });
+  const [liveToast, setLiveToast] = useState(null);
+  const [subCtx, setSubCtx] = useState(null);
 
   const meta = routeMeta.find((r) => location.pathname.startsWith(r.match)) || routeMeta[routeMeta.length - 1];
 
@@ -72,16 +75,140 @@ function InstructorLayout() {
 
   useEffect(() => {
     let active = true;
-    instructorApi
-      .getNotifications()
-      .then((data) => {
-        if (active) setNotifData(data);
-      })
-      .catch(() => {});
+    const loadSubscription = () => {
+      api
+        .get("/auth/subscription")
+        .then((res) => {
+          if (active) setSubCtx(res.data?.data || null);
+        })
+        .catch(() => {});
+    };
+    loadSubscription();
+    window.addEventListener("instructor:live-refresh", loadSubscription);
     return () => {
       active = false;
+      window.removeEventListener("instructor:live-refresh", loadSubscription);
     };
   }, [location.pathname]);
+
+  useEffect(() => {
+    let active = true;
+    const fetchNotifs = () =>
+      instructorApi
+        .getNotifications()
+        .then((data) => {
+          if (active) setNotifData(data);
+        })
+        .catch(() => {});
+
+    fetchNotifs();
+
+    let cancelled = false;
+    let reconnectTimer = null;
+    let toastTimer = null;
+    let controller = null;
+    let attempt = 0;
+
+    const handleSseBlock = (block) => {
+      if (!block || !block.trim()) return;
+      let eventName = "message";
+      const dataLines = [];
+
+      for (const rawLine of block.split(/\r?\n/)) {
+        if (!rawLine || rawLine.startsWith(":")) continue;
+        if (rawLine.startsWith("event:")) {
+          eventName = rawLine.slice(6).trim();
+        } else if (rawLine.startsWith("data:")) {
+          dataLines.push(rawLine.slice(5).trimStart());
+        }
+      }
+
+      if (!dataLines.length) return;
+      let payload;
+      try {
+        payload = JSON.parse(dataLines.join("\n"));
+      } catch {
+        return;
+      }
+
+      if (eventName === "init") {
+        if (!active) return;
+        setNotifData({
+          unreadCount: Number(payload?.unreadCount ?? 0),
+          notifications: Array.isArray(payload?.items) ? payload.items : [],
+        });
+      } else if (eventName === "notification") {
+        if (!active) return;
+        setNotifData((prev) => ({
+          unreadCount: prev.unreadCount + (payload?.isRead ? 0 : 1),
+          notifications: prev.notifications.some((n) => n.id === payload.id)
+            ? prev.notifications
+            : [payload, ...prev.notifications],
+        }));
+        setLiveToast(payload);
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          if (active) setLiveToast(null);
+        }, 6500);
+        window.dispatchEvent(new CustomEvent("instructor:live-refresh", { detail: payload }));
+      } else if (eventName === "refresh") {
+        fetchNotifs();
+        window.dispatchEvent(new CustomEvent("instructor:live-refresh", { detail: payload }));
+      }
+    };
+
+    const connectStream = async () => {
+      const token = localStorage.getItem("unified_lms_token");
+      if (!token || cancelled) return;
+
+      controller = new AbortController();
+      try {
+        const res = await fetch(`${API_BASE_URL}/instructor/notifications/stream`, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "text/event-stream",
+          },
+          signal: controller.signal,
+        });
+        if (!res.ok || !res.body) throw new Error(`SSE status ${res.status}`);
+
+        attempt = 0;
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+
+        while (!cancelled) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const chunks = buffer.split(/\r?\n\r?\n/);
+          buffer = chunks.pop() || "";
+          for (const chunk of chunks) {
+            handleSseBlock(chunk);
+          }
+        }
+      } catch (err) {
+        if (err?.name === "AbortError" || cancelled) return;
+      }
+
+      if (!cancelled) {
+        const delayMs = Math.min(15000, 1500 * Math.pow(2, attempt));
+        attempt += 1;
+        reconnectTimer = setTimeout(connectStream, delayMs);
+      }
+    };
+
+    connectStream();
+
+    return () => {
+      active = false;
+      cancelled = true;
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      if (toastTimer) clearTimeout(toastTimer);
+      if (controller) controller.abort();
+    };
+  }, []);
 
   const handleMarkRead = async (notificationId) => {
     try {
@@ -144,6 +271,32 @@ function InstructorLayout() {
         </nav>
 
         <div className="dash-sidebar-footer">
+          {subCtx && subCtx.status !== "NONE" && (
+            <div
+              style={{
+                marginBottom: 10,
+                padding: "9px 11px",
+                borderRadius: 10,
+                background: "rgba(255,255,255,0.08)",
+                border: "1px solid rgba(255,255,255,0.14)",
+                color: "#f8fafc",
+                fontSize: 11.5,
+                lineHeight: 1.5,
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700 }}>
+                <span>{subCtx.planName || "Instructor Plan"}</span>
+                <span style={{ color: subCtx.hasActiveSubscription ? "#86efac" : "#fca5a5" }}>
+                  {subCtx.hasActiveSubscription ? `${subCtx.daysRemaining ?? 0}d left` : subCtx.status}
+                </span>
+              </div>
+              <div style={{ opacity: 0.9 }}>
+                Courses: <b>{subCtx.usage?.courses ?? 0}/{subCtx.limits?.courses ?? 0}</b> · Storage:{" "}
+                <b>{subCtx.usage?.storageGb ?? 0}/{subCtx.limits?.storageGb ?? 0} GB</b>
+              </div>
+            </div>
+          )}
+
           <div className="dash-sidebar-user">
             <AvatarInitials name={user?.name || "Instructor"} size={38} accent />
             <div className="dash-sidebar-user-meta">
@@ -201,6 +354,48 @@ function InstructorLayout() {
         </header>
 
         <main className="dash-content">
+          {liveToast && (
+            <div
+              className={`dash-alert ${
+                liveToast.requestStatus === "REJECTED" ? "error" : "success"
+              }`}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 12,
+                marginBottom: 16,
+              }}
+            >
+              <div>
+                <strong>{liveToast.title}</strong>
+                {liveToast.message ? ` — ${liveToast.message}` : ""}
+              </div>
+              <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
+                {liveToast.actionUrl && (
+                  <button
+                    type="button"
+                    className="dash-btn dash-btn-outline dash-btn-sm"
+                    onClick={() => {
+                      const target = liveToast.actionUrl;
+                      setLiveToast(null);
+                      navigate(target);
+                    }}
+                  >
+                    View
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="dash-icon-btn"
+                  onClick={() => setLiveToast(null)}
+                  aria-label="Dismiss notification"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            </div>
+          )}
           <Outlet />
         </main>
       </div>

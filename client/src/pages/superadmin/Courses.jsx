@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Clock,
+  Edit3,
   ExternalLink,
   Eye,
   FileText,
@@ -712,7 +713,112 @@ function detectMaterialType(fileName, mimeType) {
   return "DOC";
 }
 
-function AddCourse({ instructors, categories, institutions, onUploadFile, onClose, onSave }) {
+function useEligibleInstructors(institutionId, getEligibleInstructors) {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError("");
+
+    getEligibleInstructors(institutionId || "")
+      .then((list) => {
+        if (!cancelled) setItems(Array.isArray(list) ? list : []);
+      })
+      .catch((ex) => {
+        if (!cancelled) {
+          setItems([]);
+          setError(
+            ex.response?.data?.message || ex.message || "Failed to load eligible instructors."
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [institutionId, getEligibleInstructors]);
+
+  return { items, loading, error };
+}
+
+function InstitutionSelect({ id, value, institutions, onChange }) {
+  return (
+    <label htmlFor={id}>
+      Institution
+      <select id={id} value={value} onChange={onChange}>
+        <option value="">Public (no institution)</option>
+        {institutions.map((i) => (
+          <option key={i.id} value={i.id}>
+            {i.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function AssignInstructorSelect({
+  id,
+  value,
+  institutionId,
+  institutions,
+  eligibleInstructors,
+  loading,
+  fetchError,
+  validationError,
+  onChange,
+}) {
+  const selectedInstitutionName =
+    institutions.find((i) => i.id === institutionId)?.name || "";
+
+  const placeholder = loading
+    ? institutionId
+      ? "Loading institution teachers..."
+      : "Loading approved public instructors..."
+    : eligibleInstructors.length === 0
+    ? institutionId
+      ? `No active teachers found in ${selectedInstitutionName || "this institution"}`
+      : "No approved public instructors available"
+    : institutionId
+    ? "Select institution teacher"
+    : "Select approved public instructor";
+
+  return (
+    <label className="wide" htmlFor={id}>
+      Assign Instructor *
+      <select id={id} value={value} onChange={onChange} disabled={loading}>
+        <option value="">{placeholder}</option>
+        {eligibleInstructors.map((i) => (
+          <option key={i.id} value={i.id}>
+            {i.name} ({i.email})
+          </option>
+        ))}
+      </select>
+      <small className="cm-sub" style={{ display: "block", marginTop: 4 }}>
+        {institutionId
+          ? `Showing only teachers belonging to ${selectedInstitutionName || "the selected institution"}.`
+          : "Showing only approved public instructors (no institution teachers)."}
+      </small>
+      {fetchError && <span className="cm-err" role="alert">{fetchError}</span>}
+      {validationError}
+    </label>
+  );
+}
+
+function AddCourse({
+  getEligibleInstructors,
+  categories,
+  institutions,
+  onUploadFile,
+  onClose,
+  onSave,
+}) {
   const [d, setD] = useState({
     title: "",
     description: "",
@@ -734,8 +840,26 @@ function AddCourse({ instructors, categories, institutions, onUploadFile, onClos
   const [uploadingKeys, setUploadingKeys] = useState({});
   const [saving, setSaving] = useState(false);
 
+  const {
+    items: eligibleInstructors,
+    loading: loadingInstructors,
+    error: instructorsError,
+  } = useEligibleInstructors(d.institutionId, getEligibleInstructors);
+
+  useEffect(() => {
+    if (!d.instructorId || loadingInstructors) return;
+    if (!eligibleInstructors.some((i) => i.id === d.instructorId)) {
+      setD((prev) => ({ ...prev, instructorId: "" }));
+    }
+  }, [d.instructorId, eligibleInstructors, loadingInstructors]);
+
   const isUploading = Object.keys(uploadingKeys).length > 0;
   const set = (k) => (e) => setD((prev) => ({ ...prev, [k]: e.target.value }));
+  const handleInstitutionChange = (e) => {
+    const nextInstId = e.target.value;
+    setD((prev) => ({ ...prev, institutionId: nextInstId, instructorId: "" }));
+    setErr((prev) => ({ ...prev, instructorId: "" }));
+  };
 
   const runUpload = async (tag, file, kind, onDone) => {
     if (!file) return;
@@ -997,25 +1121,29 @@ function AddCourse({ instructors, categories, institutions, onUploadFile, onClos
             <label className="wide" htmlFor="cm-title">Course Title *<input id="cm-title" autoFocus value={d.title} onChange={set("title")} />{error("title")}</label>
             <label className="wide" htmlFor="cm-description">Description *<textarea id="cm-description" rows="3" value={d.description} onChange={set("description")} />{error("description")}</label>
             <label htmlFor="cm-category">Category *<input id="cm-category" list="cm-cats" value={d.category} onChange={set("category")} /><datalist id="cm-cats">{categories.map((c) => <option key={c} value={c} />)}</datalist>{error("category")}</label>
-            <label htmlFor="cm-institutionId">Institution
-              <select id="cm-institutionId" value={d.institutionId} onChange={set("institutionId")}>
-                <option value="">Public (no institution)</option>
-                {institutions.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
-              </select>
-            </label>
+            <InstitutionSelect
+              id="cm-institutionId"
+              value={d.institutionId}
+              institutions={institutions}
+              onChange={handleInstitutionChange}
+            />
             <label htmlFor="cm-type">Course Type *
               <select id="cm-type" value={d.type} onChange={(e) => setD((prev) => ({ ...prev, type: e.target.value, price: e.target.value === "Free" ? "" : prev.price }))}><option>Paid</option><option>Free</option></select>
             </label>
             <label htmlFor="cm-price">Price (₹){d.type === "Paid" && " *"}<input id="cm-price" type="number" min="1" disabled={d.type === "Free"} value={d.price} onChange={set("price")} />{error("price")}</label>
             <label htmlFor="cm-hours">Duration (hours) *<input id="cm-hours" type="number" min="0.5" step="0.5" value={d.hours} onChange={set("hours")} />{error("hours")}</label>
             <label htmlFor="cm-language">Language<input id="cm-language" value={d.language} onChange={set("language")} placeholder="English" /></label>
-            <label className="wide" htmlFor="cm-instructorId">Assign Instructor *
-              <select id="cm-instructorId" value={d.instructorId} onChange={set("instructorId")}>
-                <option value="">Select instructor</option>
-                {instructors.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
-              </select>
-              {error("instructorId")}
-            </label>
+            <AssignInstructorSelect
+              id="cm-instructorId"
+              value={d.instructorId}
+              institutionId={d.institutionId}
+              institutions={institutions}
+              eligibleInstructors={eligibleInstructors}
+              loading={loadingInstructors}
+              fetchError={instructorsError}
+              validationError={error("instructorId")}
+              onChange={set("instructorId")}
+            />
           </div>
 
           {/* Course Thumbnail Image */}
@@ -1588,17 +1716,170 @@ function AddCourse({ instructors, categories, institutions, onUploadFile, onClos
   );
 }
 
+function EditCourse({
+  course,
+  getEligibleInstructors,
+  categories,
+  institutions,
+  onUploadFile,
+  onClose,
+  onSave,
+}) {
+  const [d, setD] = useState({
+    title: course.title || "",
+    description: course.description || "",
+    category: course.category || "",
+    type: course.type === "Free" ? "Free" : "Paid",
+    price: course.type === "Free" ? "" : String(course.price || ""),
+    hours: String(course.hours || ""),
+    language: course.language || "English",
+    thumbnailUrl: course.thumbnailUrl || "",
+    institutionId: course.institutionId || "",
+    instructorId: course.instructorId || "",
+  });
+  const [err, setErr] = useState({});
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const {
+    items: eligibleInstructors,
+    loading: loadingInstructors,
+    error: instructorsError,
+  } = useEligibleInstructors(d.institutionId, getEligibleInstructors);
+
+  useEffect(() => {
+    if (!d.instructorId || loadingInstructors) return;
+    if (!eligibleInstructors.some((i) => i.id === d.instructorId)) {
+      setD((prev) => ({ ...prev, instructorId: "" }));
+    }
+  }, [d.instructorId, eligibleInstructors, loadingInstructors]);
+
+  const set = (k) => (e) => setD((prev) => ({ ...prev, [k]: e.target.value }));
+  const handleInstitutionChange = (e) => {
+    const nextInstId = e.target.value;
+    setD((prev) => ({ ...prev, institutionId: nextInstId, instructorId: "" }));
+    setErr((prev) => ({ ...prev, instructorId: "" }));
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (uploading) return;
+    const f = {};
+    if (d.title.trim().length < 3) f.title = "Enter a course title (min 3 characters)";
+    if (d.description.trim().length < 15) f.description = "Write at least 15 characters";
+    if (!d.category.trim()) f.category = "Enter or pick a category";
+    if (d.type === "Paid" && !(Number(d.price) > 0)) f.price = "Enter a price greater than 0";
+    if (!(Number(d.hours) > 0) || Number(d.hours) > 1000) f.hours = "Enter the duration in hours";
+    if (!d.instructorId) f.instructorId = "Assign an instructor";
+
+    setErr(f);
+    if (Object.keys(f).length) return;
+
+    setSaving(true);
+    try {
+      await onSave(course.id, {
+        ...d,
+        title: d.title.trim(),
+        description: d.description.trim(),
+        category: d.category.trim(),
+        language: d.language.trim() || "English",
+        thumbnailUrl: d.thumbnailUrl.trim() || null,
+        price: d.type === "Free" ? 0 : Number(d.price),
+        hours: Number(d.hours),
+        institutionId: d.institutionId || null,
+      });
+    } catch (ex) {
+      setErr({ form: ex.response?.data?.message || ex.message || "Failed to update course." });
+      setSaving(false);
+    }
+  };
+
+  const error = (k) => err[k] && <span className="cm-err" role="alert">{err[k]}</span>;
+
+  return (
+    <Modal title={`Edit Course — ${course.title}`} wide onClose={onClose}>
+      <form onSubmit={submit} noValidate>
+        <div className="cm-body">
+          {err.form && <p className="cm-err" role="alert" style={{ marginBottom: 12 }}>{err.form}</p>}
+          <div className="cm-form">
+            <label className="wide" htmlFor="cm-edit-title">Course Title *<input id="cm-edit-title" value={d.title} onChange={set("title")} />{error("title")}</label>
+            <label className="wide" htmlFor="cm-edit-description">Description *<textarea id="cm-edit-description" rows="3" value={d.description} onChange={set("description")} />{error("description")}</label>
+            <label htmlFor="cm-edit-category">Category *<input id="cm-edit-category" list="cm-edit-cats" value={d.category} onChange={set("category")} /><datalist id="cm-edit-cats">{categories.map((c) => <option key={c} value={c} />)}</datalist>{error("category")}</label>
+            <InstitutionSelect
+              id="cm-edit-institutionId"
+              value={d.institutionId}
+              institutions={institutions}
+              onChange={handleInstitutionChange}
+            />
+            <label htmlFor="cm-edit-type">Course Type *
+              <select id="cm-edit-type" value={d.type} onChange={(e) => setD((prev) => ({ ...prev, type: e.target.value, price: e.target.value === "Free" ? "" : prev.price }))}><option>Paid</option><option>Free</option></select>
+            </label>
+            <label htmlFor="cm-edit-price">Price (₹){d.type === "Paid" && " *"}<input id="cm-edit-price" type="number" min="1" disabled={d.type === "Free"} value={d.price} onChange={set("price")} />{error("price")}</label>
+            <label htmlFor="cm-edit-hours">Duration (hours) *<input id="cm-edit-hours" type="number" min="0.5" step="0.5" value={d.hours} onChange={set("hours")} />{error("hours")}</label>
+            <label htmlFor="cm-edit-language">Language<input id="cm-edit-language" value={d.language} onChange={set("language")} /></label>
+            <AssignInstructorSelect
+              id="cm-edit-instructorId"
+              value={d.instructorId}
+              institutionId={d.institutionId}
+              institutions={institutions}
+              eligibleInstructors={eligibleInstructors}
+              loading={loadingInstructors}
+              fetchError={instructorsError}
+              validationError={error("instructorId")}
+              onChange={set("instructorId")}
+            />
+            <label className="wide" htmlFor="cm-edit-thumb">Course Cover Image URL
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <input id="cm-edit-thumb" value={d.thumbnailUrl} onChange={set("thumbnailUrl")} style={{ flex: 1 }} />
+                <label className="cm-file-btn" style={{ margin: 0 }}>
+                  <Upload size={14} /> {uploading ? "Uploading..." : "Upload"}
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    hidden
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (!file) return;
+                      setUploading(true);
+                      try {
+                        const uploaded = await onUploadFile(file, "image");
+                        setD((prev) => ({ ...prev, thumbnailUrl: uploaded.fileUrl || "" }));
+                      } catch (ex) {
+                        setErr((prev) => ({ ...prev, form: ex.response?.data?.message || "Upload failed." }));
+                      } finally {
+                        setUploading(false);
+                      }
+                    }}
+                  />
+                </label>
+              </div>
+            </label>
+          </div>
+        </div>
+        <div className="cm-mfoot">
+          <button type="button" onClick={onClose}>Cancel</button>
+          <button className="cm-primary" disabled={saving || uploading}>
+            {saving ? "Saving..." : "Save Changes"}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
 export default function Courses() {
   const {
     courses,
     pendingCourses,
-    instructors,
     institutions: instList,
     loading,
     error,
     getCourseDetails,
+    getEligibleInstructors,
     uploadCourseFile,
     addCourse,
+    updateCourse,
     deleteCourse,
     approveCourse,
     setStatus,
@@ -1662,6 +1943,12 @@ export default function Courses() {
     close();
   };
 
+  const saveEdit = async (id, data) => {
+    const updated = await updateCourse(id, data);
+    say(`${updated.title} was updated and assigned to ${updated.instructor}.`);
+    close();
+  };
+
   const handleTopApprove = () => {
     if (!pendingCourses.length) {
       setActionError("");
@@ -1702,7 +1989,7 @@ export default function Courses() {
 
       {toast && <p className="cm-toast" role="status">{toast}</p>}
       {(error || actionError) && (
-        <p className="cm-toast" role="alert" style={{ background: "#fef2f2", color: "#b91c1c" }}>
+        <p className="cm-toast sa-alert-err" role="alert">
           {error || actionError}
         </p>
       )}
@@ -1791,6 +2078,10 @@ export default function Courses() {
                         <Eye size={14} style={{ verticalAlign: "text-bottom", marginRight: 5 }} />
                         Review Course
                       </button>
+                      <button type="button" onClick={() => open("edit", x)}>
+                        <Edit3 size={14} style={{ verticalAlign: "text-bottom", marginRight: 5 }} />
+                        Edit
+                      </button>
                       <button type="button" className="cm-danger" onClick={() => open("delete", x)}>
                         Delete
                       </button>
@@ -1873,6 +2164,10 @@ export default function Courses() {
                         <Eye size={14} style={{ verticalAlign: "text-bottom", marginRight: 5 }} />
                         View
                       </button>
+                      <button type="button" onClick={() => open("edit", x)}>
+                        <Edit3 size={14} style={{ verticalAlign: "text-bottom", marginRight: 5 }} />
+                        Edit
+                      </button>
                       <button type="button" className="cm-danger" onClick={() => open("delete", x)}>
                         Delete
                       </button>
@@ -1896,12 +2191,23 @@ export default function Courses() {
 
       {modal?.kind === "add" && (
         <AddCourse
-          instructors={instructors}
+          getEligibleInstructors={getEligibleInstructors}
           categories={categories}
           institutions={instList}
           onUploadFile={uploadCourseFile}
           onClose={close}
           onSave={create}
+        />
+      )}
+      {c && modal?.kind === "edit" && (
+        <EditCourse
+          course={c}
+          getEligibleInstructors={getEligibleInstructors}
+          categories={categories}
+          institutions={instList}
+          onUploadFile={uploadCourseFile}
+          onClose={close}
+          onSave={saveEdit}
         />
       )}
       {c && modal?.kind === "review" && (

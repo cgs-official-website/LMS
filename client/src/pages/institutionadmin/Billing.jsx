@@ -58,17 +58,31 @@ export default function Billing() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [typeFilter, setTypeFilter] = useState("ALL");
+  const [availablePlans, setAvailablePlans] = useState([]);
+  const [selectedPlanId, setSelectedPlanId] = useState("");
+  const [payMethod, setPayMethod] = useState("CARD");
+  const [upgrading, setUpgrading] = useState(false);
+  const [upgradeMsg, setUpgradeMsg] = useState("");
+  const [upgradeErr, setUpgradeErr] = useState("");
 
   const loadBilling = async () => {
     try {
       setLoading(true);
       setError("");
 
-      const response = await api.get(
-        "/institution/billing/summary"
-      );
+      const [response, plansRes] = await Promise.all([
+        api.get("/institution/billing/summary"),
+        api.get("/institution/subscription/plans").catch(() => ({ data: { plans: [] } })),
+      ]);
 
       setData(response.data);
+      const list = Array.isArray(plansRes.data?.plans) ? plansRes.data.plans : [];
+      setAvailablePlans(list);
+      if (response.data?.subscription?.planId) {
+        setSelectedPlanId(response.data.subscription.planId);
+      } else if (list.length) {
+        setSelectedPlanId(list[0].id);
+      }
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -76,6 +90,36 @@ export default function Billing() {
       );
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleRenewOrUpgrade = async (e) => {
+    e.preventDefault();
+    if (!selectedPlanId) return;
+    setUpgradeErr("");
+    setUpgradeMsg("");
+    setUpgrading(true);
+    try {
+      const checkoutRes = await api.post("/institution/subscription/checkout", {
+        planId: selectedPlanId,
+        method: payMethod,
+      });
+      const order = checkoutRes.data?.data;
+      const confirmRes = await api.post("/institution/subscription/confirm", {
+        orderId: order.orderId,
+        transactionCode: order.transactionCode,
+        paymentSignature: order.paymentSignature,
+        gatewayPaymentId: order.gatewayRef,
+        method: payMethod,
+        outcome: "SUCCESSFUL",
+      });
+      setUpgradeMsg(confirmRes.data?.message || "Subscription renewed/upgraded successfully.");
+      window.dispatchEvent(new Event("subscription:updated"));
+      await loadBilling();
+    } catch (err) {
+      setUpgradeErr(err.response?.data?.message || "Failed to process subscription payment.");
+    } finally {
+      setUpgrading(false);
     }
   };
 
@@ -353,7 +397,11 @@ export default function Billing() {
           </div>
 
           <span className="billing-coming-badge">
-            Subscription Management
+            {data?.subscription
+              ? data.subscription.hasActiveSubscription
+                ? "Active Plan"
+                : data.subscription.status || "Pending Payment"
+              : "Subscription Management"}
           </span>
         </div>
 
@@ -363,32 +411,142 @@ export default function Billing() {
             <GraduationCap size={30} />
           </div>
 
-          <div className="billing-subscription-content">
-            <h3>No Active Subscription Plan</h3>
+          {data?.subscription ? (
+            <>
+              <div className="billing-subscription-content">
+                <h3>{data.subscription.planName}</h3>
 
-            <p>
-              Your institution subscription plan is not yet
-              connected to the billing system.
-            </p>
+                <p>
+                  {data.subscription.hasActiveSubscription
+                    ? `${data.subscription.enabledModules?.length || 0} subscribed modules active. Limit: ${data.subscription.limits?.students ?? 0} students, ${data.subscription.limits?.teachers ?? 0} teachers, ${data.subscription.limits?.storageGb ?? 0} GB storage.`
+                    : `Subscription is ${data.subscription.status}. Paid modules are locked until payment is confirmed.`}
+                </p>
 
-            <div className="billing-subscription-details">
-              <span>
-                <CreditCard size={15} />
-                Plan: Not configured
-              </span>
+                <div className="billing-subscription-details">
+                  <span>
+                    <CreditCard size={15} />
+                    Plan: {currency(data.subscription.price)} / {data.subscription.billingDuration}
+                  </span>
 
-              <span>
-                <CalendarDays size={15} />
-                Renewal: Not available
-              </span>
-            </div>
-          </div>
+                  <span>
+                    <CalendarDays size={15} />
+                    Activated: {formatDate(data.subscription.startDate)} · Expiry: {formatDate(data.subscription.expiryDate)} ({data.subscription.daysRemaining ?? 0} days left)
+                  </span>
+                </div>
 
-          <div className="billing-subscription-status">
-            <span>NOT CONFIGURED</span>
-          </div>
+                <div style={{ fontSize: 12.5, color: "#334155", marginTop: 8 }}>
+                  Usage: <strong>{data.subscription.usage?.students ?? 0}/{data.subscription.limits?.students ?? 0}</strong> Students ·{" "}
+                  <strong>{data.subscription.usage?.teachers ?? 0}/{data.subscription.limits?.teachers ?? 0}</strong> Teachers ·{" "}
+                  <strong>{data.subscription.usage?.courses ?? 0}/{data.subscription.limits?.courses ?? 0}</strong> Courses ·{" "}
+                  <strong>{data.subscription.usage?.storageGb ?? 0}/{data.subscription.limits?.storageGb ?? 0} GB</strong> Storage
+                </div>
+
+                {(data.subscription.enabledModules?.length > 0 || data.subscription.configuredModules?.length > 0) && (
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
+                    {(data.subscription.hasActiveSubscription
+                      ? data.subscription.enabledModules
+                      : data.subscription.configuredModules
+                    ).map((mod) => (
+                      <span
+                        key={mod}
+                        style={{
+                          fontSize: 11,
+                          padding: "3px 8px",
+                          borderRadius: 6,
+                          background: data.subscription.hasActiveSubscription ? "#ede9fe" : "#f1f5f9",
+                          color: data.subscription.hasActiveSubscription ? "#5b21b6" : "#64748b",
+                        }}
+                      >
+                        {mod}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="billing-subscription-status">
+                <span>
+                  {data.subscription.hasActiveSubscription
+                    ? "ACTIVE"
+                    : data.subscription.status}
+                </span>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="billing-subscription-content">
+                <h3>No Active Subscription Plan</h3>
+
+                <p>
+                  No subscription plan is assigned to this institution yet.
+                </p>
+
+                <div className="billing-subscription-details">
+                  <span>
+                    <CreditCard size={15} />
+                    Plan: Not configured
+                  </span>
+
+                  <span>
+                    <CalendarDays size={15} />
+                    Renewal: Not available
+                  </span>
+                </div>
+              </div>
+
+              <div className="billing-subscription-status">
+                <span>NOT CONFIGURED</span>
+              </div>
+            </>
+          )}
 
         </div>
+
+        {availablePlans.length > 0 && (
+          <form
+            onSubmit={handleRenewOrUpgrade}
+            style={{
+              marginTop: 16,
+              padding: 16,
+              borderRadius: 12,
+              background: "#f8f7fc",
+              border: "1px solid #ede9fe",
+            }}
+          >
+            <h4 style={{ margin: "0 0 8px", color: "#2e1065" }}>Renew or Upgrade Subscription Plan</h4>
+            {upgradeMsg && (
+              <div style={{ color: "#15803d", fontWeight: 600, marginBottom: 8 }}>{upgradeMsg}</div>
+            )}
+            {upgradeErr && (
+              <div style={{ color: "#b91c1c", fontWeight: 600, marginBottom: 8 }}>{upgradeErr}</div>
+            )}
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+              <select
+                value={selectedPlanId}
+                onChange={(e) => setSelectedPlanId(e.target.value)}
+                style={{ padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", minWidth: 260 }}
+              >
+                {availablePlans.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} — {currency(p.price)} / {p.durationDays}d ({p.studentLimit} stu, {p.teacherLimit} tch, {p.courseLimit} crs, {p.storageLimitGb} GB)
+                  </option>
+                ))}
+              </select>
+              <select
+                value={payMethod}
+                onChange={(e) => setPayMethod(e.target.value)}
+                style={{ padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1" }}
+              >
+                <option value="CARD">Card</option>
+                <option value="UPI">UPI</option>
+                <option value="NETBANKING">NetBanking</option>
+              </select>
+              <button type="submit" className="billing-refresh" disabled={upgrading}>
+                {upgrading ? "Processing..." : "Pay & Activate Plan"}
+              </button>
+            </div>
+          </form>
+        )}
 
       </section>
 
@@ -555,6 +713,52 @@ export default function Billing() {
 
         </div>
 
+        {availablePlans.length > 0 && (
+          <form
+            onSubmit={handleRenewOrUpgrade}
+            style={{
+              marginTop: 16,
+              padding: 16,
+              borderRadius: 12,
+              background: "#f8f7fc",
+              border: "1px solid #ede9fe",
+            }}
+          >
+            <h4 style={{ margin: "0 0 8px", color: "#2e1065" }}>Renew or Upgrade Subscription Plan</h4>
+            {upgradeMsg && (
+              <div style={{ color: "#15803d", fontWeight: 600, marginBottom: 8 }}>{upgradeMsg}</div>
+            )}
+            {upgradeErr && (
+              <div style={{ color: "#b91c1c", fontWeight: 600, marginBottom: 8 }}>{upgradeErr}</div>
+            )}
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+              <select
+                value={selectedPlanId}
+                onChange={(e) => setSelectedPlanId(e.target.value)}
+                style={{ padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", minWidth: 260 }}
+              >
+                {availablePlans.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} — {currency(p.price)} / {p.durationDays}d ({p.studentLimit} stu, {p.teacherLimit} tch, {p.courseLimit} crs, {p.storageLimitGb} GB)
+                  </option>
+                ))}
+              </select>
+              <select
+                value={payMethod}
+                onChange={(e) => setPayMethod(e.target.value)}
+                style={{ padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1" }}
+              >
+                <option value="CARD">Card</option>
+                <option value="UPI">UPI</option>
+                <option value="NETBANKING">NetBanking</option>
+              </select>
+              <button type="submit" className="billing-refresh" disabled={upgrading}>
+                {upgrading ? "Processing..." : "Pay & Activate Plan"}
+              </button>
+            </div>
+          </form>
+        )}
+
       </section>
 
       {/* BILLING INFORMATION */}
@@ -574,6 +778,52 @@ export default function Billing() {
             Super Admin.
           </p>
         </div>
+
+        {availablePlans.length > 0 && (
+          <form
+            onSubmit={handleRenewOrUpgrade}
+            style={{
+              marginTop: 16,
+              padding: 16,
+              borderRadius: 12,
+              background: "#f8f7fc",
+              border: "1px solid #ede9fe",
+            }}
+          >
+            <h4 style={{ margin: "0 0 8px", color: "#2e1065" }}>Renew or Upgrade Subscription Plan</h4>
+            {upgradeMsg && (
+              <div style={{ color: "#15803d", fontWeight: 600, marginBottom: 8 }}>{upgradeMsg}</div>
+            )}
+            {upgradeErr && (
+              <div style={{ color: "#b91c1c", fontWeight: 600, marginBottom: 8 }}>{upgradeErr}</div>
+            )}
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+              <select
+                value={selectedPlanId}
+                onChange={(e) => setSelectedPlanId(e.target.value)}
+                style={{ padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1", minWidth: 260 }}
+              >
+                {availablePlans.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} — {currency(p.price)} / {p.durationDays}d ({p.studentLimit} stu, {p.teacherLimit} tch, {p.courseLimit} crs, {p.storageLimitGb} GB)
+                  </option>
+                ))}
+              </select>
+              <select
+                value={payMethod}
+                onChange={(e) => setPayMethod(e.target.value)}
+                style={{ padding: "9px 12px", borderRadius: 8, border: "1px solid #cbd5e1" }}
+              >
+                <option value="CARD">Card</option>
+                <option value="UPI">UPI</option>
+                <option value="NETBANKING">NetBanking</option>
+              </select>
+              <button type="submit" className="billing-refresh" disabled={upgrading}>
+                {upgrading ? "Processing..." : "Pay & Activate Plan"}
+              </button>
+            </div>
+          </form>
+        )}
 
       </section>
 

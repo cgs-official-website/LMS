@@ -114,6 +114,8 @@ export default function SuperAdminLayout() {
     } catch {
       /* ignore storage errors */
     }
+    document.body.classList.toggle("sa-body-dark", dark);
+    return () => document.body.classList.remove("sa-body-dark");
   }, [dark]);
 
   // Close mobile drawer on route change

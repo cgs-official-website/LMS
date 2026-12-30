@@ -42,7 +42,14 @@ function InstructorQuizzes() {
     try {
       const result = await instructorApi.listQuizzes();
       setData(result);
-      setQuizForm((prev) => ({ ...prev, courseId: prev.courseId || result.courses[0]?.id || "" }));
+      const approved = (result.courses || []).filter((c) => c.status === "PUBLISHED");
+      setQuizForm((prev) => ({
+        ...prev,
+        courseId:
+          approved.some((c) => c.id === prev.courseId)
+            ? prev.courseId
+            : approved[0]?.id || "",
+      }));
     } catch (err) {
       setError(err.response?.data?.message || "Failed to load quizzes.");
     } finally {
@@ -53,6 +60,14 @@ function InstructorQuizzes() {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  useEffect(() => {
+    const handleRefresh = () => loadData();
+    window.addEventListener("instructor:live-refresh", handleRefresh);
+    return () => window.removeEventListener("instructor:live-refresh", handleRefresh);
+  }, [loadData]);
+
+  const approvedCourses = (data.courses || []).filter((c) => c.status === "PUBLISHED");
 
   const showToast = (msg) => {
     setToast(msg);
@@ -146,7 +161,12 @@ function InstructorQuizzes() {
           type="button"
           className="dash-btn dash-btn-accent"
           onClick={() => setCreateOpen(true)}
-          disabled={data.courses.length === 0}
+          disabled={approvedCourses.length === 0}
+          title={
+            approvedCourses.length === 0
+              ? "At least one approved course is required to create quizzes."
+              : "Create Quiz"
+          }
         >
           <Plus size={16} /> Create Quiz
         </button>
@@ -158,7 +178,7 @@ function InstructorQuizzes() {
           title="No quizzes yet"
           description="Add quizzes to test learner comprehension and track pass rates."
           action={
-            data.courses.length > 0 && (
+            approvedCourses.length > 0 && (
               <button type="button" className="dash-btn dash-btn-primary" onClick={() => setCreateOpen(true)}>
                 <Plus size={15} /> Create First Quiz
               </button>
@@ -237,14 +257,14 @@ function InstructorQuizzes() {
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Create New Quiz">
         <form onSubmit={handleCreateQuiz}>
           <div className="dash-field">
-            <label>Course *</label>
+            <label>Approved Course *</label>
             <select
               className="dash-select"
               value={quizForm.courseId}
               onChange={(e) => setQuizForm({ ...quizForm, courseId: e.target.value })}
               required
             >
-              {data.courses.map((c) => (
+              {approvedCourses.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.title}
                 </option>

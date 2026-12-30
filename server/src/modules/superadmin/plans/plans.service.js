@@ -3,6 +3,7 @@ import { httpError, parsePagination, parseSort } from "../superadmin.utils.js";
 import {
   calculateInstructorPlanQuote,
   calculateInstitutionPlanQuote,
+  DEFAULT_INSTRUCTOR_MODULES,
   DURATION_MULTIPLIERS,
 } from "./planCatalog.js";
 
@@ -55,7 +56,9 @@ export async function listPlans(query) {
   ]);
 
   return {
-    data,
+    data: data.map((plan) =>
+      plan.planType === "INSTRUCTOR" ? { ...plan, modules: [...DEFAULT_INSTRUCTOR_MODULES] } : plan
+    ),
     total,
     page,
     limit,
@@ -91,7 +94,12 @@ export async function createPlan(body) {
   const storageLimitGb = Number(body.storageLimitGb ?? 50);
   const courseLimit = Number(body.courseLimit ?? (planType === "INSTRUCTOR" ? 10 : 25));
   const institutionType = body.institutionType?.trim() || null;
-  const modules = Array.isArray(body.modules) ? body.modules.map(String) : [];
+  const modules =
+    planType === "INSTRUCTOR"
+      ? [...DEFAULT_INSTRUCTOR_MODULES]
+      : Array.isArray(body.modules)
+      ? body.modules.map(String)
+      : [];
 
   const price =
     body.price !== undefined && body.price !== ""
@@ -211,11 +219,48 @@ export async function updatePlan(id, body) {
     if (!(cl > 0)) throw httpError(400, "courseLimit must be > 0.");
     data.courseLimit = cl;
   }
-  if (body.pricingConfig !== undefined) data.pricingConfig = body.pricingConfig;
-  if (Array.isArray(body.modules)) data.modules = body.modules.map(String);
+  const effectivePlanType = data.planType || existing.planType;
+  if (effectivePlanType === "INSTRUCTOR") {
+    data.modules = [...DEFAULT_INSTRUCTOR_MODULES];
+  } else if (Array.isArray(body.modules)) {
+    data.modules = body.modules.map(String);
+  }
   if (body.isActive !== undefined) data.isActive = Boolean(body.isActive);
 
-  return prisma.subscriptionPlan.update({ where: { id }, data });
+  return prisma.$transaction(async (tx) => {
+    const updatedPlan = await tx.subscriptionPlan.update({ where: { id }, data });
+
+    // Automatically propagate plan module/limit updates to linked institution subscriptions
+    const subSync = {};
+    if (Array.isArray(data.modules)) subSync.selectedModules = data.modules;
+    if (data.studentLimit !== undefined) subSync.studentLimit = data.studentLimit;
+    if (data.teacherLimit !== undefined) subSync.teacherLimit = data.teacherLimit;
+    if (data.storageLimitGb !== undefined) subSync.storageLimitGb = data.storageLimitGb;
+    if (data.courseLimit !== undefined) subSync.courseLimit = data.courseLimit;
+    if (data.institutionType !== undefined) subSync.institutionType = data.institutionType;
+
+    if (effectivePlanType !== "INSTRUCTOR" && Object.keys(subSync).length > 0) {
+      await tx.institutionSubscription.updateMany({
+        where: { planId: id, status: { in: ["ACTIVE", "PENDING"] } },
+        data: subSync,
+      });
+    }
+
+    if (effectivePlanType === "INSTRUCTOR") {
+      const instSubSync = {};
+      if (data.courseLimit !== undefined) instSubSync.courseLimit = data.courseLimit;
+      if (data.storageLimitGb !== undefined) instSubSync.storageLimitGb = data.storageLimitGb;
+      if (data.billingDuration !== undefined) instSubSync.billingDuration = data.billingDuration;
+      if (Object.keys(instSubSync).length > 0) {
+        await tx.instructorSubscription.updateMany({
+          where: { planId: id, status: { in: ["ACTIVE", "PENDING"] } },
+          data: instSubSync,
+        });
+      }
+    }
+
+    return updatedPlan;
+  });
 }
 
 export async function setPlanActive(id, isActive) {
@@ -295,7 +340,9 @@ export async function listSubscriptions(query) {
   }));
 
   return {
-    data,
+    data: data.map((plan) =>
+      plan.planType === "INSTRUCTOR" ? { ...plan, modules: [...DEFAULT_INSTRUCTOR_MODULES] } : plan
+    ),
     total,
     page,
     limit,

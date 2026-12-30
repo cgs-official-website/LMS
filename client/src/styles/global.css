@@ -1,17 +1,8 @@
-/* =====================================
-   COMMON DESIGN SYSTEM
-===================================== */
-
 @import "./global/design-tokens.css";
 @import "./global/role-themes.css";
 @import "./global/typography.css";
 @import "./global/components.css";
 @import "./global/responsive.css";
-
-
-/* =====================================
-   GLOBAL RESET
-===================================== */
 
 * {
   margin: 0;
@@ -19,8 +10,11 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {

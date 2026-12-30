@@ -342,7 +342,7 @@ export default function Payments() {
       </div>
 
       {error && (
-        <div className="pm-panel" role="alert" style={{ padding: 14, marginBottom: 16, color: "#b91c1c", background: "#fef2f2" }}>
+        <div className="pm-panel sa-alert-err" role="alert" style={{ padding: 14, marginBottom: 16 }}>
           {error}
         </div>
       )}

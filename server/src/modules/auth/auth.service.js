@@ -11,7 +11,11 @@ import {
 } from "../superadmin/instructors/instructors.service.js";
 import { isMaintenanceModeEnabled } from "../superadmin/settings/settings.service.js";
 import { notifySuperAdmins } from "../superadmin/notifications/notifications.service.js";
-import { calculateInstructorPlanQuote, DURATION_MULTIPLIERS } from "../superadmin/plans/planCatalog.js";
+import {
+  calculateInstructorPlanQuote,
+  DEFAULT_INSTRUCTOR_MODULES,
+  DURATION_MULTIPLIERS,
+} from "../superadmin/plans/planCatalog.js";
 import { getSubscriptionContextForUser } from "../superadmin/plans/subscriptionAccess.service.js";
 
 // Roles allowed for public registration
@@ -83,9 +87,10 @@ export async function register(data) {
     );
   }
 
+  // Check existing email in users or pending instructor requests (case-insensitive)
   const [existingUser, existingRequest] = await Promise.all([
-    prisma.user.findUnique({ where: { email } }),
-    prisma.instructorRequest.findUnique({ where: { email } }),
+    prisma.user.findFirst({ where: { email: { equals: email, mode: "insensitive" } } }),
+    prisma.instructorRequest.findFirst({ where: { email: { equals: email, mode: "insensitive" } } }),
   ]);
 
   if (existingUser || existingRequest) {
@@ -108,7 +113,7 @@ export async function register(data) {
       passwordHash,
       role,
 
-      // Independent instructors require approval.
+      // Instructor accounts require approval
       status: role === "INDIVIDUAL_LEARNER" ? "ACTIVE" : "INACTIVE",
       isActive: role === "INDIVIDUAL_LEARNER",
       ...(role === "INSTRUCTOR"
@@ -160,49 +165,47 @@ export async function register(data) {
   };
 }
 
-// Login existing user
-export async function login(email, password) {
-  const normalizedEmail = email.trim().toLowerCase();
-
-  const user = await prisma.user.findUnique({
-    where: { email: normalizedEmail },
+const LOGIN_USER_INCLUDE = {
+  institutionAdminProfile: {
     include: {
-      institutionAdminProfile: {
-        include: {
-          institution: {
-            select: {
-              id: true,
-              name: true,
-              code: true,
-              status: true,
-            },
-          },
-        },
-      },
-      teacherProfile: {
-        include: {
-          institution: {
-            select: {
-              name: true,
-            },
-          },
-        },
-      },
-      studentProfile: {
-        include: {
-          institution: {
-            select: {
-              name: true,
-            },
-          },
-        },
+      institution: {
+        select: { id: true, name: true, code: true, status: true },
       },
     },
+  },
+  teacherProfile: { include: { institution: { select: { name: true } } } },
+  studentProfile: { include: { institution: { select: { name: true } } } },
+};
+
+async function findUserByEmailInsensitive(normalizedEmail) {
+  if (!normalizedEmail) return null;
+  const exact = await prisma.user.findUnique({
+    where: { email: normalizedEmail },
+    include: LOGIN_USER_INCLUDE,
   });
+  if (exact) return exact;
+
+  return prisma.user.findFirst({
+    where: { email: { equals: normalizedEmail, mode: "insensitive" } },
+    include: LOGIN_USER_INCLUDE,
+  });
+}
+
+// Login existing user
+export async function login(email, password) {
+  const normalizedEmail = String(email || "").trim().toLowerCase();
+  if (!normalizedEmail || typeof password !== "string" || !password) {
+    throw Object.assign(
+      new Error("Invalid email or password."),
+      { status: 401 }
+    );
+  }
+
+  const user = await findUserByEmailInsensitive(normalizedEmail);
 
   if (!user) {
-    const pendingReq = await prisma.instructorRequest.findUnique({
-      where: { email: normalizedEmail },
+    const pendingReq = await prisma.instructorRequest.findFirst({
+      where: { email: { equals: normalizedEmail, mode: "insensitive" } },
     });
 
     if (pendingReq?.status === "PENDING") {
@@ -263,7 +266,7 @@ export async function login(email, password) {
     }
   }
 
-  if (!user.isActive) {
+  if (!user.isActive || (user.status && user.status !== "ACTIVE")) {
     const message =
       user.role === "INSTRUCTOR" && user.activationTokenHash
         ? "Your instructor account is approved. Please set your password using the activation link sent to your email."
@@ -272,6 +275,13 @@ export async function login(email, password) {
         : "Your account is inactive. Contact your administrator.";
 
     throw Object.assign(new Error(message), { status: 403 });
+  }
+
+  if (!user.passwordHash) {
+    throw Object.assign(
+      new Error("Invalid email or password."),
+      { status: 401 }
+    );
   }
 
   const validPassword = await bcrypt.compare(
@@ -570,7 +580,10 @@ export async function verifyInstructorActivationToken(rawToken) {
     selectedPlanId: reqRecord?.selectedPlanId || null,
     paymentVerified,
     subscription: activeSubscription,
-    plans,
+    plans: plans.map((p) => ({
+      ...p,
+      modules: [...DEFAULT_INSTRUCTOR_MODULES],
+    })),
   };
 }
 
@@ -774,9 +787,9 @@ export async function verifyInstructorSubscriptionPayment({
     "MONTHLY";
 
   const days =
-    DURATION_MULTIPLIERS[subDur]?.days ||
-    plan.durationDays ||
-    30;
+    Number(plan.durationDays) > 0
+      ? Number(plan.durationDays)
+      : DURATION_MULTIPLIERS[subDur]?.days || 30;
 
   const expiryDate = new Date(now.getTime() + days * 86400000);
 

@@ -1,53 +1,34 @@
+export const INSTITUTION_ADMIN_MODULES = [
+  "Dashboard",
+  "People",
+  "Academic Setup",
+  "Roles & Permissions",
+  "Sponsored Courses",
+  "Billing",
+  "Reports",
+  "Support",
+  "Settings",
+];
+
+export const DEFAULT_INSTRUCTOR_MODULES = [
+  "Dashboard",
+  "My Courses",
+  "Assignments",
+  "Quizzes",
+  "Live Classes",
+  "Learners",
+  "Q&A Discussions",
+  "Certificates",
+  "Earnings & Payouts",
+  "Reviews",
+  "Announcements",
+];
+
 export const PANEL_MODULES = {
-  "Teacher Panel": [
-    "Dashboard",
-    "Create Course",
-    "Assessments",
-    "Gradebook",
-    "Live Classes",
-    "Notifications",
-    "Analytics",
-    "Performance",
-    "Settings",
-    "Help & Support",
-  ],
-  "Student Panel": [
-    "Dashboard",
-    "Lessons",
-    "Revision Reminders",
-    "Resources",
-    "Assignments",
-    "Examinations",
-    "Live Classes",
-    "Attendance",
-    "Mistake Notebook",
-    "Smart Notifications",
-    "AI Learning Assistant",
-  ],
-  "Institution Admin Panel": [
-    "Dashboard",
-    "Institution Profile",
-    "User Management",
-    "Academic Structure",
-    "Teacher Allocation",
-    "Student Enrollment",
-    "Course Management",
-    "Learning Resources",
-    "Live Classes",
-    "Assessments",
-    "Results & Gradebook",
-    "Attendance",
-    "Analytics & Reports",
-    "Notifications",
-    "Sponsored Courses",
-    "Settings",
-    "Help & Support",
-  ],
+  "Institution Admin Panel": INSTITUTION_ADMIN_MODULES,
 };
 
-export const ALL_SCOPED_MODULES = Object.entries(PANEL_MODULES).flatMap(([panel, items]) =>
-  items.map((item) => `${panel}: ${item}`)
-);
+export const ALL_SCOPED_MODULES = [...INSTITUTION_ADMIN_MODULES];
 
 export const INSTITUTION_TYPE_RATES = {
   School: { baseMonthly: 1499, multiplier: 1.0 },

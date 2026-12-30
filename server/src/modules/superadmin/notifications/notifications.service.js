@@ -11,8 +11,52 @@ export function subscribeRecipientNotifications(recipientId, listener) {
   return () => notificationHub.off(channel, listener);
 }
 
-function emitToRecipient(recipientId, payload) {
+export function emitToRecipient(recipientId, payload) {
+  if (!recipientId) return;
   notificationHub.emit(`recipient:${recipientId}`, payload);
+}
+
+/**
+ * Create a persisted PostgreSQL Notification for a single user
+ * and broadcast it immediately over SSE to connected sessions.
+ */
+export async function notifyUser({
+  recipientId,
+  title,
+  message,
+  type = "GENERAL",
+  eventKey = null,
+  actorName = null,
+  actorEmail = null,
+  actorRole = null,
+  requestStatus = null,
+  metadata = null,
+  actionUrl = null,
+}) {
+  if (!recipientId) return null;
+
+  const row = await prisma.notification.create({
+    data: {
+      recipientId,
+      title: String(title || "Notification").trim(),
+      message: String(message || "").trim(),
+      type,
+      eventKey,
+      actorName,
+      actorEmail,
+      actorRole,
+      requestStatus,
+      metadata: metadata ?? undefined,
+      actionUrl,
+    },
+  });
+
+  emitToRecipient(recipientId, {
+    event: "notification",
+    data: row,
+  });
+
+  return row;
 }
 
 /**
@@ -95,6 +139,37 @@ export async function syncSuperAdminNotificationStatus({ eventKey, actorEmail, n
   }
 }
 
+/**
+ * Update requestStatus on prior pending COURSE_SUBMITTED notifications for a given courseId
+ * and notify connected Super Admins to refresh.
+ */
+export async function syncSuperAdminCourseNotification({ courseId, nextStatus }) {
+  if (!courseId || !nextStatus) return;
+
+  const pending = await prisma.notification.findMany({
+    where: {
+      eventKey: "COURSE_SUBMITTED",
+      requestStatus: "PENDING",
+    },
+    select: { id: true, recipientId: true, metadata: true },
+  });
+
+  const matching = pending.filter(
+    (item) => item.metadata && typeof item.metadata === "object" && item.metadata.courseId === courseId
+  );
+  if (!matching.length) return;
+
+  await prisma.notification.updateMany({
+    where: { id: { in: matching.map((m) => m.id) } },
+    data: { requestStatus: nextStatus },
+  });
+
+  const recipients = [...new Set(matching.map((m) => m.recipientId))];
+  for (const recipientId of recipients) {
+    emitToRecipient(recipientId, { event: "refresh", data: { courseId, status: nextStatus } });
+  }
+}
+
 export async function listNotifications(recipientId, query = {}) {
   const { page, limit, skip } = parsePagination({ ...query, limit: query.limit || 50 });
 
@@ -107,7 +182,7 @@ export async function listNotifications(recipientId, query = {}) {
     where.eventKey = String(query.eventKey).trim();
   }
 
-  const [data, total, unreadCount] = await Promise.all([
+  const [data, total, totalStored, unreadCount, requestCount, authActivityCount] = await Promise.all([
     prisma.notification.findMany({
       where,
       skip,
@@ -115,13 +190,32 @@ export async function listNotifications(recipientId, query = {}) {
       orderBy: { createdAt: "desc" },
     }),
     prisma.notification.count({ where }),
+    prisma.notification.count({ where: { recipientId } }),
     prisma.notification.count({ where: { recipientId, isRead: false } }),
+    prisma.notification.count({
+      where: {
+        recipientId,
+        eventKey: { in: ["INSTITUTION_REQUEST", "INSTRUCTOR_REQUEST"] },
+      },
+    }),
+    prisma.notification.count({
+      where: {
+        recipientId,
+        eventKey: { in: ["USER_REGISTERED", "USER_LOGIN"] },
+      },
+    }),
   ]);
 
   return {
     data,
     unreadCount,
     total,
+    summaryCounts: {
+      totalStored,
+      unreadCount,
+      requests: requestCount,
+      loginsAndSignups: authActivityCount,
+    },
     page,
     limit,
     pages: Math.max(1, Math.ceil(total / limit)),

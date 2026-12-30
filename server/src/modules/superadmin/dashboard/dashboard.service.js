@@ -23,7 +23,12 @@ export async function getDashboardOverview() {
     prisma.user.count({ where: { role: "STUDENT" } }),
     prisma.user.count({ where: { role: "INDIVIDUAL_LEARNER" } }),
     prisma.user.count({ where: { role: "TEACHER" } }),
-    prisma.user.count({ where: { role: "INSTRUCTOR" } }),
+    prisma.user.count({
+      where: {
+        role: "INSTRUCTOR",
+        OR: [{ teacherProfile: { is: null } }, { teacherProfile: { is: { institutionId: null } } }],
+      },
+    }),
     prisma.course.count(),
     prisma.course.count({ where: { status: "PUBLISHED" } }),
     prisma.course.count({ where: { status: "PENDING" } }),

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { prisma } from "../../config/database.js";
+import { getInstitutionSubscriptionContext } from "../superadmin/plans/subscriptionAccess.service.js";
 
 const router = Router();
 
@@ -474,8 +475,10 @@ router.get("/overview", async (req, res, next) => {
       .slice(0, 7);
 
     const totalAttendance = attendanceTotal || 0;
+    const subscription = await getInstitutionSubscriptionContext(institutionId);
 
     res.json({
+      subscription,
       institution: {
         name: institution?.name || "Institution",
         code: institution?.code || "",

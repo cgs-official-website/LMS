@@ -4,6 +4,10 @@ import XLSX from "xlsx";
 import bcrypt from "bcryptjs";
 import { prisma } from "../../config/database.js";
 import { getInstitutionId } from "./institutions.service.js";
+import {
+  assertStudentCreationWithinLimit,
+  assertTeacherCreationWithinLimit,
+} from "../superadmin/plans/subscriptionAccess.service.js";
 
 const router = Router();
 
@@ -177,10 +181,13 @@ router.post(
         throw fail("Maximum 1000 records per import.");
       }
 
+      await assertStudentCreationWithinLimit({ institutionId, additionalCount: 1 });
+
       const results = [];
 
       for (const row of rows) {
         try {
+          await assertStudentCreationWithinLimit({ institutionId, additionalCount: 1 });
           const firstName = clean(row.firstName || row.FirstName);
           const lastName = clean(row.lastName || row.LastName);
           const rollNumber = clean(row.rollNumber || row.RollNumber);
@@ -314,10 +321,13 @@ router.post(
         throw fail("Maximum 1000 records per import.");
       }
 
+      await assertTeacherCreationWithinLimit({ institutionId, additionalCount: 1 });
+
       const results = [];
 
       for (const row of rows) {
         try {
+          await assertTeacherCreationWithinLimit({ institutionId, additionalCount: 1 });
           const firstName = clean(row.firstName || row.FirstName);
           const lastName = clean(row.lastName || row.LastName);
           const employeeCode = clean(

@@ -20,6 +20,12 @@ export function NotificationProvider({ children }) {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [total, setTotal] = useState(0);
+  const [summaryCounts, setSummaryCounts] = useState({
+    totalStored: 0,
+    unreadCount: 0,
+    requests: 0,
+    loginsAndSignups: 0,
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [streamConnected, setStreamConnected] = useState(false);
@@ -64,17 +70,40 @@ export function NotificationProvider({ children }) {
             eventKey: merged.eventKey || undefined,
             limit: merged.limit || 50,
             page: merged.page || 1,
+            _t: Date.now(),
           },
         });
         const items = Array.isArray(res.data?.data) ? res.data.data : [];
+        const nextUnread = Number(res.data?.unreadCount ?? 0);
+        const nextSummary = res.data?.summaryCounts;
+
         setNotifications(items);
-        setUnreadCount(Number(res.data?.unreadCount ?? 0));
-        setTotal(Number(res.data?.total ?? items.length));
-        return res.data;
+        setUnreadCount(nextUnread);
+        setTotal(Number(nextSummary?.totalStored ?? res.data?.total ?? items.length));
+        if (nextSummary) {
+          setSummaryCounts({
+            totalStored: Number(nextSummary.totalStored ?? 0),
+            unreadCount: Number(nextSummary.unreadCount ?? nextUnread),
+            requests: Number(nextSummary.requests ?? 0),
+            loginsAndSignups: Number(nextSummary.loginsAndSignups ?? 0),
+          });
+        } else {
+          setSummaryCounts({
+            totalStored: Number(res.data?.total ?? items.length),
+            unreadCount: nextUnread,
+            requests: items.filter(
+              (n) => n.eventKey === "INSTITUTION_REQUEST" || n.eventKey === "INSTRUCTOR_REQUEST"
+            ).length,
+            loginsAndSignups: items.filter(
+              (n) => n.eventKey === "USER_REGISTERED" || n.eventKey === "USER_LOGIN"
+            ).length,
+          });
+        }
+        return { ok: true, data: res.data };
       } catch (err) {
         const msg = err.response?.data?.message || err.message || "Failed to load notifications.";
         setError(msg);
-        return null;
+        return { ok: false, error: msg };
       } finally {
         if (!silent) setLoading(false);
       }
@@ -209,6 +238,16 @@ export function NotificationProvider({ children }) {
           setUnreadCount((c) => c + 1);
         }
         setTotal((t) => t + 1);
+        setSummaryCounts((prev) => ({
+          totalStored: prev.totalStored + 1,
+          unreadCount: prev.unreadCount + (payload?.isRead ? 0 : 1),
+          requests:
+            prev.requests +
+            (payload?.eventKey === "INSTITUTION_REQUEST" || payload?.eventKey === "INSTRUCTOR_REQUEST" ? 1 : 0),
+          loginsAndSignups:
+            prev.loginsAndSignups +
+            (payload?.eventKey === "USER_REGISTERED" || payload?.eventKey === "USER_LOGIN" ? 1 : 0),
+        }));
 
         const { filter, eventKey, page } = activeParamsRef.current;
         const matchesFilter = filter !== "read";
@@ -293,8 +332,10 @@ export function NotificationProvider({ children }) {
         notifications,
         unreadCount,
         total,
+        summaryCounts,
         loading,
         error,
+        clearError: () => setError(""),
         streamConnected,
         liveTick,
         latestAlert,

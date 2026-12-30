@@ -1,4 +1,5 @@
 import * as instructorService from "./instructor.service.js";
+import { subscribeRecipientNotifications } from "../superadmin/notifications/notifications.service.js";
 
 export async function getDashboardController(req, res, next) {
   try {
@@ -57,6 +58,59 @@ export async function deleteCourseController(req, res, next) {
 export async function submitForReviewController(req, res, next) {
   try {
     const data = await instructorService.submitCourseForReview(req.user.id, req.params.courseId);
+    return res.json(data);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function uploadCourseFileController(req, res, next) {
+  try {
+    const fileName = req.headers["x-file-name"]
+      ? decodeURIComponent(String(req.headers["x-file-name"]))
+      : req.query.fileName || req.body?.fileName;
+    const mimeType =
+      req.headers["x-file-type"] ||
+      req.query.mimeType ||
+      req.body?.mimeType ||
+      req.headers["content-type"];
+    const kind = req.headers["x-upload-kind"] || req.query.kind || req.body?.kind || "document";
+    const courseId = req.headers["x-course-id"] || req.query.courseId || req.body?.courseId;
+
+    let buffer;
+    if (Buffer.isBuffer(req.body)) {
+      buffer = req.body;
+    } else if (req.body?.fileData) {
+      const rawData = String(req.body.fileData);
+      const base64Part = rawData.includes(",") ? rawData.split(",").pop() : rawData;
+      buffer = Buffer.from(base64Part, "base64");
+    }
+
+    const data = await instructorService.uploadInstructorCourseFile(req.user.id, {
+      courseId,
+      fileName,
+      mimeType,
+      kind,
+      buffer,
+    });
+    return res.status(201).json(data);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function addMaterialController(req, res, next) {
+  try {
+    const data = await instructorService.createMaterial(req.user.id, req.params.courseId, req.body || {});
+    return res.status(201).json(data);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function deleteMaterialController(req, res, next) {
+  try {
+    const data = await instructorService.deleteMaterial(req.user.id, req.params.materialId);
     return res.json(data);
   } catch (error) {
     return next(error);
@@ -175,6 +229,43 @@ export async function getNotificationsController(req, res, next) {
   try {
     const data = await instructorService.getNotifications(req.user.id);
     return res.json(data);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function streamNotificationsController(req, res, next) {
+  try {
+    const recipientId = req.user.id;
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.flushHeaders?.();
+
+    const writeEvent = (eventName, payload) => {
+      res.write(`event: ${eventName}\n`);
+      res.write(`data: ${JSON.stringify(payload)}\n\n`);
+    };
+
+    const initial = await instructorService.getNotifications(recipientId);
+    writeEvent("init", {
+      unreadCount: initial.unreadCount,
+      items: initial.notifications,
+    });
+
+    const unsubscribe = subscribeRecipientNotifications(recipientId, (msg) => {
+      writeEvent(msg.event || "notification", msg.data || {});
+    });
+
+    const heartbeat = setInterval(() => {
+      res.write(": keep-alive\n\n");
+    }, 25000);
+
+    req.on("close", () => {
+      clearInterval(heartbeat);
+      unsubscribe();
+      res.end();
+    });
   } catch (error) {
     return next(error);
   }

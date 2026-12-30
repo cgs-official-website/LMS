@@ -1,5 +1,6 @@
 
 import { prisma } from "../../config/database.js";
+import { assertCourseCreationWithinLimit } from "../superadmin/plans/subscriptionAccess.service.js";
 
 function createError(message, status = 400) {
   return Object.assign(new Error(message), { status });
@@ -8,7 +9,7 @@ function createError(message, status = 400) {
 async function getTeacher(userId) {
   const teacher = await prisma.teacherProfile.findUnique({
     where: { userId },
-    select: { id: true },
+    select: { id: true, institutionId: true },
   });
 
   if (!teacher) {
@@ -92,6 +93,10 @@ export async function createCourse(req, res, next) {
 
     if (!selectedTeachingId) {
       throw createError("Please select an assigned class and subject.");
+    }
+
+    if (teacher.institutionId) {
+      await assertCourseCreationWithinLimit({ institutionId: teacher.institutionId });
     }
 
     const teaching = await prisma.teacherSubject.findFirst({

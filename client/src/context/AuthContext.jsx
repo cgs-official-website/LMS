@@ -105,12 +105,13 @@ export function AuthProvider({ children }) {
 
         const status = error.response?.status;
 
-        // Clear only when the server confirms that the session
-        // is invalid. Keep cached login data during temporary
-        // network or server errors.
-        if (status === 401 || status === 403) {
-          clearSession();
-        } else if (!readCachedUser()) {
+        // Clear only when the server confirms the session is invalid/unavailable.
+        if (
+          status === 401 ||
+          status === 403 ||
+          status === 503 ||
+          !readCachedUser()
+        ) {
           clearSession();
         }
       } finally {

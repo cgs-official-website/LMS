@@ -1,6 +1,10 @@
 
 import bcrypt from "bcryptjs";
 import { prisma } from "../../config/database.js";
+import {
+  assertStudentCreationWithinLimit,
+  assertTeacherCreationWithinLimit,
+} from "../superadmin/plans/subscriptionAccess.service.js";
 
 function httpError(message, status) {
   return Object.assign(new Error(message), { status });
@@ -104,6 +108,7 @@ export async function listTeachers(userId) {
 
 export async function createTeacher(userId, data) {
   const institutionId = await getInstitutionId(userId);
+  await assertTeacherCreationWithinLimit({ institutionId, additionalCount: 1 });
   const passwordHash = await bcrypt.hash(data.password, 10);
 
   try {
@@ -190,6 +195,7 @@ export async function listStudents(userId) {
 
 export async function createStudent(userId, data) {
   const institutionId = await getInstitutionId(userId);
+  await assertStudentCreationWithinLimit({ institutionId, additionalCount: 1 });
   const passwordHash = await bcrypt.hash(data.password, 10);
 
   if (data.sectionId) {

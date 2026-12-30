@@ -169,6 +169,7 @@ export async function instructorVerifyPaymentController(req, res, next) {
 export async function subscriptionSummaryController(req, res, next) {
   try {
     const data = await authService.getSubscriptionSummaryForUser(req.user.id);
+    res.setHeader("Cache-Control", "no-store");
     res.json({ success: true, data });
   } catch (error) {
     next(error);

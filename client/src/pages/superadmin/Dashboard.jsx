@@ -154,7 +154,7 @@ export default function Dashboard() {
             Managing{" "}
             <strong>{summary?.totalInstitutions ?? 0}</strong> organizations,{" "}
             <strong>{summary?.totalStudents ?? 0}</strong> students,{" "}
-            <strong>{summary?.totalInstructors ?? 0}</strong> instructors, and{" "}
+            <strong>{summary?.publicInstructors ?? 0}</strong> public instructors, and{" "}
             <strong>{summary?.totalCourses ?? 0}</strong> courses across Unified LMS.
           </p>
         </div>
@@ -183,19 +183,25 @@ export default function Dashboard() {
         </div>
       )}
       {error && (
-        <div className="card" role="alert" style={{ color: "#b91c1c", background: "#fef2f2" }}>
+        <div className="card sa-alert-err" role="alert">
           {error}
         </div>
       )}
       {loading && !data ? (
-        <p style={{ color: "#64748b" }}>Loading dashboard statistics...</p>
+        <p style={{ color: "var(--sa-muted)" }}>Loading dashboard statistics...</p>
       ) : (
         <>
           <Stats
             items={[
               ["Organizations", summary?.totalInstitutions ?? 0, "Partner institutions", Building2, "violet"],
               ["Students", summary?.totalStudents ?? 0, "Active learners", Users, "emerald"],
-              ["Instructors", summary?.totalInstructors ?? 0, "Approved educators", UserCheck, "pink"],
+              [
+                "Public Instructors",
+                summary?.publicInstructors ?? 0,
+                `${summary?.institutionalTeachers ?? 0} institution teachers in orgs`,
+                UserCheck,
+                "pink",
+              ],
               ["Courses", summary?.totalCourses ?? 0, "Catalog & pending", BookOpen, "plum"],
               ["Active Subscriptions", summary?.activeSubscriptions ?? 0, "Current plans", Layers, "violet"],
               ["Revenue", money(summary?.totalRevenue ?? 0), "Verified payments", CreditCard, "amber"],

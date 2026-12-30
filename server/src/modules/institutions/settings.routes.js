@@ -5,6 +5,7 @@ import path from "path";
 import fs from "fs";
 
 import { prisma } from "../../config/database.js";
+import { assertStorageWithinLimit } from "../superadmin/plans/subscriptionAccess.service.js";
 
 const router = Router();
 
@@ -591,6 +592,16 @@ router.post(
       }
 
       handle(async (request, institutionId) => {
+        try {
+          await assertStorageWithinLimit({
+            institutionId,
+            additionalBytes: request.file.size,
+          });
+        } catch (limitErr) {
+          removeFile(`/uploads/logos/${request.file.filename}`);
+          throw limitErr;
+        }
+
         const old =
           await prisma.institution.findUnique({
             where: { id: institutionId },

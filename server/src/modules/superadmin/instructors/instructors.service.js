@@ -25,6 +25,14 @@ const APP_STATUSES = ["PENDING", "APPROVED", "REJECTED"];
 const ACC_STATUSES = ["ACTIVE", "INACTIVE", "SUSPENDED"];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const PUBLIC_INSTRUCTOR_WHERE = {
+  role: "INSTRUCTOR",
+  OR: [
+    { teacherProfile: { is: null } },
+    { teacherProfile: { is: { institutionId: null } } },
+  ],
+};
+
 const INSTRUCTOR_SELECT = {
   id: true,
   userCode: true,
@@ -90,7 +98,11 @@ async function syncApprovedInstructorRequests() {
       const initialPasswordHash = await bcrypt.hash(crypto.randomBytes(24).toString("hex"), 12);
       const { activationTokenHash, activationExpiresAt } = generateActivationTokenPair();
 
-      await prisma.$transaction(async (tx) => {
+      if (linkedUser.role === "TEACHER" || linkedUser.teacherProfile?.institutionId) {
+      continue;
+    }
+
+    await prisma.$transaction(async (tx) => {
         const created = await tx.user.create({
           data: {
             userCode: `INS-${crypto.randomBytes(3).toString("hex").toUpperCase()}`,
@@ -127,6 +139,10 @@ async function syncApprovedInstructorRequests() {
           data: { createdUserId: created.id },
         });
       });
+      continue;
+    }
+
+    if (linkedUser.role === "TEACHER" || linkedUser.teacherProfile?.institutionId) {
       continue;
     }
 
@@ -172,19 +188,17 @@ async function syncApprovedInstructorRequests() {
   }
 }
 
-export async function listInstructors(query) {
+export async function listInstructors(query = {}) {
   await syncApprovedInstructorRequests();
   const { page, limit, skip } = parsePagination(query);
   const orderBy = parseSort(query.sortBy, query.sortOrder, ["name", "email", "status", "createdAt"]);
 
-  const where = {
-    role: { in: ["TEACHER", "INSTRUCTOR"] },
-  };
+  const andClauses = [PUBLIC_INSTRUCTOR_WHERE];
 
   if (query.status) {
     const s = String(query.status).trim().toUpperCase();
     if (!ACC_STATUSES.includes(s)) throw httpError(400, `Invalid status. Allowed: ${ACC_STATUSES.join(", ")}`);
-    where.status = s;
+    andClauses.push({ status: s });
   }
 
   if (query.applicationStatus) {
@@ -192,24 +206,31 @@ export async function listInstructors(query) {
     if (!APP_STATUSES.includes(app)) {
       throw httpError(400, `Invalid applicationStatus. Allowed: ${APP_STATUSES.join(", ")}`);
     }
-    where.teacherProfile = { ...(where.teacherProfile || {}), applicationStatus: app };
-  }
-
-  if (query.institutionId) {
-    where.teacherProfile = { ...(where.teacherProfile || {}), institutionId: String(query.institutionId) };
+    andClauses.push({ teacherProfile: { is: { applicationStatus: app } } });
   }
 
   if (query.q?.trim()) {
     const q = query.q.trim();
-    where.OR = [
-      { name: { contains: q, mode: "insensitive" } },
-      { email: { contains: q, mode: "insensitive" } },
-      { teacherProfile: { specialization: { contains: q, mode: "insensitive" } } },
-      { teacherProfile: { qualification: { contains: q, mode: "insensitive" } } },
-    ];
+    andClauses.push({
+      OR: [
+        { name: { contains: q, mode: "insensitive" } },
+        { email: { contains: q, mode: "insensitive" } },
+        { teacherProfile: { is: { specialization: { contains: q, mode: "insensitive" } } } },
+        { teacherProfile: { is: { qualification: { contains: q, mode: "insensitive" } } } },
+      ],
+    });
   }
 
-  const [data, total] = await Promise.all([
+  const where = { AND: andClauses };
+
+  const [
+    data,
+    total,
+    totalPublicInstructors,
+    activePublicInstructors,
+    pendingActivation,
+    pendingRequests,
+  ] = await Promise.all([
     prisma.user.findMany({
       where,
       skip,
@@ -218,6 +239,14 @@ export async function listInstructors(query) {
       select: INSTRUCTOR_SELECT,
     }),
     prisma.user.count({ where }),
+    prisma.user.count({ where: PUBLIC_INSTRUCTOR_WHERE }),
+    prisma.user.count({ where: { AND: [PUBLIC_INSTRUCTOR_WHERE, { status: "ACTIVE", isActive: true }] } }),
+    prisma.user.count({
+      where: {
+        AND: [PUBLIC_INSTRUCTOR_WHERE, { isActive: false, activationTokenHash: { not: null } }],
+      },
+    }),
+    prisma.instructorRequest.count({ where: { status: "PENDING" } }),
   ]);
 
   return {
@@ -226,25 +255,31 @@ export async function listInstructors(query) {
     page,
     limit,
     pages: Math.max(1, Math.ceil(total / limit)),
+    stats: {
+      totalPublicInstructors,
+      activePublicInstructors,
+      pendingActivation,
+      pendingRequests,
+    },
   };
 }
 
 export async function getInstructorById(id) {
   const instructor = await prisma.user.findFirst({
-    where: { id, role: { in: ["TEACHER", "INSTRUCTOR"] } },
+    where: { AND: [{ id }, PUBLIC_INSTRUCTOR_WHERE] },
     select: INSTRUCTOR_SELECT,
   });
 
-  if (!instructor) throw httpError(404, "Instructor not found.");
+  if (!instructor) throw httpError(404, "Public instructor not found.");
   return instructor;
 }
 
 export async function getInstructorCourses(id) {
   const exists = await prisma.user.findFirst({
-    where: { id, role: { in: ["TEACHER", "INSTRUCTOR"] } },
+    where: { AND: [{ id }, PUBLIC_INSTRUCTOR_WHERE] },
     select: { id: true, name: true },
   });
-  if (!exists) throw httpError(404, "Instructor not found.");
+  if (!exists) throw httpError(404, "Public instructor not found.");
 
   const courses = await prisma.course.findMany({
     where: { instructorId: id },
@@ -283,12 +318,16 @@ export async function createInstructor(body) {
   const dup = await prisma.user.findUnique({ where: { email } });
   if (dup) throw httpError(409, "An account with this email already exists.");
 
+  if (body.institutionId) {
+    throw httpError(400, "Institution teachers must be managed in Institution Admin modules, not Public Instructors.");
+  }
+
   const parts = name.split(/\s+/);
   const firstName = parts[0];
   const lastName = parts.slice(1).join(" ") || "-";
   const rawPassword = body.password && body.password.length >= 8 ? body.password : crypto.randomBytes(12).toString("hex");
   const passwordHash = await bcrypt.hash(rawPassword, 12);
-  const role = body.institutionId ? "TEACHER" : "INSTRUCTOR";
+  const role = "INSTRUCTOR";
   const nextStatus = body.status ? String(body.status).trim().toUpperCase() : "ACTIVE";
   if (!ACC_STATUSES.includes(nextStatus)) throw httpError(400, "Invalid instructor status.");
 
@@ -312,8 +351,8 @@ export async function createInstructor(body) {
     await tx.teacherProfile.create({
       data: {
         userId: user.id,
-        institutionId: body.institutionId || null,
-        employeeCode: body.institutionId ? `EMP-${crypto.randomBytes(3).toString("hex").toUpperCase()}` : null,
+        institutionId: null,
+        employeeCode: null,
         phone,
         qualification,
         specialization,
@@ -339,10 +378,10 @@ export async function createInstructor(body) {
 
 export async function updateInstructor(id, body) {
   const existing = await prisma.user.findFirst({
-    where: { id, role: { in: ["TEACHER", "INSTRUCTOR"] } },
+    where: { AND: [{ id }, PUBLIC_INSTRUCTOR_WHERE] },
     include: { teacherProfile: true },
   });
-  if (!existing) throw httpError(404, "Instructor not found.");
+  if (!existing) throw httpError(404, "Public instructor not found.");
 
   const userData = {};
   if (body.name !== undefined) {
@@ -430,8 +469,7 @@ function buildClientUrls(rawToken = null) {
 async function resolveInstructorRecipientFromDb(userId) {
   const instructor = await prisma.user.findFirst({
     where: {
-      id: userId,
-      role: { in: ["INSTRUCTOR", "TEACHER"] },
+      AND: [{ id: userId }, PUBLIC_INSTRUCTOR_WHERE],
     },
     select: {
       id: true,
@@ -622,10 +660,10 @@ export async function reviewInstructorApplication(id, { status, reviewNote }) {
   }
 
   const instructor = await prisma.user.findFirst({
-    where: { id, role: { in: ["TEACHER", "INSTRUCTOR"] } },
+    where: { AND: [{ id }, PUBLIC_INSTRUCTOR_WHERE] },
     include: { teacherProfile: true },
   });
-  if (!instructor) throw httpError(404, "Instructor not found.");
+  if (!instructor) throw httpError(404, "Public instructor not found.");
 
   const isApproved = nextAppStatus === "APPROVED";
   const rawToken = isApproved && !instructor.passwordHash ? crypto.randomBytes(32).toString("hex") : null;
@@ -711,9 +749,9 @@ export async function updateInstructorStatus(id, status) {
   }
 
   const instructor = await prisma.user.findFirst({
-    where: { id, role: { in: ["TEACHER", "INSTRUCTOR"] } },
+    where: { AND: [{ id }, PUBLIC_INSTRUCTOR_WHERE] },
   });
-  if (!instructor) throw httpError(404, "Instructor not found.");
+  if (!instructor) throw httpError(404, "Public instructor not found.");
 
   return prisma.user.update({
     where: { id },
@@ -727,10 +765,10 @@ export async function updateInstructorStatus(id, status) {
 
 export async function deleteInstructor(id) {
   const existing = await prisma.user.findFirst({
-    where: { id, role: { in: ["TEACHER", "INSTRUCTOR"] } },
+    where: { AND: [{ id }, PUBLIC_INSTRUCTOR_WHERE] },
     include: { _count: { select: { instructedCourses: true } } },
   });
-  if (!existing) throw httpError(404, "Instructor not found.");
+  if (!existing) throw httpError(404, "Public instructor not found.");
   if (existing._count.instructedCourses > 0) {
     throw httpError(409, "Instructor has assigned courses. Reassign courses or deactivate the instructor instead.");
   }

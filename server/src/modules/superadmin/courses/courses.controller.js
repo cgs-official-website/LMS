@@ -55,6 +55,15 @@ export async function listPendingCoursesController(req, res, next) {
   }
 }
 
+export async function listEligibleInstructorsController(req, res, next) {
+  try {
+    const data = await coursesService.listEligibleInstructors(req.query?.institutionId || null);
+    return sendSuccess(res, { success: true, data });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 export async function getCourseController(req, res, next) {
   try {
     const data = await coursesService.getCourseById(req.params.id);

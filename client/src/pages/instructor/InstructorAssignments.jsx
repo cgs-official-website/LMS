@@ -41,7 +41,14 @@ function InstructorAssignments() {
     try {
       const result = await instructorApi.listAssignments(courseFilter ? { courseId: courseFilter } : {});
       setData(result);
-      setForm((prev) => ({ ...prev, courseId: prev.courseId || result.courses[0]?.id || "" }));
+      const approved = (result.courses || []).filter((c) => c.status === "PUBLISHED");
+      setForm((prev) => ({
+        ...prev,
+        courseId:
+          approved.some((c) => c.id === prev.courseId)
+            ? prev.courseId
+            : approved[0]?.id || "",
+      }));
     } catch (err) {
       setError(err.response?.data?.message || "Failed to load assignments.");
     } finally {
@@ -52,6 +59,14 @@ function InstructorAssignments() {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  useEffect(() => {
+    const handleRefresh = () => loadData();
+    window.addEventListener("instructor:live-refresh", handleRefresh);
+    return () => window.removeEventListener("instructor:live-refresh", handleRefresh);
+  }, [loadData]);
+
+  const approvedCourses = (data.courses || []).filter((c) => c.status === "PUBLISHED");
 
   const showToast = (msg) => {
     setToast(msg);
@@ -117,7 +132,12 @@ function InstructorAssignments() {
           type="button"
           className="dash-btn dash-btn-accent"
           onClick={() => setCreateOpen(true)}
-          disabled={data.courses.length === 0}
+          disabled={approvedCourses.length === 0}
+          title={
+            approvedCourses.length === 0
+              ? "At least one approved course is required to create assignments."
+              : "Create Assignment"
+          }
         >
           <Plus size={16} /> Create Assignment
         </button>
@@ -146,7 +166,7 @@ function InstructorAssignments() {
           title="No assignments yet"
           description="Create assignments so enrolled learners can apply what they learn and receive your feedback."
           action={
-            data.courses.length > 0 && (
+            approvedCourses.length > 0 && (
               <button type="button" className="dash-btn dash-btn-primary" onClick={() => setCreateOpen(true)}>
                 <Plus size={15} /> Create First Assignment
               </button>
@@ -263,14 +283,14 @@ function InstructorAssignments() {
       >
         <form onSubmit={handleCreate}>
           <div className="dash-field">
-            <label>Course *</label>
+            <label>Approved Course *</label>
             <select
               className="dash-select"
               value={form.courseId}
               onChange={(e) => setForm({ ...form, courseId: e.target.value })}
               required
             >
-              {data.courses.map((c) => (
+              {approvedCourses.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.title}
                 </option>

@@ -286,7 +286,7 @@ export default function Support() {
         </div>
       )}
       {error && (
-        <div className="sp-toast" role="alert" style={{ background: "#fef2f2", borderColor: "#fecaca", color: "#b91c1c" }}>
+        <div className="sp-toast sa-alert-err" role="alert">
           {error}
         </div>
       )}

@@ -1,6 +1,14 @@
 import crypto from "node:crypto";
 import { prisma } from "../../config/database.js";
 import { httpError } from "../superadmin/superadmin.utils.js";
+import { notifySuperAdmins } from "../superadmin/notifications/notifications.service.js";
+import { saveCourseUpload } from "../superadmin/courses/courses.service.js";
+import {
+  assertCourseCreationWithinLimit,
+  assertInstructorSubscriptionActive,
+  assertStorageWithinLimit,
+  getInstructorSubscriptionContext,
+} from "../superadmin/plans/subscriptionAccess.service.js";
 
 const PLATFORM_COMMISSION_PERCENT = 15;
 
@@ -68,8 +76,45 @@ async function requireOwnedCourse(instructorId, courseId) {
   return course;
 }
 
+async function requireApprovedCourse(instructorId, courseId) {
+  const course = await requireOwnedCourse(instructorId, courseId);
+  if (course.status !== "PUBLISHED") {
+    throw httpError(
+      403,
+      "This course must be approved by Super Admin before managing lessons, videos, documents, quizzes, or assignments."
+    );
+  }
+  return course;
+}
+
+async function emitCourseSubmissionNotification(instructorId, course, categoryName) {
+  const instructor = await prisma.user.findUnique({
+    where: { id: instructorId },
+    select: { name: true, email: true },
+  });
+  const actorName = instructor?.name || "Instructor";
+  const actorEmail = instructor?.email || null;
+
+  await notifySuperAdmins({
+    title: `New Course Approval Request: ${course.title}`,
+    message: `${actorName} submitted "${course.title}" (${categoryName || "General"}) for approval.`,
+    type: "NEW_SUBMISSION",
+    eventKey: "COURSE_SUBMITTED",
+    actorName,
+    actorEmail,
+    actorRole: "INSTRUCTOR",
+    requestStatus: "PENDING",
+    metadata: {
+      courseId: course.id,
+      courseTitle: course.title,
+      instructorId,
+    },
+    actionUrl: "/superadmin/courses",
+  });
+}
+
 export async function getInstructorDashboard(instructorId) {
-  const [courses, enrollments, transactions] = await Promise.all([
+  const [courses, enrollments, transactions, subscription] = await Promise.all([
     prisma.course.findMany({
       where: { instructorId },
       include: {
@@ -94,6 +139,7 @@ export async function getInstructorDashboard(instructorId) {
       },
       select: { amount: true, courseId: true, paidAt: true, createdAt: true },
     }),
+    getInstructorSubscriptionContext(instructorId),
   ]);
 
   const publishedCourses = courses.filter((c) => c.status === "PUBLISHED").length;
@@ -205,6 +251,7 @@ export async function getInstructorDashboard(instructorId) {
     })),
     topCourses,
     recentEnrollments,
+    subscription,
   };
 }
 
@@ -213,7 +260,9 @@ export async function listCourses(instructorId, query = {}) {
 
   if (query.status && query.status !== "ALL") {
     const rawStatus = String(query.status).trim().toUpperCase();
-    where.status = rawStatus === "ARCHIVED" ? "UNPUBLISHED" : rawStatus;
+    if (rawStatus === "ARCHIVED") where.status = "UNPUBLISHED";
+    else if (rawStatus === "APPROVED") where.status = "PUBLISHED";
+    else where.status = rawStatus;
   }
 
   if (query.search?.trim()) {
@@ -253,6 +302,7 @@ export async function listCourses(instructorId, query = {}) {
       thumbnailUrl: c.thumbnailUrl,
       status: c.status === "UNPUBLISHED" ? "ARCHIVED" : c.status,
       approvalStatus: mapApprovalStatus(c.status),
+      reviewNote: c.reviewNote || null,
       lessonCount,
       enrollmentCount: c._count?.enrollments || 0,
       averageRating,
@@ -262,17 +312,25 @@ export async function listCourses(instructorId, query = {}) {
 }
 
 export async function createCourse(instructorId, body = {}) {
+  await assertCourseCreationWithinLimit({ instructorId });
+
   const title = String(body.title || "").trim();
   const description = String(body.description || body.subtitle || title).trim();
   if (!title || title.length < 3) {
     throw httpError(400, "Course title must be at least 3 characters.");
   }
 
-  const categoryId = await resolveCategoryId(body.category || "Web Development");
+  const categoryName = String(body.category || "Web Development").trim() || "Web Development";
+  const categoryId = await resolveCategoryId(categoryName);
   const price = Math.max(0, Number(body.price || 0));
-  const rawStatus = String(body.status || "DRAFT").trim().toUpperCase();
-  const allowedCreateStatuses = new Set(["DRAFT", "PENDING", "PUBLISHED"]);
-  const status = allowedCreateStatuses.has(rawStatus) ? rawStatus : "DRAFT";
+  const rawStatus = String(body.status || "PENDING").trim().toUpperCase();
+  if (rawStatus === "PUBLISHED" || rawStatus === "APPROVED") {
+    throw httpError(
+      403,
+      "Instructors cannot self-publish courses. Submit the course request for Super Admin approval."
+    );
+  }
+  const status = rawStatus === "DRAFT" ? "DRAFT" : "PENDING";
 
   const created = await prisma.course.create({
     data: {
@@ -294,9 +352,15 @@ export async function createCourse(instructorId, body = {}) {
     include: { category: { select: { name: true } } },
   });
 
+  if (status === "PENDING") {
+    await emitCourseSubmissionNotification(instructorId, created, created.category?.name || categoryName);
+  }
+
   return {
     ...created,
     category: created.category?.name || "General",
+    approvalStatus: mapApprovalStatus(created.status),
+    reviewNote: created.reviewNote || null,
   };
 }
 
@@ -310,6 +374,18 @@ export async function getCourseDetail(instructorId, courseId) {
         include: {
           lessons: { orderBy: { sortOrder: "asc" } },
         },
+      },
+      materials: { orderBy: { createdAt: "desc" } },
+      quizzes: {
+        orderBy: { createdAt: "desc" },
+        include: {
+          questions: { orderBy: { sortOrder: "asc" } },
+          _count: { select: { attempts: true } },
+        },
+      },
+      assignments: {
+        orderBy: { createdAt: "desc" },
+        include: { _count: { select: { submissions: true } } },
       },
       announcements: { orderBy: { createdAt: "desc" } },
       reviews: {
@@ -359,6 +435,37 @@ export async function getCourseDetail(instructorId, courseId) {
         isFreePreview: Boolean(l.isFreePreview),
       })),
     })),
+    materials: course.materials.map((mat) => ({
+      id: mat.id,
+      courseId: mat.courseId,
+      moduleId: mat.moduleId || null,
+      name: mat.name,
+      fileType: mat.fileType || "DOCUMENT",
+      fileUrl: mat.fileUrl || "",
+      createdAt: mat.createdAt,
+    })),
+    quizzes: course.quizzes.map((q) => ({
+      id: q.id,
+      title: q.title,
+      description: q.description || "",
+      durationMinutes: q.durationMinutes,
+      passingPercent: q.passingPercent,
+      questionCount: q.questions?.length ?? q.questionCount ?? 0,
+      totalMarks: Number(q.totalMarks || 0),
+      attemptCount: q._count?.attempts || 0,
+      questions: q.questions || [],
+      createdAt: q.createdAt,
+    })),
+    assignments: course.assignments.map((a) => ({
+      id: a.id,
+      title: a.title,
+      description: a.description || "",
+      maxMarks: Number(a.points || 0),
+      dueDate: a.dueDate,
+      attachmentUrl: a.attachmentUrl || "",
+      submissionCount: a._count?.submissions || 0,
+      createdAt: a.createdAt,
+    })),
     announcements: course.announcements.map((a) => ({
       id: a.id,
       title: a.title,
@@ -376,7 +483,7 @@ export async function getCourseDetail(instructorId, courseId) {
 }
 
 export async function updateCourse(instructorId, courseId, body = {}) {
-  await requireOwnedCourse(instructorId, courseId);
+  const existing = await requireOwnedCourse(instructorId, courseId);
 
   const data = {};
   if (body.title !== undefined) {
@@ -399,12 +506,34 @@ export async function updateCourse(instructorId, courseId, body = {}) {
   if (Array.isArray(body.learningObjectives)) {
     data.learnOutcomes = body.learningObjectives.map((s) => String(s).trim()).filter(Boolean);
   }
+  let submittedForApproval = false;
   if (body.status !== undefined) {
     const raw = String(body.status).trim().toUpperCase();
-    data.status = raw === "ARCHIVED" ? "UNPUBLISHED" : raw;
+    if (raw === "PUBLISHED" || raw === "APPROVED" || raw === "REJECTED") {
+      throw httpError(403, "Only Super Admin can approve or reject courses.");
+    }
+    const mapped = raw === "ARCHIVED" ? "UNPUBLISHED" : raw;
+    if (!["DRAFT", "PENDING", "UNPUBLISHED"].includes(mapped)) {
+      throw httpError(400, "Invalid course status.");
+    }
+    data.status = mapped;
+    if (mapped === "PENDING") {
+      data.reviewNote = null;
+      submittedForApproval = existing.status !== "PENDING";
+    }
   }
 
-  return prisma.course.update({ where: { id: courseId }, data });
+  const updated = await prisma.course.update({
+    where: { id: courseId },
+    data,
+    include: { category: { select: { name: true } } },
+  });
+
+  if (submittedForApproval) {
+    await emitCourseSubmissionNotification(instructorId, updated, updated.category?.name || "General");
+  }
+
+  return updated;
 }
 
 export async function deleteCourse(instructorId, courseId) {
@@ -414,18 +543,86 @@ export async function deleteCourse(instructorId, courseId) {
 }
 
 export async function submitCourseForReview(instructorId, courseId) {
+  await assertInstructorSubscriptionActive(instructorId);
   const course = await requireOwnedCourse(instructorId, courseId);
   if (course.status === "PUBLISHED") {
-    throw httpError(400, "Course is already published.");
+    throw httpError(400, "Course is already approved and published.");
   }
-  return prisma.course.update({
+
+  const updated = await prisma.course.update({
     where: { id: courseId },
-    data: { status: "PENDING" },
+    data: { status: "PENDING", reviewNote: null },
+    include: { category: { select: { name: true } } },
+  });
+
+  await emitCourseSubmissionNotification(instructorId, updated, updated.category?.name || "General");
+
+  return {
+    ...updated,
+    approvalStatus: mapApprovalStatus(updated.status),
+  };
+}
+
+export async function uploadInstructorCourseFile(instructorId, { courseId, fileName, mimeType, kind, buffer }) {
+  await assertStorageWithinLimit({
+    instructorId,
+    additionalBytes: buffer?.length || 0,
+  });
+  if (courseId) {
+    const resolvedKind = String(kind || "document").trim().toLowerCase();
+    if (resolvedKind !== "image") {
+      await requireApprovedCourse(instructorId, courseId);
+    } else {
+      await requireOwnedCourse(instructorId, courseId);
+    }
+  }
+  return saveCourseUpload({ fileName, mimeType, kind, buffer });
+}
+
+export async function createMaterial(instructorId, courseId, body = {}) {
+  await assertInstructorSubscriptionActive(instructorId);
+  await requireApprovedCourse(instructorId, courseId);
+
+  const name = String(body.name || "").trim();
+  const fileUrl = body.fileUrl ? String(body.fileUrl).trim() : "";
+  const fileType = String(body.fileType || body.type || "DOCUMENT").trim().toUpperCase();
+  if (!name) throw httpError(400, "Document or video title is required.");
+  if (!fileUrl) throw httpError(400, "File upload or resource URL is required.");
+
+  let moduleId = body.moduleId ? String(body.moduleId).trim() : null;
+  if (moduleId) {
+    const mod = await prisma.courseModule.findFirst({ where: { id: moduleId, courseId } });
+    if (!mod) throw httpError(404, "Selected module does not belong to this course.");
+  }
+
+  return prisma.courseMaterial.create({
+    data: {
+      courseId,
+      moduleId,
+      name,
+      fileType,
+      fileUrl,
+    },
   });
 }
 
+export async function deleteMaterial(instructorId, materialId) {
+  const mat = await prisma.courseMaterial.findFirst({
+    where: { id: materialId, course: { instructorId } },
+    include: { course: { select: { status: true } } },
+  });
+  if (!mat) throw httpError(404, "Course material not found.");
+  if (mat.course.status !== "PUBLISHED") {
+    throw httpError(403, "Course must be approved by Super Admin before managing documents or videos.");
+  }
+
+  await prisma.courseMaterial.delete({ where: { id: materialId } });
+  return { id: materialId, deleted: true };
+}
+
 export async function createModule(instructorId, courseId, body = {}) {
-  await requireOwnedCourse(instructorId, courseId);
+  await assertInstructorSubscriptionActive(instructorId);
+  await requireApprovedCourse(instructorId, courseId);
   const title = String(body.title || "").trim();
   if (!title) throw httpError(400, "Module title is required.");
 
@@ -446,8 +643,12 @@ export async function createModule(instructorId, courseId, body = {}) {
 export async function updateModule(instructorId, moduleId, body = {}) {
   const mod = await prisma.courseModule.findFirst({
     where: { id: moduleId, course: { instructorId } },
+    include: { course: { select: { status: true } } },
   });
   if (!mod) throw httpError(404, "Module not found.");
+  if (mod.course.status !== "PUBLISHED") {
+    throw httpError(403, "Course must be approved by Super Admin before editing modules.");
+  }
 
   const data = {};
   if (body.title !== undefined) {
@@ -463,18 +664,27 @@ export async function updateModule(instructorId, moduleId, body = {}) {
 export async function deleteModule(instructorId, moduleId) {
   const mod = await prisma.courseModule.findFirst({
     where: { id: moduleId, course: { instructorId } },
+    include: { course: { select: { status: true } } },
   });
   if (!mod) throw httpError(404, "Module not found.");
+  if (mod.course.status !== "PUBLISHED") {
+    throw httpError(403, "Course must be approved by Super Admin before deleting modules.");
+  }
 
   await prisma.courseModule.delete({ where: { id: moduleId } });
   return { id: moduleId, deleted: true };
 }
 
 export async function createLesson(instructorId, moduleId, body = {}) {
+  await assertInstructorSubscriptionActive(instructorId);
   const mod = await prisma.courseModule.findFirst({
     where: { id: moduleId, course: { instructorId } },
+    include: { course: { select: { status: true } } },
   });
   if (!mod) throw httpError(404, "Module not found.");
+  if (mod.course.status !== "PUBLISHED") {
+    throw httpError(403, "Course must be approved by Super Admin before adding lessons or videos.");
+  }
 
   const title = String(body.title || "").trim();
   if (!title) throw httpError(400, "Lesson title is required.");
@@ -502,8 +712,12 @@ export async function createLesson(instructorId, moduleId, body = {}) {
 export async function updateLesson(instructorId, lessonId, body = {}) {
   const lesson = await prisma.courseLesson.findFirst({
     where: { id: lessonId, module: { course: { instructorId } } },
+    include: { module: { include: { course: { select: { status: true } } } } },
   });
   if (!lesson) throw httpError(404, "Lesson not found.");
+  if (lesson.module.course.status !== "PUBLISHED") {
+    throw httpError(403, "Course must be approved by Super Admin before editing lessons.");
+  }
 
   const data = {};
   if (body.title !== undefined) {
@@ -524,8 +738,12 @@ export async function updateLesson(instructorId, lessonId, body = {}) {
 export async function deleteLesson(instructorId, lessonId) {
   const lesson = await prisma.courseLesson.findFirst({
     where: { id: lessonId, module: { course: { instructorId } } },
+    include: { module: { include: { course: { select: { status: true } } } } },
   });
   if (!lesson) throw httpError(404, "Lesson not found.");
+  if (lesson.module.course.status !== "PUBLISHED") {
+    throw httpError(403, "Course must be approved by Super Admin before deleting lessons.");
+  }
 
   await prisma.courseLesson.delete({ where: { id: lessonId } });
   return { id: lessonId, deleted: true };
@@ -874,7 +1092,7 @@ export async function listAssignments(instructorId, query = {}) {
   const courses = await prisma.course.findMany({
     where: { instructorId },
     orderBy: { createdAt: "desc" },
-    select: { id: true, title: true },
+    select: { id: true, title: true, status: true },
   });
 
   const where = {
@@ -926,8 +1144,9 @@ export async function listAssignments(instructorId, query = {}) {
 }
 
 export async function createAssignment(instructorId, body = {}) {
+  await assertInstructorSubscriptionActive(instructorId);
   const courseId = String(body.courseId || "").trim();
-  await requireOwnedCourse(instructorId, courseId);
+  await requireApprovedCourse(instructorId, courseId);
 
   const title = String(body.title || "").trim();
   if (!title) throw httpError(400, "Assignment title is required.");
@@ -952,8 +1171,12 @@ export async function createAssignment(instructorId, body = {}) {
 export async function deleteAssignment(instructorId, assignmentId) {
   const existing = await prisma.courseAssignment.findFirst({
     where: { id: assignmentId, course: { instructorId } },
+    include: { course: { select: { status: true } } },
   });
   if (!existing) throw httpError(404, "Assignment not found.");
+  if (existing.course.status !== "PUBLISHED") {
+    throw httpError(403, "Course must be approved by Super Admin before deleting assignments.");
+  }
 
   await prisma.courseAssignment.delete({ where: { id: assignmentId } });
   return { id: assignmentId, deleted: true };
@@ -1005,7 +1228,7 @@ export async function listQuizzes(instructorId, query = {}) {
   const courses = await prisma.course.findMany({
     where: { instructorId },
     orderBy: { createdAt: "desc" },
-    select: { id: true, title: true },
+    select: { id: true, title: true, status: true },
   });
 
   const where = {
@@ -1030,7 +1253,7 @@ export async function listQuizzes(instructorId, query = {}) {
 
 export async function createQuiz(instructorId, body = {}) {
   const courseId = String(body.courseId || "").trim();
-  await requireOwnedCourse(instructorId, courseId);
+  await requireApprovedCourse(instructorId, courseId);
 
   const title = String(body.title || "").trim();
   if (!title) throw httpError(400, "Quiz title is required.");
@@ -1051,8 +1274,12 @@ export async function createQuiz(instructorId, body = {}) {
 export async function deleteQuiz(instructorId, quizId) {
   const existing = await prisma.courseQuiz.findFirst({
     where: { id: quizId, course: { instructorId } },
+    include: { course: { select: { status: true } } },
   });
   if (!existing) throw httpError(404, "Quiz not found.");
+  if (existing.course.status !== "PUBLISHED") {
+    throw httpError(403, "Course must be approved by Super Admin before deleting quizzes.");
+  }
 
   await prisma.courseQuiz.delete({ where: { id: quizId } });
   return { id: quizId, deleted: true };
@@ -1061,8 +1288,12 @@ export async function deleteQuiz(instructorId, quizId) {
 export async function addQuizQuestion(instructorId, quizId, body = {}) {
   const quiz = await prisma.courseQuiz.findFirst({
     where: { id: quizId, course: { instructorId } },
+    include: { course: { select: { status: true } } },
   });
   if (!quiz) throw httpError(404, "Quiz not found.");
+  if (quiz.course.status !== "PUBLISHED") {
+    throw httpError(403, "Course must be approved by Super Admin before adding quiz questions.");
+  }
 
   const question = String(body.question || "").trim();
   const options = Array.isArray(body.options) ? body.options.map((o) => String(o).trim()).filter(Boolean) : [];
@@ -1114,8 +1345,12 @@ export async function addQuizQuestion(instructorId, quizId, body = {}) {
 export async function deleteQuizQuestion(instructorId, questionId) {
   const q = await prisma.courseQuizQuestion.findFirst({
     where: { id: questionId, quiz: { course: { instructorId } } },
+    include: { quiz: { include: { course: { select: { status: true } } } } },
   });
   if (!q) throw httpError(404, "Question not found.");
+  if (q.quiz.course.status !== "PUBLISHED") {
+    throw httpError(403, "Course must be approved by Super Admin before modifying quiz questions.");
+  }
 
   await prisma.$transaction(async (tx) => {
     await tx.courseQuizQuestion.delete({ where: { id: questionId } });

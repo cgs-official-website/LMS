@@ -8,6 +8,7 @@ import { createInstructorRequest } from "../superadmin/instructors/instructors.s
 import {
   calculateInstructorPlanQuote,
   calculateInstitutionPlanQuote,
+  DEFAULT_INSTRUCTOR_MODULES,
   DEFAULT_PRICING_RATES,
   DURATION_MULTIPLIERS,
   INSTITUTION_TYPE_RATES,
@@ -170,7 +171,12 @@ router.get("/plans", async (req, res, next) => {
     });
 
     res.setHeader("Cache-Control", "no-store");
-    return res.json({ success: true, data: plans });
+    return res.json({
+      success: true,
+      data: plans.map((p) =>
+        p.planType === "INSTRUCTOR" ? { ...p, modules: [...DEFAULT_INSTRUCTOR_MODULES] } : p
+      ),
+    });
   } catch (error) {
     return next(error);
   }
@@ -181,6 +187,7 @@ router.get("/plans/catalog", (req, res) => {
     success: true,
     data: {
       panelModules: PANEL_MODULES,
+      defaultInstructorModules: DEFAULT_INSTRUCTOR_MODULES,
       institutionTypeRates: INSTITUTION_TYPE_RATES,
       durations: DURATION_MULTIPLIERS,
       pricingRates: DEFAULT_PRICING_RATES,

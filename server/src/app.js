@@ -2,8 +2,13 @@ import express from "express";
 import cors from "cors";
 import path from "path";
 
-// Authentication
+// Authentication & public routes
 import authRoutes from "./modules/auth/auth.routes.js";
+import superadminRoutes from "./modules/superadmin/superadmin.routes.js";
+import institutionAdminRoutes from "./modules/institutionadmin/institutionadmin.routes.js";
+import instructorRoutes from "./modules/instructor/instructor.routes.js";
+import learnerRoutes from "./modules/learner/learner.routes.js";
+import publicRoutes from "./modules/public/public.routes.js";
 
 // Main modules
 import studentRoutes from "./modules/students/students.routes.js";
@@ -20,13 +25,6 @@ import gradingRoutes from "./modules/examinations/examination.grading.routes.js"
 // Support & public learning modules
 import supportRoutes from "./modules/support/support.routes.js";
 import publicLearningRoutes from "./modules/public-learning/public-learning.routes.js";
-
-// Super Admin & platform modules
-import superadminRoutes from "./modules/superadmin/superadmin.routes.js";
-import institutionAdminRoutes from "./modules/institutionadmin/institutionadmin.routes.js";
-import instructorRoutes from "./modules/instructor/instructor.routes.js";
-import learnerRoutes from "./modules/learner/learner.routes.js";
-import publicRoutes from "./modules/public/public.routes.js";
 
 // Error handler
 import { errorHandler } from "./middleware/errorMiddleware.js";
@@ -74,11 +72,13 @@ const healthCheck = (req, res) => {
 app.get(["/", "/health", "/api/health"], healthCheck);
 
 // --------------------------------------------------
-// AUTHENTICATION
+// AUTHENTICATION & PUBLIC ROUTES
 // --------------------------------------------------
 
 app.use("/api/auth", authRoutes);
 app.use("/api/public", publicRoutes);
+
+// Super Admin, Institution Admin, Instructor & Learner portals
 app.use("/api/superadmin", superadminRoutes);
 app.use("/api/institution-admin", institutionAdminRoutes);
 app.use("/api/instructor", instructorRoutes);

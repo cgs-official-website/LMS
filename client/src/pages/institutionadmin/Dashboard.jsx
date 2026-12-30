@@ -415,6 +415,56 @@ export default function InstitutionDashboard() {
         </button>
       </div>
 
+      {/* SUBSCRIPTION STATUS & LIMITS */}
+
+      {data.subscription && data.subscription.status !== "NONE" && (
+        <section
+          className="id-panel"
+          style={{
+            marginBottom: 20,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 16,
+          }}
+        >
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
+              <h3 style={{ margin: 0 }}>{data.subscription.planName}</h3>
+              <span
+                style={{
+                  fontSize: 11,
+                  fontWeight: 700,
+                  padding: "3px 10px",
+                  borderRadius: 999,
+                  background: data.subscription.hasActiveSubscription ? "#dcfce7" : "#fef3c7",
+                  color: data.subscription.hasActiveSubscription ? "#15803d" : "#b45309",
+                }}
+              >
+                {data.subscription.status}
+              </span>
+            </div>
+            <p style={{ margin: "0 0 8px", fontSize: 13, color: "#64748b" }}>
+              Valid until <strong>{formatDate(data.subscription.expiryDate)}</strong> (
+              {data.subscription.daysRemaining ?? 0} days remaining) ·{" "}
+              {(data.subscription.enabledModules || []).length} allocated modules active
+            </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, fontSize: 12.5, color: "#334155" }}>
+              <span>Students: <strong>{data.subscription.usage?.students ?? 0}/{data.subscription.limits?.students ?? 0}</strong></span>
+              <span>Teachers: <strong>{data.subscription.usage?.teachers ?? 0}/{data.subscription.limits?.teachers ?? 0}</strong></span>
+              <span>Courses: <strong>{data.subscription.usage?.courses ?? 0}/{data.subscription.limits?.courses ?? 0}</strong></span>
+              <span>Storage: <strong>{data.subscription.usage?.storageGb ?? 0}/{data.subscription.limits?.storageGb ?? 0} GB</strong></span>
+            </div>
+          </div>
+          {data.subscription.enabledModules?.some((m) => String(m).toLowerCase().includes("billing") || String(m).toLowerCase().includes("fees")) && (
+            <Link className="ia-btn" to="/institution/billing">
+              Manage / Upgrade Plan
+            </Link>
+          )}
+        </section>
+      )}
+
       {/* STATISTICS */}
 
       <section className="id-stat-grid">

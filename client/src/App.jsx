@@ -1,7 +1,5 @@
-
 import React, { useEffect } from "react";
 import {
-  BrowserRouter,
   Routes,
   Route,
   Navigate,
@@ -726,16 +724,14 @@ function AppRoutes() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <NotificationProvider>
-          <CourseProvider>
-            <SupportProvider>
-              <AppRoutes />
-            </SupportProvider>
-          </CourseProvider>
-        </NotificationProvider>
-      </AuthProvider>
-    </BrowserRouter>
+    <AuthProvider>
+      <NotificationProvider>
+        <CourseProvider>
+          <SupportProvider>
+            <AppRoutes />
+          </SupportProvider>
+        </CourseProvider>
+      </NotificationProvider>
+    </AuthProvider>
   );
 }
