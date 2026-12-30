@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import api from "../services/api";
 import { useAuth } from "./AuthContext";
+import { useNotifications } from "./NotificationContext";
 
 const SupportContext = createContext(null);
 
@@ -26,11 +27,12 @@ const SUBMITTER_ROLE_LABELS = {
 
 export function normalizeSupportReport(r) {
   const roleLabel = SUBMITTER_ROLE_LABELS[r.submittedBy?.role] || "";
+  const isInstructor = ["INSTRUCTOR", "TEACHER"].includes(r.submittedBy?.role);
   return {
     id: r.id,
     reportCode: r.reportCode,
-    institutionId: r.institutionId,
-    institution: r.institution?.name || "Independent",
+    institutionId: r.institutionId || null,
+    institution: r.institution?.name || (isInstructor ? "Independent Instructor" : "Independent"),
     submittedRole: r.submittedBy?.role || "",
     submittedRoleLabel: roleLabel,
     adminName: r.submittedBy?.name || roleLabel || "Submitter",
@@ -40,6 +42,7 @@ export function normalizeSupportReport(r) {
     description: r.description,
     priority: PRIORITY_LABELS[r.priority] || r.priority || "Medium",
     date: r.createdAt ? String(r.createdAt).slice(0, 10) : "",
+    createdAt: r.createdAt || "",
     status: STATUS_LABELS[r.status] || r.status || "Open",
     attachmentCount: r._count?.attachments ?? (Array.isArray(r.attachments) ? r.attachments.length : 0),
     attachments: Array.isArray(r.attachments)
@@ -58,6 +61,7 @@ export function normalizeSupportReport(r) {
           author: m.author?.name || "Super Admin",
           text: m.message,
           date: m.createdAt ? String(m.createdAt).slice(0, 10) : "",
+          createdAt: m.createdAt || "",
         }))
       : [],
   };
@@ -65,6 +69,7 @@ export function normalizeSupportReport(r) {
 
 export function SupportProvider({ children }) {
   const { user } = useAuth();
+  const { liveTick } = useNotifications();
   const [reports, setReports] = useState([]);
   const [institutionAdmins, setInstitutionAdmins] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -117,7 +122,7 @@ export function SupportProvider({ children }) {
 
   useEffect(() => {
     refreshReports("auto");
-  }, [refreshReports]);
+  }, [refreshReports, liveTick]);
 
   const fetchReportDetails = useCallback(async (id) => {
     const res = await api.get(`/superadmin/support/${id}`);

@@ -281,6 +281,14 @@ export function NotificationProvider({ children }) {
           signal: controller.signal,
         });
 
+        if (res.status === 401 || res.status === 403) {
+          cancelled = true;
+          if (res.status === 401 && typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent("auth:unauthorized"));
+          }
+          return;
+        }
+
         if (!res.ok || !res.body) {
           throw new Error(`Stream connection failed (${res.status})`);
         }

@@ -1989,7 +1989,7 @@ body.sa-body-dark {
 .sp-card-head h2 { margin: 0; font-size: 18px; font-weight: 700; }
 .sp-card-head p { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
 .sp-tag { padding: 4px 11px; border-radius: 999px; background: var(--sa-violet-soft); color: var(--sa-violet); font-size: 12px; font-weight: 700; white-space: nowrap; }
-.sp-filters { display: grid; grid-template-columns: 2fr repeat(3, 1fr) auto; gap: 12px; align-items: end; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.sp-filters { display: grid; grid-template-columns: 2fr repeat(4, 1fr) auto; gap: 12px; align-items: end; padding: 16px 20px; border-bottom: 1px solid var(--line); }
 .sp-filters label, .sp-form-grid label, .sp-review-controls label { display: block; font-size: 13px; font-weight: 600; color: var(--ink); }
 .sp input, .sp select, .sp textarea { display: block; width: 100%; margin-top: 6px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--grey); color: var(--ink); font: inherit; font-size: 14px; font-weight: 400; }
 .sp input:focus, .sp select:focus, .sp textarea:focus { outline: none; border-color: #8B5CF6; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.16); background: var(--sa-surface); }
@@ -2302,3 +2302,57 @@ body.sa-body-dark {
 
 /* Sidebar matched to learner portal */
 .sa.sa-shell aside.sa-side { background: linear-gradient(180deg, #2D155B 0%, #170930 100%); }
+
+/* Super Admin Theme Support for CourseResourcePreview (.crp-*) */
+[data-theme="superadmin"] .crp-box {
+  background: var(--sa-surface);
+  border-color: var(--sa-line);
+}
+[data-theme="superadmin"] .crp-bar {
+  background: var(--sa-surface-subtle);
+  border-bottom-color: var(--sa-line);
+}
+[data-theme="superadmin"] .crp-bar b,
+[data-theme="superadmin"] .crp-section strong,
+[data-theme="superadmin"] .crp-qhead span {
+  color: var(--sa-ink);
+}
+[data-theme="superadmin"] .crp-bar small,
+[data-theme="superadmin"] .crp-qnote,
+[data-theme="superadmin"] .crp-muted {
+  color: var(--sa-muted);
+}
+[data-theme="superadmin"] .crp-section p,
+[data-theme="superadmin"] .crp-doc-html,
+[data-theme="superadmin"] .crp-doc-text {
+  color: var(--sa-ink-soft);
+}
+[data-theme="superadmin"] .crp-link {
+  background: var(--sa-surface);
+  border-color: var(--sa-line);
+  color: var(--sa-violet);
+}
+[data-theme="superadmin"] .crp-pill {
+  background: var(--sa-violet-soft);
+  color: var(--sa-violet);
+}
+[data-theme="superadmin"] .crp-opt {
+  background: var(--sa-surface-subtle);
+  border-color: var(--sa-line);
+  color: var(--sa-ink);
+}
+[data-theme="superadmin"] .crp-opt.correct {
+  background: var(--sa-ok-bg);
+  border-color: var(--sa-ok-border);
+  color: var(--sa-ok-text);
+}
+[data-theme="superadmin"] .crp-ans {
+  color: var(--sa-ok-text);
+}
+[data-theme="superadmin"] .crp-doc-wrap {
+  background: var(--sa-surface);
+}
+[data-theme="superadmin"] .crp-doc-html td,
+[data-theme="superadmin"] .crp-doc-html th {
+  border-color: var(--sa-line);
+}

@@ -14,7 +14,7 @@ export const instructorApi = {
   deleteCourse: (courseId) =>
     api.delete(`/instructor/courses/${courseId}`).then((r) => r.data),
 
-  uploadCourseFile: (file, kind = "document", courseId = "") =>
+  uploadCourseFile: (file, kind = "document", courseId = "", onProgress = null) =>
     api
       .post("/instructor/courses/upload", file, {
         params: {
@@ -30,12 +30,27 @@ export const instructorApi = {
           "X-Upload-Kind": kind,
           ...(courseId ? { "X-Course-Id": courseId } : {}),
         },
-        timeout: 120000,
+        onUploadProgress: (evt) => {
+          if (typeof onProgress === "function") {
+            const total = evt.total || file.size || 0;
+            const pct = total > 0 ? Math.min(100, Math.round((evt.loaded * 100) / total)) : 0;
+            onProgress(pct);
+          }
+        },
+        timeout: 180000,
       })
       .then((r) => r.data),
 
+  previewUploadedFile: (fileUrl) => {
+    const match = String(fileUrl || "").match(/\/course-files\/([^/?#]+)/i);
+    if (!match) return Promise.resolve(null);
+    return api.get(`/public/course-files/${match[1]}/preview`).then((r) => r.data);
+  },
+
   addMaterial: (courseId, payload) =>
     api.post(`/instructor/courses/${courseId}/materials`, payload).then((r) => r.data),
+  updateMaterial: (materialId, payload) =>
+    api.patch(`/instructor/materials/${materialId}`, payload).then((r) => r.data),
   deleteMaterial: (materialId) =>
     api.delete(`/instructor/materials/${materialId}`).then((r) => r.data),
 
@@ -68,13 +83,15 @@ export const instructorApi = {
   markNotificationRead: (notificationId) =>
     api.patch(`/instructor/notifications/${notificationId}/read`).then((r) => r.data),
 
-  submitForReview: (courseId) =>
-    api.post(`/instructor/courses/${courseId}/submit-review`).then((r) => r.data),
+  submitForReview: (courseId, payload = {}) =>
+    api.post(`/instructor/courses/${courseId}/submit-review`, payload).then((r) => r.data),
 
   listAssignments: (params = {}) =>
     api.get("/instructor/assignments", { params }).then((r) => r.data),
   createAssignment: (payload) =>
     api.post("/instructor/assignments", payload).then((r) => r.data),
+  updateAssignment: (assignmentId, payload) =>
+    api.patch(`/instructor/assignments/${assignmentId}`, payload).then((r) => r.data),
   deleteAssignment: (assignmentId) =>
     api.delete(`/instructor/assignments/${assignmentId}`).then((r) => r.data),
   gradeSubmission: (submissionId, payload) =>
@@ -84,10 +101,14 @@ export const instructorApi = {
     api.get("/instructor/quizzes", { params }).then((r) => r.data),
   createQuiz: (payload) =>
     api.post("/instructor/quizzes", payload).then((r) => r.data),
+  updateQuiz: (quizId, payload) =>
+    api.patch(`/instructor/quizzes/${quizId}`, payload).then((r) => r.data),
   deleteQuiz: (quizId) =>
     api.delete(`/instructor/quizzes/${quizId}`).then((r) => r.data),
   addQuizQuestion: (quizId, payload) =>
     api.post(`/instructor/quizzes/${quizId}/questions`, payload).then((r) => r.data),
+  updateQuizQuestion: (questionId, payload) =>
+    api.patch(`/instructor/quiz-questions/${questionId}`, payload).then((r) => r.data),
   deleteQuizQuestion: (questionId) =>
     api.delete(`/instructor/quiz-questions/${questionId}`).then((r) => r.data),
 
@@ -113,4 +134,31 @@ export const instructorApi = {
     api.post(`/instructor/courses/${courseId}/certificates`, { learnerId }).then((r) => r.data),
   getTransactions: () =>
     api.get("/instructor/transactions").then((r) => r.data),
+
+  listSupportReports: () =>
+    api.get("/instructor/support").then((r) => r.data?.data || []),
+  getSupportReport: (reportId) =>
+    api.get(`/instructor/support/${reportId}`).then((r) => r.data?.data),
+  submitSupportReport: (payload) =>
+    api.post("/instructor/support", payload).then((r) => r.data),
+  uploadSupportFile: (file, onUploadProgress) =>
+    api
+      .post("/instructor/support/upload", file, {
+        params: {
+          fileName: file.name,
+          mimeType: file.type || "application/octet-stream",
+        },
+        headers: {
+          "Content-Type": "application/octet-stream",
+          "X-File-Name": encodeURIComponent(file.name),
+          "X-File-Type": file.type || "application/octet-stream",
+        },
+        timeout: 120000,
+        onUploadProgress: (evt) => {
+          if (typeof onUploadProgress === "function" && evt?.total) {
+            onUploadProgress(Math.min(100, Math.round((evt.loaded * 100) / evt.total)));
+          }
+        },
+      })
+      .then((r) => r.data?.data),
 };

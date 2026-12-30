@@ -6,9 +6,12 @@ import {
   FileText,
   Inbox,
   Paperclip,
+  RefreshCw,
   RotateCcw,
   Send,
 } from "lucide-react";
+import CourseResourcePreview from "../../components/common/CourseResourcePreview";
+import { resolveAssetUrl } from "../../services/api";
 import { useSupport } from "../../context/SupportContext";
 import {
   REPORT_CATEGORIES,
@@ -16,14 +19,18 @@ import {
   REPORT_STATUSES,
 } from "../../data/supportData";
 
-const niceDate = (d) =>
-  d
-    ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      })
-    : "–";
+const niceDateTime = (d) => {
+  if (!d) return "–";
+  const parsed = new Date(String(d).length === 10 ? `${d}T00:00:00` : d);
+  if (Number.isNaN(parsed.getTime())) return String(d);
+  return parsed.toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
 
 const formatBytes = (bytes) => {
   if (!bytes) return "0 B";
@@ -33,15 +40,16 @@ const formatBytes = (bytes) => {
 };
 
 function downloadAttachment(att) {
+  const raw = att.dataUrl || att.fileUrl || "";
+  if (!raw) return;
+  const resolved = raw.startsWith("data:") ? raw : resolveAssetUrl(raw);
+  const href = resolved.includes("/support-files/")
+    ? `${resolved}${resolved.includes("?") ? "&" : "?"}download=1&name=${encodeURIComponent(att.name || "attachment")}`
+    : resolved;
   const a = document.createElement("a");
-  if (att.dataUrl) {
-    a.href = att.dataUrl;
-  } else if (att.fileUrl) {
-    a.href = att.fileUrl;
-  } else {
-    return;
-  }
-  a.download = att.name;
+  a.href = href;
+  a.download = att.name || "attachment";
+  a.rel = "noreferrer";
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -130,8 +138,8 @@ function ReviewReportModal({ reportSummary, fetchReportDetails, onClose, onSaveR
                 <b>{report.category}</b>
               </div>
               <div>
-                <span>Submitted Date</span>
-                <b>{niceDate(report.date)}</b>
+                <span>Submitted Date &amp; Time</span>
+                <b>{niceDateTime(report.createdAt || report.date)}</b>
               </div>
             </div>
 
@@ -165,19 +173,16 @@ function ReviewReportModal({ reportSummary, fetchReportDetails, onClose, onSaveR
                   </ul>
 
                   {previewAtt && (
-                    <div className="sp-preview-box">
-                      <div className="sp-preview-bar">
-                        <span>Preview: {previewAtt.name}</span>
-                        <small>{previewAtt.type || "Attachment"}</small>
-                      </div>
-                      {previewAtt.type?.startsWith("image/") && (previewAtt.dataUrl || previewAtt.fileUrl) ? (
-                        <img src={previewAtt.dataUrl || previewAtt.fileUrl} alt={previewAtt.name} className="sp-preview-img" />
-                      ) : previewAtt.type === "application/pdf" && (previewAtt.dataUrl || previewAtt.fileUrl) ? (
-                        <iframe title={previewAtt.name} src={previewAtt.dataUrl || previewAtt.fileUrl} className="sp-preview-frame" />
-                      ) : (
-                        <p className="sp-muted-note">Use Download to inspect {previewAtt.name}.</p>
-                      )}
-                    </div>
+                    <CourseResourcePreview
+                      item={{
+                        name: previewAtt.name,
+                        subtitle: `${previewAtt.type || "Attachment"} · ${formatBytes(previewAtt.size)}`,
+                        fileType: previewAtt.type,
+                        fileUrl: previewAtt.dataUrl || previewAtt.fileUrl,
+                        kind: previewAtt.type?.startsWith("video/") ? "video" : "document",
+                      }}
+                      theme="superadmin"
+                    />
                   )}
                 </>
               ) : (
@@ -191,7 +196,7 @@ function ReviewReportModal({ reportSummary, fetchReportDetails, onClose, onSaveR
                 <div className="sp-replies">
                   {report.replies.map((m) => (
                     <div key={m.id} className="sp-reply">
-                      <b>{m.author}</b> <small>· {niceDate(m.date)}</small>
+                      <b>{m.author}</b> <small>· {niceDateTime(m.createdAt || m.date)}</small>
                       <p>{m.text}</p>
                     </div>
                   ))}
@@ -234,13 +239,14 @@ function ReviewReportModal({ reportSummary, fetchReportDetails, onClose, onSaveR
   );
 }
 
-const EMPTY_FILTERS = { q: "", category: "", priority: "", status: "" };
+const EMPTY_FILTERS = { q: "", role: "", category: "", priority: "", status: "" };
 
 export default function Support() {
   const { reports, loading, error, refreshReports, fetchReportDetails, updateReportReview } = useSupport();
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [activeId, setActiveId] = useState(null);
   const [toast, setToast] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     refreshReports("superadmin");
@@ -250,20 +256,37 @@ export default function Support() {
 
   const filtered = useMemo(() => {
     const q = filters.q.trim().toLowerCase();
-    return reports.filter(
-      (r) =>
+    return reports.filter((r) => {
+      const roleOk =
+        !filters.role ||
+        (filters.role === "INSTITUTION_ADMIN" && r.submittedRole === "INSTITUTION_ADMIN") ||
+        (filters.role === "INSTRUCTOR" && ["INSTRUCTOR", "TEACHER"].includes(r.submittedRole));
+      return (
+        roleOk &&
         (!q ||
-          `${r.reportCode} ${r.institution} ${r.adminName} ${r.submittedRoleLabel || ""} ${r.category} ${r.subject}`
+          `${r.reportCode} ${r.institution} ${r.adminName} ${r.adminEmail} ${r.submittedRoleLabel || ""} ${r.category} ${r.subject}`
             .toLowerCase()
             .includes(q)) &&
         (!filters.category || r.category === filters.category) &&
         (!filters.priority || r.priority === filters.priority) &&
         (!filters.status || r.status === filters.status)
-    );
+      );
+    });
   }, [reports, filters]);
 
   const activeReport = useMemo(() => reports.find((r) => r.id === activeId) || null, [reports, activeId]);
   const countStatus = (s) => reports.filter((r) => r.status === s).length;
+  const instCount = reports.filter((r) => r.submittedRole === "INSTITUTION_ADMIN").length;
+  const instrCount = reports.filter((r) => ["INSTRUCTOR", "TEACHER"].includes(r.submittedRole)).length;
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await refreshReports("superadmin");
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   const handleSaveReview = async (id, payload) => {
     const updated = await updateReportReview(id, payload);
@@ -278,6 +301,10 @@ export default function Support() {
           <h1>Support &amp; Received Reports</h1>
           <p className="sp-sub">Review reports, technical issues, and attachments submitted by Institution Admins and Instructors.</p>
         </div>
+        <button type="button" onClick={handleRefresh} disabled={refreshing}>
+          <RefreshCw size={14} style={{ verticalAlign: "text-bottom", marginRight: 6 }} />
+          {refreshing ? "Refreshing..." : "Refresh"}
+        </button>
       </div>
 
       {toast && (
@@ -292,7 +319,7 @@ export default function Support() {
       )}
 
       <div className="sp-kpis">
-        <div className="sp-kpi"><span>Total Received</span><b>{reports.length}</b><small>Institution Admin &amp; Instructor submissions</small></div>
+        <div className="sp-kpi"><span>Total Received</span><b>{reports.length}</b><small>{instCount} Institution Admin · {instrCount} Instructor</small></div>
         <div className="sp-kpi"><span>Open Reports</span><b>{countStatus("Open")}</b><small>Awaiting Super Admin review</small></div>
         <div className="sp-kpi"><span>In Review</span><b>{countStatus("In Review")}</b><small>Currently being investigated</small></div>
         <div className="sp-kpi"><span>Resolved / Closed</span><b>{countStatus("Resolved") + countStatus("Closed")}</b><small>Completed tickets</small></div>
@@ -302,7 +329,15 @@ export default function Support() {
         <div className="sp-filters">
           <label className="sp-search">
             Search
-            <input placeholder="Report ID, institution, sender, or subject..." value={filters.q} onChange={setFilter("q")} />
+            <input placeholder="Report ID, institution, name, email, or subject..." value={filters.q} onChange={setFilter("q")} />
+          </label>
+          <label>
+            Submitter Role
+            <select value={filters.role} onChange={setFilter("role")}>
+              <option value="">All ({reports.length})</option>
+              <option value="INSTITUTION_ADMIN">Institution Admin ({instCount})</option>
+              <option value="INSTRUCTOR">Instructor ({instrCount})</option>
+            </select>
           </label>
           <label>
             Category
@@ -338,11 +373,11 @@ export default function Support() {
               <thead>
                 <tr>
                   <th>Report ID</th>
-                  <th>Institution Name</th>
+                  <th>Institution / Scope</th>
                   <th>Submitted By</th>
                   <th>Category</th>
                   <th>Subject</th>
-                  <th>Date</th>
+                  <th>Date &amp; Time</th>
                   <th>Status</th>
                   <th>Action</th>
                 </tr>
@@ -370,7 +405,7 @@ export default function Support() {
                         )}
                       </small>
                     </td>
-                    <td className="sp-nowrap">{niceDate(r.date)}</td>
+                    <td className="sp-nowrap">{niceDateTime(r.createdAt || r.date)}</td>
                     <td><span className={`sp-badge ${r.status.replace(/\s+/g, "-")}`}>{r.status}</span></td>
                     <td className="sp-nowrap">
                       <button type="button" className="sp-review-btn" onClick={() => setActiveId(r.id)}>

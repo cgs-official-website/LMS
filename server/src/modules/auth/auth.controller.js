@@ -62,9 +62,9 @@ export async function registerController(req, res, next) {
 
 export async function loginController(req, res, next) {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
-    if (!email?.trim() || !password) {
+    if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password) {
       return res.status(400).json({
         message: "Email and password are required.",
       });

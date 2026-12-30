@@ -7,6 +7,7 @@ import {
   DollarSign,
   HelpCircle,
   LayoutDashboard,
+  LifeBuoy,
   LogOut,
   Megaphone,
   Menu,
@@ -39,6 +40,7 @@ const navItems = [
   { to: "/instructor/earnings", label: "Earnings & Payouts", icon: DollarSign },
   { to: "/instructor/reviews", label: "Reviews", icon: Star },
   { to: "/instructor/announcements", label: "Announcements", icon: Megaphone },
+  { to: "/instructor/support", label: "Support", icon: LifeBuoy },
 ];
 
 const routeMeta = [
@@ -53,6 +55,7 @@ const routeMeta = [
   { match: "/instructor/earnings", title: "Earnings & Payouts", sub: "Revenue, commission fees, and transactions" },
   { match: "/instructor/reviews", title: "Reviews & Ratings", sub: "See feedback from your learners" },
   { match: "/instructor/announcements", title: "Announcements", sub: "Broadcast updates to enrolled learners" },
+  { match: "/instructor/support", title: "Support & Help Desk", sub: "Submit reports and track Super Admin responses" },
   { match: "/instructor/dashboard", title: "Instructor Dashboard", sub: "Overview of your teaching studio" },
 ];
 
@@ -171,6 +174,13 @@ function InstructorLayout() {
           },
           signal: controller.signal,
         });
+        if (res.status === 401 || res.status === 403) {
+          cancelled = true;
+          if (res.status === 401 && typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent("auth:unauthorized"));
+          }
+          return;
+        }
         if (!res.ok || !res.body) throw new Error(`SSE status ${res.status}`);
 
         attempt = 0;

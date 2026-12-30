@@ -17,6 +17,8 @@ import {
   Upload,
   UserCheck,
 } from "lucide-react";
+import CourseResourcePreview, { isVideoAsset } from "../../components/common/CourseResourcePreview";
+import { resolveAssetUrl } from "../../services/api";
 import { useCourses } from "../../context/CourseContext";
 
 const COLORS = ["#5b21b6", "#4f46e5", "#0f766e", "#6d28d9", "#334155", "#0369a1", "#7c3aed"];
@@ -31,46 +33,7 @@ const lessonCount = (c) =>
 const hoursText = (h) => `${Math.floor(h)}h${Math.round((h % 1) * 60) ? ` ${Math.round((h % 1) * 60)}m` : ""}`;
 const unique = (list, key) => [...new Set(list.map(key))].sort();
 
-const VIDEO_EXT_RE = /\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/i;
-const IMAGE_EXT_RE = /\.(png|jpe?g|gif|webp|svg)(\?|#|$)/i;
-const PDF_EXT_RE = /\.pdf(\?|#|$)/i;
-
-function isVideoResource(item) {
-  const type = String(item.fileType || "").toLowerCase();
-  const url = String(item.fileUrl || "").toLowerCase();
-  return (
-    type.includes("video") ||
-    type === "mp4" ||
-    type === "webm" ||
-    VIDEO_EXT_RE.test(url) ||
-    url.includes("youtube.com") ||
-    url.includes("youtu.be") ||
-    url.includes("vimeo.com")
-  );
-}
-
-function getEmbedVideoUrl(url) {
-  if (!url) return null;
-  try {
-    const u = new URL(url);
-    if (u.hostname.includes("youtube.com")) {
-      const v = u.searchParams.get("v");
-      if (v) return `https://www.youtube.com/embed/${v}`;
-      if (u.pathname.startsWith("/embed/")) return url;
-    }
-    if (u.hostname === "youtu.be") {
-      const id = u.pathname.replace("/", "");
-      if (id) return `https://www.youtube.com/embed/${id}`;
-    }
-    if (u.hostname.includes("vimeo.com")) {
-      const id = u.pathname.split("/").filter(Boolean).pop();
-      if (id && /^\d+$/.test(id)) return `https://player.vimeo.com/video/${id}`;
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
+const isVideoResource = isVideoAsset;
 
 function formatRole(role) {
   if (role === "INSTRUCTOR") return "Instructor";
@@ -99,7 +62,7 @@ function Thumb({ c, big, categories }) {
     return (
       <span className={`cm-thumb has-img ${big ? "big" : ""}`}>
         <img
-          src={c.thumbnailUrl}
+          src={resolveAssetUrl(c.thumbnailUrl)}
           alt={c.title}
           className="cm-thumb-img"
           onError={() => setImgFailed(true)}
@@ -145,53 +108,7 @@ function Modal({ title, wide, small, onClose, children }) {
 
 function MediaPreview({ item }) {
   if (!item) return null;
-  const url = item.fileUrl || "";
-  const type = String(item.fileType || "").toLowerCase();
-
-  if (!url) {
-    return (
-      <div className="cm-preview-box">
-        <div className="cm-preview-bar">
-          <b>Preview: {item.name}</b>
-          <small>{item.fileType || item.kind}</small>
-        </div>
-        <p className="cm-sub" style={{ padding: 14 }}>No preview URL is attached to this resource.</p>
-      </div>
-    );
-  }
-
-  const embedUrl = item.kind === "video" || isVideoResource(item) ? getEmbedVideoUrl(url) : null;
-  const isImage = type.startsWith("image/") || IMAGE_EXT_RE.test(url) || url.startsWith("data:image/");
-  const isPdf = type === "application/pdf" || type.includes("pdf") || PDF_EXT_RE.test(url) || url.startsWith("data:application/pdf");
-  const isDirectVideo = item.kind === "video" || isVideoResource(item);
-
-  return (
-    <div className="cm-preview-box">
-      <div className="cm-preview-bar">
-        <div>
-          <b>Preview: {item.name}</b>
-          <small>{item.subtitle || item.fileType || item.kind}</small>
-        </div>
-        <a href={url} target="_blank" rel="noreferrer" className="cm-ext-link">
-          <ExternalLink size={14} /> Open
-        </a>
-      </div>
-
-      {embedUrl ? (
-        <iframe title={item.name} src={embedUrl} className="cm-preview-frame" allowFullScreen />
-      ) : isDirectVideo ? (
-        <video controls preload="metadata" src={url} className="cm-preview-video" />
-      ) : isImage ? (
-        <img src={url} alt={item.name} className="cm-preview-img" />
-      ) : isPdf || url.startsWith("http") || url.startsWith("/") || url.startsWith("data:") ? (
-        <iframe title={item.name} src={url} className="cm-preview-frame" />
-      ) : (
-        <p className="cm-sub" style={{ padding: 14 }}>
-          Use the Open button above to inspect {item.name}.
-        </p>
-      )}
-    </div>
-  );
+  return <CourseResourcePreview item={item} theme="superadmin" />;
 }
 
 function CourseReviewModal({ courseSummary, getCourseDetails, categories, onClose, onApprove, onReject, onRequestChanges }) {
@@ -442,6 +359,7 @@ function CourseReviewModal({ courseSummary, getCourseDetails, categories, onClos
                 <summary>
                   Module {i + 1}: {m.title} <small>({m.lessons.length} lessons)</small>
                 </summary>
+                {m.description && <p className="cm-lesson-desc" style={{ padding: "8px 12px 0" }}>{m.description}</p>}
                 {m.lessons.length ? (
                   <ul className="cm-lesson-list">
                     {m.lessons.map((l, lIdx) => (
@@ -456,23 +374,42 @@ function CourseReviewModal({ courseSummary, getCourseDetails, categories, onClos
                             )}
                             {l.content && <p className="cm-lesson-desc">{l.content}</p>}
                           </div>
-                          {l.videoUrl && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setPreviewItem({
-                                  id: `lesson-${l.id}`,
-                                  name: l.title,
-                                  subtitle: `Module ${i + 1}: ${m.title}`,
-                                  fileType: "Lesson Video",
-                                  fileUrl: l.videoUrl,
-                                  kind: "video",
-                                })
-                              }
-                            >
-                              <PlayCircle size={14} /> Preview Video
-                            </button>
-                          )}
+                          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                            {l.videoUrl && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setPreviewItem({
+                                    id: `lesson-vid-${l.id}`,
+                                    name: l.title,
+                                    subtitle: `Module ${i + 1}: ${m.title}`,
+                                    fileType: "Lesson Video",
+                                    fileUrl: l.videoUrl,
+                                    kind: "video",
+                                  })
+                                }
+                              >
+                                <PlayCircle size={14} /> Preview Video
+                              </button>
+                            )}
+                            {l.resourceUrl && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setPreviewItem({
+                                    id: `lesson-doc-${l.id}`,
+                                    name: `${l.title} (Resource)`,
+                                    subtitle: `Module ${i + 1}: ${m.title}`,
+                                    fileType: "Lesson Resource",
+                                    fileUrl: l.resourceUrl,
+                                    kind: "document",
+                                  })
+                                }
+                              >
+                                <Eye size={14} /> Preview Doc
+                              </button>
+                            )}
+                          </div>
                         </div>
                       </li>
                     ))}
@@ -522,36 +459,51 @@ function CourseReviewModal({ courseSummary, getCourseDetails, categories, onClos
           {(c.assignments || []).length > 0 && (
             <div style={{ marginTop: 18 }}>
               <h4 className="cm-subheading">
-                <ClipboardList size={15} /> Assignments ({c.assignments.length})
+                <ClipboardList size={15} /> Assessments &amp; Assignments ({c.assignments.length})
               </h4>
               <ul className="cm-media-list">
                 {c.assignments.map((a) => (
-                  <li key={a.id}>
-                    <div>
+                  <li key={a.id} style={{ alignItems: "flex-start" }}>
+                    <div style={{ flex: 1 }}>
                       <b>{a.title}</b>
                       <small>
                         {modTitle(a.moduleId)} · {a.points ?? 20} pts
                         {a.dueDate ? ` · Due ${niceDate(a.dueDate)}` : ""}
+                        {Array.isArray(a.questions) && a.questions.length ? ` · ${a.questions.length} question(s)` : ""}
                       </small>
                       {a.description && <p className="cm-lesson-desc">{a.description}</p>}
+                      {Array.isArray(a.questions) && a.questions.length > 0 && (
+                        <ol className="cm-question-review-list" style={{ marginTop: 8 }}>
+                          {a.questions.map((aq, aqIdx) => (
+                            <li key={aqIdx}>
+                              <div className="cm-qrev-head">
+                                <span>{aq.question || `Question ${aqIdx + 1}`}</span>
+                                <small>{aq.marks ?? 10} marks</small>
+                              </div>
+                              {aq.instructions && <p className="cm-lesson-desc">{aq.instructions}</p>}
+                            </li>
+                          ))}
+                        </ol>
+                      )}
                     </div>
-                    {a.attachmentUrl && (
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                       <button
                         type="button"
                         onClick={() =>
                           setPreviewItem({
-                            id: `assign-${a.id}`,
-                            name: `${a.title} (Brief)`,
-                            subtitle: `${modTitle(a.moduleId)} · Assignment Attachment`,
-                            fileType: "Document",
-                            fileUrl: a.attachmentUrl,
-                            kind: "document",
+                            id: `assign-full-${a.id}`,
+                            name: a.title,
+                            subtitle: `${modTitle(a.moduleId)} · Assessment (${a.points ?? 20} pts)`,
+                            description: a.description || "",
+                            questions: Array.isArray(a.questions) ? a.questions : [],
+                            fileUrl: a.attachmentUrl || "",
+                            kind: "assessment",
                           })
                         }
                       >
-                        <Eye size={14} /> Preview File
+                        <Eye size={14} /> Preview
                       </button>
-                    )}
+                    </div>
                   </li>
                 ))}
               </ul>

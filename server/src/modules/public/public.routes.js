@@ -1,8 +1,12 @@
 import fs from "node:fs";
+import fsp from "node:fs/promises";
 import path from "node:path";
+import mammoth from "mammoth";
+import officeParser from "officeparser";
 import { Router } from "express";
 import { prisma } from "../../config/database.js";
 import { COURSE_UPLOAD_DIR } from "../superadmin/courses/courses.service.js";
+import { SUPPORT_UPLOAD_DIR } from "../superadmin/support/support.service.js";
 import { createInstitutionRequest } from "../superadmin/organizations/organizations.service.js";
 import { createInstructorRequest } from "../superadmin/instructors/instructors.service.js";
 import {
@@ -56,6 +60,100 @@ const PUBLIC_COURSE_SELECT = {
   },
 };
 
+async function buildFilePreviewPayload(fullPath, safeName, rawUrl) {
+  const ext = path.extname(safeName).toLowerCase();
+
+  if (ext === ".docx") {
+    const result = await mammoth.convertToHtml({ path: fullPath });
+    const safeHtml = String(result?.value || "")
+      .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
+      .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+      .replace(/javascript:/gi, "");
+    return {
+      success: true,
+      fileName: safeName,
+      kind: "html",
+      html: safeHtml,
+      fileUrl: rawUrl,
+    };
+  }
+
+  if ([".doc", ".ppt", ".pptx", ".xls", ".xlsx"].includes(ext)) {
+    try {
+      const parsed =
+        typeof officeParser?.parseOfficeAsync === "function"
+          ? await officeParser.parseOfficeAsync(fullPath)
+          : typeof officeParser === "function"
+          ? await officeParser(fullPath)
+          : "";
+      const text =
+        typeof parsed === "string"
+          ? parsed
+          : typeof parsed?.toText === "function"
+          ? parsed.toText()
+          : JSON.stringify(parsed || "", null, 2);
+      return {
+        success: true,
+        fileName: safeName,
+        kind: "text",
+        text: String(text || "").trim(),
+        fileUrl: rawUrl,
+      };
+    } catch {
+      return {
+        success: true,
+        fileName: safeName,
+        kind: "download",
+        message: "Use Open / Download to inspect this Office file.",
+        fileUrl: rawUrl,
+      };
+    }
+  }
+
+  if ([".txt", ".csv", ".log", ".json", ".md"].includes(ext)) {
+    const text = await fsp.readFile(fullPath, "utf8");
+    return {
+      success: true,
+      fileName: safeName,
+      kind: "text",
+      text: text.slice(0, 120000),
+      fileUrl: rawUrl,
+    };
+  }
+
+  return {
+    success: true,
+    fileName: safeName,
+    kind: ext === ".pdf" ? "pdf" : "binary",
+    fileUrl: rawUrl,
+  };
+}
+
+router.get("/course-files/:fileName/preview", async (req, res) => {
+  try {
+    const safeName = path.basename(String(req.params.fileName || ""));
+    if (!safeName || safeName.includes("..")) {
+      return res.status(400).json({ success: false, message: "Invalid file name." });
+    }
+    const fullPath = path.join(COURSE_UPLOAD_DIR, safeName);
+    if (!fs.existsSync(fullPath)) {
+      return res.status(404).json({ success: false, message: "File not found." });
+    }
+
+    const payload = await buildFilePreviewPayload(
+      fullPath,
+      safeName,
+      `/api/public/course-files/${safeName}`
+    );
+    return res.json(payload);
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error?.message || "Failed to generate file preview.",
+    });
+  }
+});
+
 router.get("/course-files/:fileName", (req, res) => {
   const safeName = path.basename(String(req.params.fileName || ""));
   if (!safeName || safeName.includes("..")) {
@@ -67,6 +165,49 @@ router.get("/course-files/:fileName", (req, res) => {
   }
   res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
   res.setHeader("Content-Disposition", `inline; filename="${safeName}"`);
+  return res.sendFile(fullPath);
+});
+
+router.get("/support-files/:fileName/preview", async (req, res) => {
+  try {
+    const safeName = path.basename(String(req.params.fileName || ""));
+    if (!safeName || safeName.includes("..")) {
+      return res.status(400).json({ success: false, message: "Invalid file name." });
+    }
+    const fullPath = path.join(SUPPORT_UPLOAD_DIR, safeName);
+    if (!fs.existsSync(fullPath)) {
+      return res.status(404).json({ success: false, message: "File not found." });
+    }
+
+    const payload = await buildFilePreviewPayload(
+      fullPath,
+      safeName,
+      `/api/public/support-files/${safeName}`
+    );
+    return res.json(payload);
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error?.message || "Failed to generate attachment preview.",
+    });
+  }
+});
+
+router.get("/support-files/:fileName", (req, res) => {
+  const safeName = path.basename(String(req.params.fileName || ""));
+  if (!safeName || safeName.includes("..")) {
+    return res.status(400).json({ success: false, message: "Invalid file name." });
+  }
+  const fullPath = path.join(SUPPORT_UPLOAD_DIR, safeName);
+  if (!fs.existsSync(fullPath)) {
+    return res.status(404).json({ success: false, message: "Attachment not found." });
+  }
+  const downloadName = path.basename(String(req.query.name || safeName)).replace(/["\r\n]/g, "") || safeName;
+  res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+  if (req.query.download === "1" || req.query.download === "true") {
+    return res.download(fullPath, downloadName);
+  }
+  res.setHeader("Content-Disposition", `inline; filename="${downloadName}"`);
   return res.sendFile(fullPath);
 });
 

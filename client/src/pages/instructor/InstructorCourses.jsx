@@ -11,11 +11,11 @@ import {
   Send,
   Star,
   Trash2,
-  Upload,
   Users,
 } from "lucide-react";
 
 import { instructorApi } from "../../services/instructorApi";
+import InstructorCourseModal from "./InstructorCourseModal";
 import {
   CourseThumbnail,
   EmptyState,
@@ -23,7 +23,6 @@ import {
   formatCurrency,
   formatLevel,
   LoadingState,
-  Modal,
   StatusBadge,
 } from "../../components/dashboard/DashboardShared";
 
@@ -35,29 +34,6 @@ const STATUS_TABS = [
   { key: "CHANGES_REQUESTED", label: "Changes Requested" },
   { key: "DRAFT", label: "Draft" },
 ];
-const CATEGORIES = [
-  "Web Development",
-  "Data Science",
-  "Design",
-  "Business",
-  "AI & Machine Learning",
-  "Marketing",
-  "Photography",
-  "Personal Growth",
-];
-
-const emptyForm = {
-  title: "",
-  subtitle: "",
-  description: "",
-  category: "Web Development",
-  level: "BEGINNER",
-  price: "0",
-  language: "English",
-  durationHours: "4",
-  thumbnailUrl: "",
-  status: "PENDING",
-};
 
 function InstructorCourses() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -70,10 +46,6 @@ function InstructorCourses() {
   const [error, setError] = useState("");
 
   const [modalOpen, setModalOpen] = useState(searchParams.get("create") === "1");
-  const [form, setForm] = useState(emptyForm);
-  const [formError, setFormError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [uploadingCover, setUploadingCover] = useState(false);
   const [actionToast, setActionToast] = useState("");
 
   const loadCourses = useCallback(async () => {
@@ -110,8 +82,6 @@ function InstructorCourses() {
 
   const closeModal = () => {
     setModalOpen(false);
-    setFormError("");
-    setForm(emptyForm);
     if (searchParams.get("create")) {
       const next = new URLSearchParams(searchParams);
       next.delete("create");
@@ -119,38 +89,17 @@ function InstructorCourses() {
     }
   };
 
-  const handleCreate = async (e) => {
-    e.preventDefault();
-    setFormError("");
-    setSubmitting(true);
-    try {
-      const created = await instructorApi.createCourse({
-        ...form,
-        price: Number(form.price) || 0,
-        durationHours: Number(form.durationHours) || 0,
-      });
-      closeModal();
+  const handleSavedCourse = (created, targetStatus) => {
+    closeModal();
+    setActionToast(
+      targetStatus === "PENDING"
+        ? `"${created.title}" with all modules & resources was submitted to Super Admin for approval.`
+        : `"${created.title}" saved as draft. You can continue adding content or submit for approval anytime.`
+    );
+    setTimeout(() => setActionToast(""), 5000);
+    loadCourses();
+    if (created?.id && targetStatus === "DRAFT") {
       navigate(`/instructor/courses/${created.id}`);
-    } catch (err) {
-      setFormError(err.response?.data?.message || "Could not create course.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleCoverUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setFormError("");
-    setUploadingCover(true);
-    try {
-      const uploaded = await instructorApi.uploadCourseFile(file, "image");
-      setForm((prev) => ({ ...prev, thumbnailUrl: uploaded.fileUrl || "" }));
-    } catch (err) {
-      setFormError(err.response?.data?.message || "Failed to upload cover image.");
-    } finally {
-      setUploadingCover(false);
-      e.target.value = "";
     }
   };
 
@@ -376,164 +325,11 @@ function InstructorCourses() {
         </div>
       )}
 
-      <Modal
+      <InstructorCourseModal
         open={modalOpen}
         onClose={closeModal}
-        title="Submit New Course Request"
-        subtitle="New courses are reviewed by Super Admin before lessons, videos, documents, quizzes, and assignments unlock."
-        width={640}
-      >
-        {formError && <div className="dash-alert error">{formError}</div>}
-        <form onSubmit={handleCreate}>
-          <div className="dash-form-grid">
-            <div className="dash-field full">
-              <label>Course Title *</label>
-              <input
-                className="dash-input"
-                placeholder="e.g., Full-Stack React & Node.js Bootcamp"
-                value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
-                required
-              />
-            </div>
-
-            <div className="dash-field full">
-              <label>Short Subtitle</label>
-              <input
-                className="dash-input"
-                placeholder="A compelling one-line promise for learners"
-                value={form.subtitle}
-                onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
-              />
-            </div>
-
-            <div className="dash-field full">
-              <label>Description *</label>
-              <textarea
-                className="dash-textarea"
-                placeholder="Describe what learners will build, achieve, and master..."
-                value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
-                required
-              />
-            </div>
-
-            <div className="dash-field">
-              <label>Category *</label>
-              <select
-                className="dash-select"
-                value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
-              >
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="dash-field">
-              <label>Level</label>
-              <select
-                className="dash-select"
-                value={form.level}
-                onChange={(e) => setForm({ ...form, level: e.target.value })}
-              >
-                <option value="BEGINNER">Beginner</option>
-                <option value="INTERMEDIATE">Intermediate</option>
-                <option value="ADVANCED">Advanced</option>
-                <option value="ALL_LEVELS">All Levels</option>
-              </select>
-            </div>
-
-            <div className="dash-field">
-              <label>Price (USD — 0 for Free)</label>
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                className="dash-input"
-                value={form.price}
-                onChange={(e) => setForm({ ...form, price: e.target.value })}
-              />
-            </div>
-
-            <div className="dash-field">
-              <label>Estimated Duration (Hours)</label>
-              <input
-                type="number"
-                min="0"
-                step="0.5"
-                className="dash-input"
-                value={form.durationHours}
-                onChange={(e) => setForm({ ...form, durationHours: e.target.value })}
-              />
-            </div>
-
-            <div className="dash-field">
-              <label>Language</label>
-              <input
-                className="dash-input"
-                value={form.language}
-                onChange={(e) => setForm({ ...form, language: e.target.value })}
-              />
-            </div>
-
-            <div className="dash-field">
-              <label>Request Mode</label>
-              <select
-                className="dash-select"
-                value={form.status}
-                onChange={(e) => setForm({ ...form, status: e.target.value })}
-              >
-                <option value="PENDING">Submit for Approval (Pending)</option>
-                <option value="DRAFT">Save as Draft</option>
-              </select>
-            </div>
-
-            <div className="dash-field full">
-              <label>Cover Image URL or Upload (optional)</label>
-              <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                <input
-                  className="dash-input"
-                  style={{ flex: 1, minWidth: 200 }}
-                  placeholder="https://example.com/cover.jpg or upload an image"
-                  value={form.thumbnailUrl}
-                  onChange={(e) => setForm({ ...form, thumbnailUrl: e.target.value })}
-                />
-                <label className="dash-btn dash-btn-outline dash-btn-sm" style={{ cursor: "pointer", margin: 0 }}>
-                  <Upload size={14} /> {uploadingCover ? "Uploading..." : "Upload Image"}
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp,image/gif"
-                    style={{ display: "none" }}
-                    onChange={handleCoverUpload}
-                    disabled={uploadingCover}
-                  />
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <div className="dash-modal-actions">
-            <button type="button" className="dash-btn dash-btn-outline" onClick={closeModal}>
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="dash-btn dash-btn-primary"
-              disabled={submitting || uploadingCover}
-            >
-              {submitting
-                ? "Submitting..."
-                : form.status === "DRAFT"
-                ? "Save Draft"
-                : "Submit Course Request"}
-            </button>
-          </div>
-        </form>
-      </Modal>
+        onSaved={handleSavedCourse}
+      />
     </div>
   );
 }

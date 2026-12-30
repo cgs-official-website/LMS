@@ -63,13 +63,16 @@ export function normalizeCourse(c) {
       ? c.modules.map((m) => ({
           id: m.id,
           title: m.title,
+          description: m.description || "",
           sortOrder: m.sortOrder ?? 0,
           lessons: Array.isArray(m.lessons)
             ? m.lessons.map((l) => ({
                 id: l.id,
                 title: l.title,
+                type: l.type || "VIDEO",
                 content: l.content || "",
                 videoUrl: l.videoUrl || "",
+                resourceUrl: l.resourceUrl || "",
                 durationMinutes: Number(l.durationMinutes || 0),
                 sortOrder: l.sortOrder ?? 0,
               }))
@@ -93,6 +96,9 @@ export function normalizeCourse(c) {
           courseId: q.courseId,
           moduleId: q.moduleId || null,
           title: q.title,
+          description: q.description || "",
+          durationMinutes: Number(q.durationMinutes ?? 15),
+          passingPercent: Number(q.passingPercent ?? 60),
           questionCount: Number(q.questionCount ?? q.questions?.length ?? 0),
           totalMarks: Number(q.totalMarks ?? 0),
           questions: Array.isArray(q.questions)
@@ -118,6 +124,7 @@ export function normalizeCourse(c) {
           dueDate: a.dueDate ? String(a.dueDate).slice(0, 10) : "",
           points: Number(a.points ?? 20),
           attachmentUrl: a.attachmentUrl || "",
+          questions: Array.isArray(a.questions) ? a.questions : [],
         }))
       : [],
     counts: c._count || {},

@@ -645,13 +645,16 @@ export async function createCourse(body, actorId, options = {}) {
           ? {
               create: modulesInput.map((m, idx) => ({
                 title: String(m.title || `Module ${idx + 1}`).trim(),
+                description: m.description ? String(m.description).trim() : null,
                 sortOrder: idx + 1,
                 lessons: Array.isArray(m.lessons) && m.lessons.length
                   ? {
                       create: m.lessons.map((l, lIdx) => ({
                         title: typeof l === "string" ? l.trim() : String(l.title || `Lesson ${lIdx + 1}`).trim(),
+                        type: typeof l === "object" && l.type ? String(l.type).trim().toUpperCase() : "VIDEO",
                         content: typeof l === "object" ? l.content?.trim() || null : null,
                         videoUrl: typeof l === "object" ? l.videoUrl?.trim() || null : null,
+                        resourceUrl: typeof l === "object" ? l.resourceUrl?.trim() || null : null,
                         durationMinutes: typeof l === "object" ? Math.max(0, Number(l.durationMinutes || 0)) : 0,
                         sortOrder: lIdx + 1,
                       })),
@@ -697,8 +700,18 @@ export async function createCourse(body, actorId, options = {}) {
           title: a.title.trim(),
           description: a.description?.trim() || null,
           dueDate: a.dueDate ? new Date(a.dueDate) : null,
-          points: Number(a.points) > 0 ? Number(a.points) : 20,
+          points: Number(a.points ?? a.maxMarks) > 0 ? Number(a.points ?? a.maxMarks) : 20,
           attachmentUrl: a.attachmentUrl?.trim() || null,
+          questions: Array.isArray(a.questions)
+            ? a.questions
+                .filter((q) => q && String(q.question || q.prompt || "").trim())
+                .map((q, idx) => ({
+                  id: q.id || `q-${idx + 1}`,
+                  question: String(q.question || q.prompt || "").trim(),
+                  instructions: q.instructions ? String(q.instructions).trim() : "",
+                  marks: Number(q.marks) > 0 ? Number(q.marks) : 5,
+                }))
+            : [],
         })),
       });
     }

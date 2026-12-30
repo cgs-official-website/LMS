@@ -57,7 +57,7 @@ export async function deleteCourseController(req, res, next) {
 
 export async function submitForReviewController(req, res, next) {
   try {
-    const data = await instructorService.submitCourseForReview(req.user.id, req.params.courseId);
+    const data = await instructorService.submitCourseForReview(req.user.id, req.params.courseId, req.body || {});
     return res.json(data);
   } catch (error) {
     return next(error);
@@ -103,6 +103,15 @@ export async function addMaterialController(req, res, next) {
   try {
     const data = await instructorService.createMaterial(req.user.id, req.params.courseId, req.body || {});
     return res.status(201).json(data);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function updateMaterialController(req, res, next) {
+  try {
+    const data = await instructorService.updateMaterial(req.user.id, req.params.materialId, req.body || {});
+    return res.json(data);
   } catch (error) {
     return next(error);
   }
@@ -235,38 +244,89 @@ export async function getNotificationsController(req, res, next) {
 }
 
 export async function streamNotificationsController(req, res, next) {
+  let closed = false;
+  let heartbeat = null;
+  let unsubscribe = null;
+
+  const cleanup = () => {
+    if (closed) return;
+    closed = true;
+    if (heartbeat) {
+      clearInterval(heartbeat);
+      heartbeat = null;
+    }
+    if (unsubscribe) {
+      try {
+        unsubscribe();
+      } catch {
+        // ignore
+      }
+      unsubscribe = null;
+    }
+  };
+
+  req.on("close", cleanup);
+  req.on("aborted", cleanup);
+  res.on("close", cleanup);
+  res.on("error", cleanup);
+
   try {
     const recipientId = req.user.id;
-    res.setHeader("Content-Type", "text/event-stream");
+    req.setTimeout?.(0);
+    res.setTimeout?.(0);
+    req.socket?.setTimeout?.(0);
+    req.socket?.setNoDelay?.(true);
+    req.socket?.setKeepAlive?.(true, 15000);
+
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
     res.setHeader("Cache-Control", "no-cache, no-transform");
     res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
     res.flushHeaders?.();
 
-    const writeEvent = (eventName, payload) => {
-      res.write(`event: ${eventName}\n`);
-      res.write(`data: ${JSON.stringify(payload)}\n\n`);
+    const safeWrite = (chunk) => {
+      if (closed || res.destroyed || res.writableEnded) return false;
+      try {
+        res.write(chunk);
+        return true;
+      } catch {
+        cleanup();
+        return false;
+      }
     };
 
+    const writeEvent = (eventName, payload) => {
+      safeWrite(`event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`);
+    };
+
+    safeWrite("retry: 3000\n\n: connected\n\n");
+
     const initial = await instructorService.getNotifications(recipientId);
+    if (closed) return;
+
     writeEvent("init", {
       unreadCount: initial.unreadCount,
       items: initial.notifications,
     });
 
-    const unsubscribe = subscribeRecipientNotifications(recipientId, (msg) => {
+    unsubscribe = subscribeRecipientNotifications(recipientId, (msg) => {
       writeEvent(msg.event || "notification", msg.data || {});
     });
 
-    const heartbeat = setInterval(() => {
-      res.write(": keep-alive\n\n");
-    }, 25000);
-
-    req.on("close", () => {
-      clearInterval(heartbeat);
-      unsubscribe();
-      res.end();
-    });
+    heartbeat = setInterval(() => {
+      safeWrite(": keep-alive\n\n");
+    }, 15000);
+    heartbeat.unref?.();
   } catch (error) {
+    cleanup();
+    if (res.headersSent || res.destroyed || res.writableEnded) {
+      try {
+        res.end();
+      } catch {
+        // ignore
+      }
+      return;
+    }
     return next(error);
   }
 }
@@ -361,6 +421,33 @@ export async function deleteQuizQuestionController(req, res, next) {
   }
 }
 
+export async function updateAssignmentController(req, res, next) {
+  try {
+    const data = await instructorService.updateAssignment(req.user.id, req.params.assignmentId, req.body || {});
+    return res.json(data);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function updateQuizController(req, res, next) {
+  try {
+    const data = await instructorService.updateQuiz(req.user.id, req.params.quizId, req.body || {});
+    return res.json(data);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function updateQuizQuestionController(req, res, next) {
+  try {
+    const data = await instructorService.updateQuizQuestion(req.user.id, req.params.questionId, req.body || {});
+    return res.json(data);
+  } catch (error) {
+    return next(error);
+  }
+}
+
 export async function listLiveSessionsController(req, res, next) {
   try {
     const data = await instructorService.listLiveSessions(req.user.id);
@@ -449,6 +536,68 @@ export async function issueCertificateController(req, res, next) {
       req.body?.learnerId
     );
     return res.status(201).json(data);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function uploadSupportFileController(req, res, next) {
+  try {
+    const fileName = req.headers["x-file-name"]
+      ? decodeURIComponent(String(req.headers["x-file-name"]))
+      : req.query.fileName || req.body?.fileName;
+    const mimeType =
+      req.headers["x-file-type"] ||
+      req.query.mimeType ||
+      req.body?.mimeType ||
+      req.headers["content-type"];
+
+    let buffer;
+    if (Buffer.isBuffer(req.body)) {
+      buffer = req.body;
+    } else if (req.body?.fileData) {
+      const rawData = String(req.body.fileData);
+      const base64Part = rawData.includes(",") ? rawData.split(",").pop() : rawData;
+      buffer = Buffer.from(base64Part, "base64");
+    }
+
+    const data = await instructorService.uploadInstructorSupportFile(req.user.id, {
+      fileName,
+      mimeType,
+      buffer,
+    });
+    return res.status(201).json({ success: true, data });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function listSupportReportsController(req, res, next) {
+  try {
+    const data = await instructorService.listInstructorSupportReports(req.user.id);
+    return res.json({ success: true, data });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function getSupportReportController(req, res, next) {
+  try {
+    const data = await instructorService.getInstructorSupportReport(req.user.id, req.params.reportId);
+    return res.json({ success: true, data });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function submitSupportReportController(req, res, next) {
+  try {
+    const created = await instructorService.submitInstructorSupportReport(req.user.id, req.body || {});
+    return res.status(201).json({
+      success: true,
+      message: `Report ${created.reportCode} submitted to Super Admin.`,
+      data: created,
+    });
   } catch (error) {
     return next(error);
   }

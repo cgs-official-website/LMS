@@ -10,6 +10,11 @@ const server = app.listen(env.port, () => {
   startReminderScheduler();
 });
 
+// Prevent Node.js default requestTimeout (300s) from resetting long-lived SSE streams
+server.requestTimeout = 0;
+server.keepAliveTimeout = 65000;
+server.headersTimeout = 66000;
+
 async function shutdown(signal) {
   console.log(`Received ${signal}. Shutting down Unified LMS server...`);
   server.close(async () => {

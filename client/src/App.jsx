@@ -106,6 +106,7 @@ import InstructorCertificates from "./pages/instructor/InstructorCertificates";
 import InstructorEarnings from "./pages/instructor/InstructorEarnings";
 import InstructorReviews from "./pages/instructor/InstructorReviews";
 import InstructorAnnouncements from "./pages/instructor/InstructorAnnouncements";
+import InstructorSupport from "./pages/instructor/InstructorSupport";
 
 // Individual Learner pages
 import IndividualLearnerLayout from "./layouts/IndividualLearnerLayout";
@@ -360,6 +361,7 @@ function AppRoutes() {
             path="announcements"
             element={<InstructorAnnouncements />}
           />
+          <Route path="support" element={<InstructorSupport />} />
         </Route>
 
         {/* INDIVIDUAL LEARNER PORTAL */}

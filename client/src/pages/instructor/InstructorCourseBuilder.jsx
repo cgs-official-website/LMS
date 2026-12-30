@@ -8,11 +8,12 @@ import {
   ChevronRight,
   ClipboardList,
   Clock,
+  Edit3,
   ExternalLink,
+  Eye,
   FileText,
   FolderPlus,
   HelpCircle,
-  Lock,
   Megaphone,
   Paperclip,
   Plus,
@@ -23,6 +24,8 @@ import {
   Video,
 } from "lucide-react";
 
+import CourseResourcePreview from "../../components/common/CourseResourcePreview";
+import { resolveAssetUrl } from "../../services/api";
 import { instructorApi } from "../../services/instructorApi";
 import {
   EmptyState,
@@ -57,11 +60,12 @@ function InstructorCourseBuilder() {
   const [savingDetails, setSavingDetails] = useState(false);
 
   // Module modal
-  const [moduleModal, setModuleModal] = useState({ open: false, title: "", description: "" });
+  const [moduleModal, setModuleModal] = useState({ open: false, id: null, title: "", description: "" });
 
   // Lesson modal
   const [lessonModal, setLessonModal] = useState({
     open: false,
+    id: null,
     moduleId: null,
     title: "",
     type: "VIDEO",
@@ -75,6 +79,7 @@ function InstructorCourseBuilder() {
 
   // Material (Documents & Videos) form state
   const [materialForm, setMaterialForm] = useState({
+    id: null,
     name: "",
     fileType: "PDF",
     fileUrl: "",
@@ -83,23 +88,32 @@ function InstructorCourseBuilder() {
   const [uploadingMaterial, setUploadingMaterial] = useState(false);
   const [savingMaterial, setSavingMaterial] = useState(false);
 
-  // Quick-create Assignment & Quiz modals inside Course Builder
+  // Quick-create/edit Assignment & Quiz modals inside Course Builder
   const [assignModal, setAssignModal] = useState({
     open: false,
+    id: null,
+    moduleId: "",
     title: "",
     description: "",
     maxMarks: "100",
     dueDate: "",
     attachmentUrl: "",
+    questions: [],
   });
   const [uploadingAssignFile, setUploadingAssignFile] = useState(false);
   const [quizModal, setQuizModal] = useState({
     open: false,
+    id: null,
+    moduleId: "",
     title: "",
     description: "",
     durationMinutes: "15",
     passingPercent: "60",
+    questions: [],
   });
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(null);
+  const [previewItem, setPreviewItem] = useState(null);
 
   // Announcement form
   const [annForm, setAnnForm] = useState({ title: "", message: "" });
@@ -184,18 +198,26 @@ function InstructorCourseBuilder() {
     }
   };
 
-  const handleAddModule = async (e) => {
+  const handleSaveModule = async (e) => {
     e.preventDefault();
     try {
-      await instructorApi.createModule(courseId, {
-        title: moduleModal.title,
-        description: moduleModal.description,
-      });
-      setModuleModal({ open: false, title: "", description: "" });
-      showToast("Module added to curriculum.");
+      if (moduleModal.id) {
+        await instructorApi.updateModule(moduleModal.id, {
+          title: moduleModal.title,
+          description: moduleModal.description,
+        });
+        showToast("Module updated.");
+      } else {
+        await instructorApi.createModule(courseId, {
+          title: moduleModal.title,
+          description: moduleModal.description,
+        });
+        showToast("Module added to curriculum.");
+      }
+      setModuleModal({ open: false, id: null, title: "", description: "" });
       loadCourse();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to add module.");
+      alert(err.response?.data?.message || "Failed to save module.");
     }
   };
 
@@ -210,10 +232,10 @@ function InstructorCourseBuilder() {
     }
   };
 
-  const handleAddLesson = async (e) => {
+  const handleSaveLesson = async (e) => {
     e.preventDefault();
     try {
-      await instructorApi.createLesson(lessonModal.moduleId, {
+      const payload = {
         title: lessonModal.title,
         type: lessonModal.type,
         videoUrl: lessonModal.videoUrl,
@@ -221,9 +243,17 @@ function InstructorCourseBuilder() {
         content: lessonModal.content,
         durationMinutes: Number(lessonModal.durationMinutes) || 0,
         isFreePreview: lessonModal.isFreePreview,
-      });
+      };
+      if (lessonModal.id) {
+        await instructorApi.updateLesson(lessonModal.id, payload);
+        showToast("Lesson updated.");
+      } else {
+        await instructorApi.createLesson(lessonModal.moduleId, payload);
+        showToast("Lesson added successfully.");
+      }
       setLessonModal({
         open: false,
+        id: null,
         moduleId: null,
         title: "",
         type: "VIDEO",
@@ -233,10 +263,9 @@ function InstructorCourseBuilder() {
         durationMinutes: "10",
         isFreePreview: false,
       });
-      showToast("Lesson added successfully.");
       loadCourse();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to add lesson.");
+      alert(err.response?.data?.message || "Failed to save lesson.");
     }
   };
 
@@ -255,53 +284,88 @@ function InstructorCourseBuilder() {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadingLessonFile(true);
+    setUploadProgress({ label: `Uploading ${file.name}...`, percent: 0 });
     try {
-      const uploaded = await instructorApi.uploadCourseFile(file, kind, courseId);
+      const uploaded = await instructorApi.uploadCourseFile(file, kind, courseId, (pct) => {
+        setUploadProgress({ label: `Uploading ${file.name}...`, percent: pct });
+      });
       setLessonModal((prev) => ({ ...prev, [targetField]: uploaded.fileUrl || "" }));
       showToast(`Uploaded ${file.name}.`);
     } catch (err) {
       alert(err.response?.data?.message || "Failed to upload file.");
     } finally {
       setUploadingLessonFile(false);
+      setUploadProgress(null);
       e.target.value = "";
     }
   };
 
   const handleUploadMaterialFile = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const isVid = file.type?.startsWith("video/");
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
     setUploadingMaterial(true);
     try {
-      const uploaded = await instructorApi.uploadCourseFile(file, isVid ? "video" : "document", courseId);
-      setMaterialForm((prev) => ({
-        ...prev,
-        name: prev.name || file.name,
-        fileType: isVid ? "VIDEO" : (file.name.split(".").pop() || "DOCUMENT").toUpperCase(),
-        fileUrl: uploaded.fileUrl || "",
-      }));
-      showToast(`Uploaded ${file.name}.`);
+      if (files.length === 1) {
+        const file = files[0];
+        const isVid = file.type?.startsWith("video/") || /\.(mp4|webm|mov|m4v|ogg)$/i.test(file.name);
+        setUploadProgress({ label: `Uploading ${file.name}...`, percent: 0 });
+        const uploaded = await instructorApi.uploadCourseFile(file, isVid ? "video" : "document", courseId, (pct) => {
+          setUploadProgress({ label: `Uploading ${file.name}...`, percent: pct });
+        });
+        setMaterialForm((prev) => ({
+          ...prev,
+          name: prev.name || file.name,
+          fileType: isVid ? "VIDEO" : (file.name.split(".").pop() || "DOCUMENT").toUpperCase(),
+          fileUrl: uploaded.fileUrl || "",
+        }));
+        showToast(`Uploaded ${file.name}. Click Add Material to save.`);
+      } else {
+        for (const file of files) {
+          const isVid = file.type?.startsWith("video/") || /\.(mp4|webm|mov|m4v|ogg)$/i.test(file.name);
+          setUploadProgress({ label: `Uploading ${file.name}...`, percent: 0 });
+          const uploaded = await instructorApi.uploadCourseFile(file, isVid ? "video" : "document", courseId, (pct) => {
+            setUploadProgress({ label: `Uploading ${file.name}...`, percent: pct });
+          });
+          await instructorApi.addMaterial(courseId, {
+            name: file.name,
+            fileType: isVid ? "VIDEO" : (file.name.split(".").pop() || "DOCUMENT").toUpperCase(),
+            fileUrl: uploaded.fileUrl || "",
+            moduleId: materialForm.moduleId || null,
+          });
+        }
+        showToast(`Uploaded and saved ${files.length} files.`);
+        loadCourse();
+      }
     } catch (err) {
       alert(err.response?.data?.message || "Failed to upload file.");
     } finally {
       setUploadingMaterial(false);
+      setUploadProgress(null);
       e.target.value = "";
     }
   };
 
-  const handleAddMaterial = async (e) => {
+  const handleSaveMaterial = async (e) => {
     e.preventDefault();
     setSavingMaterial(true);
     try {
-      await instructorApi.addMaterial(courseId, {
-        ...materialForm,
+      const payload = {
+        name: materialForm.name,
+        fileType: materialForm.fileType,
+        fileUrl: materialForm.fileUrl,
         moduleId: materialForm.moduleId || null,
-      });
-      setMaterialForm({ name: "", fileType: "PDF", fileUrl: "", moduleId: "" });
-      showToast("Course material added.");
+      };
+      if (materialForm.id) {
+        await instructorApi.updateMaterial(materialForm.id, payload);
+        showToast("Material updated.");
+      } else {
+        await instructorApi.addMaterial(courseId, payload);
+        showToast("Course material added.");
+      }
+      setMaterialForm({ id: null, name: "", fileType: "PDF", fileUrl: "", moduleId: "" });
       loadCourse();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to add material.");
+      alert(err.response?.data?.message || "Failed to save material.");
     } finally {
       setSavingMaterial(false);
     }
@@ -318,40 +382,111 @@ function InstructorCourseBuilder() {
     }
   };
 
-  const handleCreateQuickAssignment = async (e) => {
+  const handleSaveAssignment = async (e) => {
     e.preventDefault();
     try {
-      await instructorApi.createAssignment({
+      const payload = {
         courseId,
+        moduleId: assignModal.moduleId || null,
         title: assignModal.title,
         description: assignModal.description,
         maxMarks: Number(assignModal.maxMarks) || 100,
         dueDate: assignModal.dueDate || null,
         attachmentUrl: assignModal.attachmentUrl || null,
+        questions: (assignModal.questions || [])
+          .filter((q) => String(q.question || "").trim())
+          .map((q) => ({
+            question: String(q.question || "").trim(),
+            instructions: String(q.instructions || "").trim(),
+            marks: Number(q.marks) || 10,
+          })),
+      };
+      if (assignModal.id) {
+        await instructorApi.updateAssignment(assignModal.id, payload);
+        showToast("Assessment updated.");
+      } else {
+        await instructorApi.createAssignment(payload);
+        showToast("Assessment created for this course.");
+      }
+      setAssignModal({
+        open: false,
+        id: null,
+        moduleId: "",
+        title: "",
+        description: "",
+        maxMarks: "100",
+        dueDate: "",
+        attachmentUrl: "",
+        questions: [],
       });
-      setAssignModal({ open: false, title: "", description: "", maxMarks: "100", dueDate: "", attachmentUrl: "" });
-      showToast("Assignment created for this course.");
       loadCourse();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to create assignment.");
+      alert(err.response?.data?.message || "Failed to save assessment.");
     }
   };
 
-  const handleCreateQuickQuiz = async (e) => {
+  const handleDeleteAssignment = async (assignmentId, title) => {
+    if (!window.confirm(`Delete assessment "${title}"?`)) return;
+    try {
+      await instructorApi.deleteAssignment(assignmentId);
+      showToast("Assessment removed.");
+      loadCourse();
+    } catch (err) {
+      alert(err.response?.data?.message || "Failed to delete assessment.");
+    }
+  };
+
+  const handleSaveQuiz = async (e) => {
     e.preventDefault();
     try {
-      await instructorApi.createQuiz({
+      const payload = {
         courseId,
+        moduleId: quizModal.moduleId || null,
         title: quizModal.title,
         description: quizModal.description,
         durationMinutes: Number(quizModal.durationMinutes) || 15,
         passingPercent: Number(quizModal.passingPercent) || 60,
+        questions: (quizModal.questions || [])
+          .filter((q) => String(q.question || "").trim())
+          .map((q) => ({
+            question: String(q.question || "").trim(),
+            type: q.type || "MCQ",
+            options: q.type === "MCQ" ? (q.options || []).map((o) => String(o).trim()).filter(Boolean) : [],
+            correctAnswer: String(q.correctAnswer || "").trim(),
+            marks: Number(q.marks) || 1,
+          })),
+      };
+      if (quizModal.id) {
+        await instructorApi.updateQuiz(quizModal.id, payload);
+        showToast("Quiz updated.");
+      } else {
+        await instructorApi.createQuiz(payload);
+        showToast("Quiz created with questions.");
+      }
+      setQuizModal({
+        open: false,
+        id: null,
+        moduleId: "",
+        title: "",
+        description: "",
+        durationMinutes: "15",
+        passingPercent: "60",
+        questions: [],
       });
-      setQuizModal({ open: false, title: "", description: "", durationMinutes: "15", passingPercent: "60" });
-      showToast("Quiz created. Open Quiz Management to add questions.");
       loadCourse();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to create quiz.");
+      alert(err.response?.data?.message || "Failed to save quiz.");
+    }
+  };
+
+  const handleDeleteQuiz = async (quizId, title) => {
+    if (!window.confirm(`Delete quiz "${title}"?`)) return;
+    try {
+      await instructorApi.deleteQuiz(quizId);
+      showToast("Quiz removed.");
+      loadCourse();
+    } catch (err) {
+      alert(err.response?.data?.message || "Failed to delete quiz.");
     }
   };
 
@@ -378,43 +513,22 @@ function InstructorCourseBuilder() {
   const isPending = course.status === "PENDING";
   const isRejected = course.status === "REJECTED" || course.status === "CHANGES_REQUESTED";
   const canSubmit = ["DRAFT", "REJECTED", "CHANGES_REQUESTED"].includes(course.status);
-
-  const renderLockedContentNotice = (sectionName) => (
-    <div className="dash-card" style={{ textAlign: "center", padding: "36px 24px" }}>
-      <div
-        style={{
-          width: 48,
-          height: 48,
-          borderRadius: "50%",
-          background: isRejected ? "#FEF2F2" : "#FFFBEB",
-          color: isRejected ? "#DC2626" : "#D97706",
-          display: "inline-flex",
-          alignItems: "center",
-          justifyContent: "center",
-          marginBottom: 12,
-        }}
-      >
-        <Lock size={22} />
-      </div>
-      <h3 style={{ margin: "0 0 6px" }}>{sectionName} Locked Pending Approval</h3>
-      <p style={{ color: "#64748B", maxWidth: 520, margin: "0 auto 16px", fontSize: 13.5 }}>
-        {isRejected
-          ? "This course request was not approved yet. Review the Super Admin feedback below, update Course Details, and resubmit for approval."
-          : isPending
-          ? "Your course request is currently awaiting Super Admin approval. Once approved, you can add and manage lessons, videos, documents, quizzes, and assignments here."
-          : "Submit this course for Super Admin approval to unlock lessons, videos, documents, quizzes, and assignments."}
-      </p>
-      {canSubmit && (
-        <button type="button" className="dash-btn dash-btn-primary" onClick={handleSubmitForReview}>
-          <Send size={15} /> {isRejected ? "Resubmit for Approval" : "Submit for Approval"}
-        </button>
-      )}
-    </div>
-  );
+  const modTitle = (mId) => course.modules.find((m) => m.id === mId)?.title || "Course General";
 
   return (
     <div>
       {toast && <div className="dash-alert success">{toast}</div>}
+      {uploadProgress && (
+        <div className="inst-upload-progress">
+          <div className="inst-upload-progress-top">
+            <span>{uploadProgress.label}</span>
+            <span>{uploadProgress.percent}%</span>
+          </div>
+          <div className="inst-upload-progress-track">
+            <div className="inst-upload-progress-fill" style={{ width: `${uploadProgress.percent}%` }} />
+          </div>
+        </div>
+      )}
 
       <div className="inst-builder-header">
         <div>
@@ -444,15 +558,13 @@ function InstructorCourseBuilder() {
               <Send size={15} /> {isRejected ? "Resubmit for Approval" : "Submit for Approval"}
             </button>
           )}
-          {isApproved && (
-            <button
-              type="button"
-              className="dash-btn dash-btn-primary"
-              onClick={() => setModuleModal({ open: true, title: "", description: "" })}
-            >
-              <FolderPlus size={15} /> Add Module
-            </button>
-          )}
+          <button
+            type="button"
+            className="dash-btn dash-btn-primary"
+            onClick={() => setModuleModal({ open: true, id: null, title: "", description: "" })}
+          >
+            <FolderPlus size={15} /> Add Module
+          </button>
         </div>
       </div>
 
@@ -471,9 +583,8 @@ function InstructorCourseBuilder() {
         >
           <Clock size={18} style={{ flexShrink: 0 }} />
           <div>
-            <strong>Pending Super Admin Approval:</strong> Your course request has been submitted to Super Admin. Content
-            management (lessons, videos, documents, quizzes, and assignments) will automatically unlock as soon as it
-            is approved.
+            <strong>Pending Super Admin Approval:</strong> Your course and all uploaded modules, videos, PDFs,
+            documents, assessments, and quizzes are currently under Super Admin review.
           </div>
         </div>
       )}
@@ -561,20 +672,17 @@ function InstructorCourseBuilder() {
 
       {/* CURRICULUM TAB */}
       {activeTab === "curriculum" && (
-        !isApproved ? (
-          renderLockedContentNotice("Lessons & Videos")
-        ) : (
         <div>
           {course.modules.length === 0 ? (
             <EmptyState
               icon={FolderPlus}
               title="Your curriculum is empty"
-              description="Start by adding your first module, then populate it with video lessons, articles, or resources."
+              description="Start by adding your first module, then populate it with video lessons, PDFs, DOC/DOCX resources, assessments, and quizzes."
               action={
                 <button
                   type="button"
                   className="dash-btn dash-btn-primary"
-                  onClick={() => setModuleModal({ open: true, title: "", description: "" })}
+                  onClick={() => setModuleModal({ open: true, id: null, title: "", description: "" })}
                 >
                   <Plus size={15} /> Add First Module
                 </button>
@@ -607,10 +715,12 @@ function InstructorCourseBuilder() {
                         onClick={() =>
                           setLessonModal({
                             open: true,
+                            id: null,
                             moduleId: mod.id,
                             title: "",
                             type: "VIDEO",
                             videoUrl: "",
+                            resourceUrl: "",
                             content: "",
                             durationMinutes: "10",
                             isFreePreview: false,
@@ -618,6 +728,21 @@ function InstructorCourseBuilder() {
                         }
                       >
                         <Plus size={13} /> Add Lesson
+                      </button>
+                      <button
+                        type="button"
+                        className="dash-icon-btn"
+                        onClick={() =>
+                          setModuleModal({
+                            open: true,
+                            id: mod.id,
+                            title: mod.title || "",
+                            description: mod.description || "",
+                          })
+                        }
+                        title="Edit Module"
+                      >
+                        <Edit3 size={14} />
                       </button>
                       <button
                         type="button"
@@ -629,6 +754,9 @@ function InstructorCourseBuilder() {
                       </button>
                     </div>
                   </div>
+                  {mod.description && (
+                    <p style={{ margin: "0 16px 10px", fontSize: 13, color: "#64748B" }}>{mod.description}</p>
+                  )}
 
                   {expanded && (
                     <div className="inst-lesson-list">
@@ -639,6 +767,7 @@ function InstructorCourseBuilder() {
                       ) : (
                         mod.lessons.map((lesson, lIdx) => {
                           const TypeIcon = LESSON_ICON[lesson.type] || FileText;
+                          const canPreview = Boolean(lesson.videoUrl || lesson.resourceUrl || lesson.content);
                           return (
                             <div className="inst-lesson-row" key={lesson.id}>
                               <div className="inst-lesson-left">
@@ -655,14 +784,54 @@ function InstructorCourseBuilder() {
                                   </small>
                                 </div>
                               </div>
-                              <button
-                                type="button"
-                                className="dash-icon-btn danger"
-                                onClick={() => handleDeleteLesson(lesson.id, lesson.title)}
-                                title="Delete Lesson"
-                              >
-                                <Trash2 size={14} />
-                              </button>
+                              <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                                {canPreview && (
+                                  <button
+                                    type="button"
+                                    className="dash-btn dash-btn-outline dash-btn-sm"
+                                    onClick={() =>
+                                      setPreviewItem({
+                                        name: lesson.title,
+                                        subtitle: `${mod.title} · ${lesson.type}`,
+                                        kind: lesson.videoUrl ? "video" : "document",
+                                        fileUrl: lesson.videoUrl || lesson.resourceUrl || "",
+                                        description: lesson.content || "",
+                                      })
+                                    }
+                                  >
+                                    <Eye size={13} /> Preview
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  className="dash-icon-btn"
+                                  onClick={() =>
+                                    setLessonModal({
+                                      open: true,
+                                      id: lesson.id,
+                                      moduleId: mod.id,
+                                      title: lesson.title || "",
+                                      type: lesson.type || "VIDEO",
+                                      videoUrl: lesson.videoUrl || "",
+                                      resourceUrl: lesson.resourceUrl || "",
+                                      content: lesson.content || "",
+                                      durationMinutes: String(lesson.durationMinutes ?? 10),
+                                      isFreePreview: Boolean(lesson.isFreePreview),
+                                    })
+                                  }
+                                  title="Edit Lesson"
+                                >
+                                  <Edit3 size={14} />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="dash-icon-btn danger"
+                                  onClick={() => handleDeleteLesson(lesson.id, lesson.title)}
+                                  title="Delete Lesson"
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              </div>
                             </div>
                           );
                         })
@@ -674,90 +843,133 @@ function InstructorCourseBuilder() {
             })
           )}
         </div>
-        )
       )}
 
       {/* DOCUMENTS & MEDIA TAB */}
       {activeTab === "materials" && (
-        !isApproved ? (
-          renderLockedContentNotice("Documents & Media")
-        ) : (
-          <div className="dash-grid-main-side">
-            <div className="dash-card">
-              <div className="dash-card-header">
-                <div>
-                  <h3>Course Documents &amp; Videos</h3>
-                  <p>Uploaded PDFs, slides, study guides, and video resources</p>
-                </div>
+        <div className="dash-grid-main-side">
+          <div className="dash-card">
+            <div className="dash-card-header">
+              <div>
+                <h3>Course Videos, PDFs &amp; Documents</h3>
+                <p>Uploaded PDFs, DOC/DOCX guides, slides, and video files</p>
               </div>
-              {!(course.materials || []).length ? (
-                <EmptyState
-                  icon={FileText}
-                  title="No documents or media yet"
-                  description="Upload PDFs, presentations, or video files for learners enrolled in this approved course."
-                />
-              ) : (
-                course.materials.map((mat) => (
-                  <div className="inst-lesson-row" key={mat.id}>
-                    <div className="inst-lesson-left">
-                      <div className="inst-lesson-type-icon">
-                        {mat.fileType === "VIDEO" ? <Video size={15} /> : <FileText size={15} />}
-                      </div>
-                      <div style={{ minWidth: 0 }}>
-                        <strong>{mat.name}</strong>
-                        <small>{mat.fileType}</small>
-                      </div>
+            </div>
+            {!(course.materials || []).length ? (
+              <EmptyState
+                icon={FileText}
+                title="No documents or media yet"
+                description="Upload PDFs, DOC/DOCX documents, presentations, or videos using the form."
+              />
+            ) : (
+              course.materials.map((mat) => (
+                <div className="inst-lesson-row" key={mat.id}>
+                  <div className="inst-lesson-left">
+                    <div className="inst-lesson-type-icon">
+                      {mat.fileType === "VIDEO" ? <Video size={15} /> : <FileText size={15} />}
                     </div>
-                    <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                      {mat.fileUrl && (
-                        <a
-                          href={mat.fileUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="dash-btn dash-btn-outline dash-btn-sm"
-                        >
-                          <ExternalLink size={13} /> Open
-                        </a>
-                      )}
-                      <button
-                        type="button"
-                        className="dash-icon-btn danger"
-                        onClick={() => handleDeleteMaterial(mat.id, mat.name)}
-                        title="Delete Material"
-                      >
-                        <Trash2 size={14} />
-                      </button>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>{mat.name}</strong>
+                      <small>{modTitle(mat.moduleId)} · {mat.fileType}</small>
                     </div>
                   </div>
-                ))
-              )}
-            </div>
+                  <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+                    {mat.fileUrl && (
+                      <button
+                        type="button"
+                        className="dash-btn dash-btn-outline dash-btn-sm"
+                        onClick={() =>
+                          setPreviewItem({
+                            name: mat.name,
+                            subtitle: `${modTitle(mat.moduleId)} · ${mat.fileType}`,
+                            fileType: mat.fileType,
+                            fileUrl: mat.fileUrl,
+                            kind: String(mat.fileType).toUpperCase() === "VIDEO" ? "video" : "document",
+                          })
+                        }
+                      >
+                        <Eye size={13} /> Preview
+                      </button>
+                    )}
+                    {mat.fileUrl && (
+                      <a
+                        href={resolveAssetUrl(mat.fileUrl)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="dash-btn dash-btn-outline dash-btn-sm"
+                      >
+                        <ExternalLink size={13} /> Open
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      className="dash-icon-btn"
+                      onClick={() =>
+                        setMaterialForm({
+                          id: mat.id,
+                          name: mat.name || "",
+                          fileType: mat.fileType || "PDF",
+                          fileUrl: mat.fileUrl || "",
+                          moduleId: mat.moduleId || "",
+                        })
+                      }
+                      title="Edit Material"
+                    >
+                      <Edit3 size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      className="dash-icon-btn danger"
+                      onClick={() => handleDeleteMaterial(mat.id, mat.name)}
+                      title="Delete Material"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
 
-            <div className="dash-card">
-              <div className="dash-card-header">
-                <div>
-                  <h3>Add Document or Video</h3>
-                  <p>Upload a file or paste an external resource link</p>
-                </div>
+          <div className="dash-card">
+            <div className="dash-card-header">
+              <div>
+                <h3>{materialForm.id ? "Edit Document / Video" : "Add Videos, PDFs or DOC/DOCX"}</h3>
+                <p>Select one or multiple files to upload with progress tracking</p>
               </div>
-              <form onSubmit={handleAddMaterial}>
-                <div className="dash-field">
-                  <label>Upload File (PDF, DOC, PPT, Video)</label>
-                  <label className="dash-btn dash-btn-outline dash-btn-sm" style={{ cursor: "pointer" }}>
-                    <Upload size={14} /> {uploadingMaterial ? "Uploading..." : "Choose File to Upload"}
-                    <input
-                      type="file"
-                      accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.csv,.xls,.xlsx,.mp4,.webm,.mov,.m4v"
-                      style={{ display: "none" }}
-                      onChange={handleUploadMaterialFile}
-                      disabled={uploadingMaterial}
-                    />
-                  </label>
-                </div>
-                <div className="dash-field">
-                  <label>Material Title *</label>
+            </div>
+            <form onSubmit={handleSaveMaterial}>
+              <div className="dash-field">
+                <label>Module (optional)</label>
+                <select
+                  className="dash-select"
+                  value={materialForm.moduleId}
+                  onChange={(e) => setMaterialForm({ ...materialForm, moduleId: e.target.value })}
+                >
+                  <option value="">General Course Material</option>
+                  {course.modules.map((m) => (
+                    <option key={m.id} value={m.id}>{m.title}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="dash-field">
+                <label>Upload File(s) (PDF, DOC, DOCX, PPT, Video)</label>
+                <label className="dash-btn dash-btn-outline dash-btn-sm" style={{ cursor: "pointer" }}>
+                  <Upload size={14} /> {uploadingMaterial ? "Uploading..." : "Choose File(s) to Upload"}
                   <input
-                    className="dash-input"
+                    type="file"
+                    multiple
+                    accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.csv,.xls,.xlsx,.mp4,.webm,.mov,.m4v"
+                    style={{ display: "none" }}
+                    onChange={handleUploadMaterialFile}
+                    disabled={uploadingMaterial}
+                  />
+                </label>
+              </div>
+              <div className="dash-field">
+                <label>Material Title *</label>
+                <input
+                  className="dash-input"
                     placeholder="e.g., Week 1 Lecture Slides (PDF)"
                     value={materialForm.name}
                     onChange={(e) => setMaterialForm({ ...materialForm, name: e.target.value })}
@@ -776,23 +988,6 @@ function InstructorCourseBuilder() {
                     <option value="VIDEO">Video</option>
                   </select>
                 </div>
-                {course.modules.length > 0 && (
-                  <div className="dash-field">
-                    <label>Module (optional)</label>
-                    <select
-                      className="dash-select"
-                      value={materialForm.moduleId}
-                      onChange={(e) => setMaterialForm({ ...materialForm, moduleId: e.target.value })}
-                    >
-                      <option value="">General Course Material</option>
-                      {course.modules.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.title}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
                 <div className="dash-field">
                   <label>File / Resource URL *</label>
                   <input
@@ -803,117 +998,234 @@ function InstructorCourseBuilder() {
                     required
                   />
                 </div>
-                <button
-                  type="submit"
-                  className="dash-btn dash-btn-primary"
-                  disabled={savingMaterial || uploadingMaterial}
-                >
-                  <Plus size={15} /> {savingMaterial ? "Saving..." : "Add Material"}
-                </button>
+                <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                  {materialForm.id && (
+                    <button
+                      type="button"
+                      className="dash-btn dash-btn-outline"
+                      onClick={() => setMaterialForm({ id: null, name: "", fileType: "PDF", fileUrl: "", moduleId: "" })}
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
+                  <button
+                    type="submit"
+                    className="dash-btn dash-btn-primary"
+                    disabled={savingMaterial || uploadingMaterial}
+                  >
+                    <Plus size={15} /> {savingMaterial ? "Saving..." : materialForm.id ? "Update Material" : "Add Material"}
+                  </button>
+                </div>
               </form>
             </div>
           </div>
-        )
       )}
 
       {/* QUIZZES TAB */}
       {activeTab === "quizzes" && (
-        !isApproved ? (
-          renderLockedContentNotice("Quizzes")
-        ) : (
-          <div className="dash-card">
-            <div className="dash-card-header">
-              <div>
-                <h3>Course Quizzes</h3>
-                <p>Assess learner knowledge with timed quizzes and MCQ questions</p>
-              </div>
-              <div style={{ display: "flex", gap: 8 }}>
-                <Link to="/instructor/quizzes" className="dash-btn dash-btn-outline dash-btn-sm">
-                  Open Quiz Studio
-                </Link>
-                <button
-                  type="button"
-                  className="dash-btn dash-btn-primary dash-btn-sm"
-                  onClick={() => setQuizModal({ ...quizModal, open: true })}
-                >
-                  <Plus size={14} /> New Quiz
-                </button>
-              </div>
+        <div className="dash-card">
+          <div className="dash-card-header">
+            <div>
+              <h3>Course Quizzes</h3>
+              <p>Create quizzes with MCQ, True/False, and Descriptive questions with marks</p>
             </div>
-            {!(course.quizzes || []).length ? (
-              <EmptyState
-                icon={HelpCircle}
-                title="No quizzes for this course yet"
-                description="Create a quiz here and add questions in Quiz Management."
-              />
-            ) : (
-              course.quizzes.map((q) => (
-                <div className="inst-lesson-row" key={q.id}>
-                  <div>
-                    <strong style={{ color: "#1D356D" }}>{q.title}</strong>
-                    <small style={{ display: "block", color: "#748096" }}>
-                      {q.questionCount} questions · {q.totalMarks} marks · {q.durationMinutes} min · Pass{" "}
-                      {q.passingPercent}% · {q.attemptCount} attempts
-                    </small>
-                  </div>
-                  <Link to="/instructor/quizzes" className="dash-btn dash-btn-outline dash-btn-sm">
-                    Manage Questions
-                  </Link>
-                </div>
-              ))
-            )}
+            <div style={{ display: "flex", gap: 8 }}>
+              <Link to="/instructor/quizzes" className="dash-btn dash-btn-outline dash-btn-sm">
+                Open Quiz Studio
+              </Link>
+              <button
+                type="button"
+                className="dash-btn dash-btn-primary dash-btn-sm"
+                onClick={() =>
+                  setQuizModal({
+                    open: true,
+                    id: null,
+                    moduleId: "",
+                    title: "",
+                    description: "",
+                    durationMinutes: "15",
+                    passingPercent: "60",
+                    questions: [
+                      { question: "", type: "MCQ", options: ["", "", "", ""], correctAnswer: "", marks: 1 },
+                    ],
+                  })
+                }
+              >
+                <Plus size={14} /> New Quiz
+              </button>
+            </div>
           </div>
-        )
+          {!(course.quizzes || []).length ? (
+            <EmptyState
+              icon={HelpCircle}
+              title="No quizzes for this course yet"
+              description="Create a quiz with questions, options, correct answers, and marks before submitting."
+            />
+          ) : (
+            course.quizzes.map((q) => (
+              <div className="inst-lesson-row" key={q.id}>
+                <div>
+                  <strong style={{ color: "#1D356D" }}>{q.title}</strong>
+                  <small style={{ display: "block", color: "#748096" }}>
+                    {modTitle(q.moduleId)} · {q.questionCount} questions · {q.totalMarks} marks · {q.durationMinutes} min · Pass{" "}
+                    {q.passingPercent}% · {q.attemptCount} attempts
+                  </small>
+                </div>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                  <button
+                    type="button"
+                    className="dash-btn dash-btn-outline dash-btn-sm"
+                    onClick={() =>
+                      setPreviewItem({
+                        name: q.title,
+                        subtitle: `${modTitle(q.moduleId)} · ${q.questionCount} questions · ${q.totalMarks} marks`,
+                        kind: "quiz",
+                        description: q.description || "",
+                        questions: q.questions || [],
+                      })
+                    }
+                  >
+                    <Eye size={13} /> Preview
+                  </button>
+                  <button
+                    type="button"
+                    className="dash-icon-btn"
+                    onClick={() =>
+                      setQuizModal({
+                        open: true,
+                        id: q.id,
+                        moduleId: q.moduleId || "",
+                        title: q.title || "",
+                        description: q.description || "",
+                        durationMinutes: String(q.durationMinutes ?? 15),
+                        passingPercent: String(q.passingPercent ?? 60),
+                        questions: (q.questions || []).map((qq) => ({
+                          question: qq.question || "",
+                          type: qq.type || "MCQ",
+                          options: Array.isArray(qq.options) && qq.options.length ? [...qq.options] : ["", "", "", ""],
+                          correctAnswer: qq.correctAnswer || "",
+                          marks: qq.marks ?? 1,
+                        })),
+                      })
+                    }
+                    title="Edit Quiz"
+                  >
+                    <Edit3 size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    className="dash-icon-btn danger"
+                    onClick={() => handleDeleteQuiz(q.id, q.title)}
+                    title="Delete Quiz"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
       )}
 
       {/* ASSIGNMENTS TAB */}
       {activeTab === "assignments" && (
-        !isApproved ? (
-          renderLockedContentNotice("Assignments")
-        ) : (
-          <div className="dash-card">
-            <div className="dash-card-header">
-              <div>
-                <h3>Course Assignments</h3>
-                <p>Practical tasks, project briefs, and graded submissions</p>
-              </div>
-              <div style={{ display: "flex", gap: 8 }}>
-                <Link to="/instructor/assignments" className="dash-btn dash-btn-outline dash-btn-sm">
-                  Grade Submissions
-                </Link>
-                <button
-                  type="button"
-                  className="dash-btn dash-btn-primary dash-btn-sm"
-                  onClick={() => setAssignModal({ ...assignModal, open: true })}
-                >
-                  <Plus size={14} /> New Assignment
-                </button>
-              </div>
+        <div className="dash-card">
+          <div className="dash-card-header">
+            <div>
+              <h3>Course Assessments &amp; Assignments</h3>
+              <p>Add instructions, question prompts, marks, and optional PDF/DOC briefs</p>
             </div>
-            {!(course.assignments || []).length ? (
-              <EmptyState
-                icon={ClipboardList}
-                title="No assignments yet"
-                description="Create assignments so enrolled learners can submit projects and work."
-              />
-            ) : (
-              course.assignments.map((a) => (
-                <div className="inst-lesson-row" key={a.id}>
-                  <div>
-                    <strong style={{ color: "#1D356D" }}>{a.title}</strong>
-                    <small style={{ display: "block", color: "#748096" }}>
-                      Max {a.maxMarks} marks · {a.submissionCount} submissions
-                      {a.dueDate ? ` · Due ${formatDate(a.dueDate)}` : ""}
-                    </small>
-                  </div>
-                  <Link to="/instructor/assignments" className="dash-btn dash-btn-outline dash-btn-sm">
-                    View &amp; Grade
-                  </Link>
-                </div>
-              ))
-            )}
+            <div style={{ display: "flex", gap: 8 }}>
+              <Link to="/instructor/assignments" className="dash-btn dash-btn-outline dash-btn-sm">
+                Grade Submissions
+              </Link>
+              <button
+                type="button"
+                className="dash-btn dash-btn-primary dash-btn-sm"
+                onClick={() =>
+                  setAssignModal({
+                    open: true,
+                    id: null,
+                    moduleId: "",
+                    title: "",
+                    description: "",
+                    maxMarks: "100",
+                    dueDate: "",
+                    attachmentUrl: "",
+                    questions: [{ question: "", instructions: "", marks: 10 }],
+                  })
+                }
+              >
+                <Plus size={14} /> New Assessment
+              </button>
+            </div>
           </div>
-        )
+          {!(course.assignments || []).length ? (
+            <EmptyState
+              icon={ClipboardList}
+              title="No assessments or assignments yet"
+              description="Create assessments with instructions, structured questions, and downloadable briefs."
+            />
+          ) : (
+            course.assignments.map((a) => (
+              <div className="inst-lesson-row" key={a.id}>
+                <div>
+                  <strong style={{ color: "#1D356D" }}>{a.title}</strong>
+                  <small style={{ display: "block", color: "#748096" }}>
+                    {modTitle(a.moduleId)} · Max {a.maxMarks} marks · {(a.questions || []).length} questions · {a.submissionCount} submissions
+                    {a.dueDate ? ` · Due ${formatDate(a.dueDate)}` : ""}
+                  </small>
+                </div>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                  <button
+                    type="button"
+                    className="dash-btn dash-btn-outline dash-btn-sm"
+                    onClick={() =>
+                      setPreviewItem({
+                        name: a.title,
+                        subtitle: `${modTitle(a.moduleId)} · Max ${a.maxMarks} marks`,
+                        kind: "assessment",
+                        description: a.description || "",
+                        questions: a.questions || [],
+                        fileUrl: a.attachmentUrl || "",
+                      })
+                    }
+                  >
+                    <Eye size={13} /> Preview
+                  </button>
+                  <button
+                    type="button"
+                    className="dash-icon-btn"
+                    onClick={() =>
+                      setAssignModal({
+                        open: true,
+                        id: a.id,
+                        moduleId: a.moduleId || "",
+                        title: a.title || "",
+                        description: a.description || "",
+                        maxMarks: String(a.maxMarks ?? 100),
+                        dueDate: a.dueDate ? String(a.dueDate).slice(0, 10) : "",
+                        attachmentUrl: a.attachmentUrl || "",
+                        questions: Array.isArray(a.questions) ? a.questions : [],
+                      })
+                    }
+                    title="Edit Assessment"
+                  >
+                    <Edit3 size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    className="dash-icon-btn danger"
+                    onClick={() => handleDeleteAssignment(a.id, a.title)}
+                    title="Delete Assessment"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
       )}
 
       {/* DETAILS TAB */}
@@ -1000,12 +1312,43 @@ function InstructorCourseBuilder() {
                 />
               </div>
               <div className="dash-field full">
-                <label>Cover Image URL</label>
-                <input
-                  className="dash-input"
-                  value={detailsForm.thumbnailUrl}
-                  onChange={(e) => setDetailsForm({ ...detailsForm, thumbnailUrl: e.target.value })}
-                />
+                <label>Course Cover Image URL or Upload</label>
+                <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                  <input
+                    className="dash-input"
+                    style={{ flex: 1, minWidth: 200 }}
+                    value={detailsForm.thumbnailUrl}
+                    onChange={(e) => setDetailsForm({ ...detailsForm, thumbnailUrl: e.target.value })}
+                  />
+                  <label className="dash-btn dash-btn-outline dash-btn-sm" style={{ cursor: "pointer", margin: 0 }}>
+                    <Upload size={13} /> {uploadingCover ? "Uploading..." : "Upload Cover"}
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      style={{ display: "none" }}
+                      disabled={uploadingCover}
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        if (!file) return;
+                        setUploadingCover(true);
+                        setUploadProgress({ label: `Uploading ${file.name}...`, percent: 0 });
+                        try {
+                          const uploaded = await instructorApi.uploadCourseFile(file, "image", courseId, (pct) => {
+                            setUploadProgress({ label: `Uploading ${file.name}...`, percent: pct });
+                          });
+                          setDetailsForm((prev) => ({ ...prev, thumbnailUrl: uploaded.fileUrl || "" }));
+                          showToast("Cover image uploaded.");
+                        } catch (err) {
+                          alert(err.response?.data?.message || "Failed to upload cover.");
+                        } finally {
+                          setUploadingCover(false);
+                          setUploadProgress(null);
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
               </div>
               <div className="dash-field full">
                 <label>Learning Objectives (one per line)</label>
@@ -1119,14 +1462,14 @@ function InstructorCourseBuilder() {
         </div>
       )}
 
-      {/* ADD MODULE MODAL */}
+      {/* ADD/EDIT MODULE MODAL */}
       <Modal
         open={moduleModal.open}
-        onClose={() => setModuleModal({ open: false, title: "", description: "" })}
-        title="Add Curriculum Module"
-        subtitle="Group related lessons together in a section."
+        onClose={() => setModuleModal({ open: false, id: null, title: "", description: "" })}
+        title={moduleModal.id ? "Edit Curriculum Module" : "Add Curriculum Module"}
+        subtitle="Group related lessons, files, assessments, and quizzes together."
       >
-        <form onSubmit={handleAddModule}>
+        <form onSubmit={handleSaveModule}>
           <div className="dash-field">
             <label>Module Title *</label>
             <input
@@ -1150,26 +1493,26 @@ function InstructorCourseBuilder() {
             <button
               type="button"
               className="dash-btn dash-btn-outline"
-              onClick={() => setModuleModal({ open: false, title: "", description: "" })}
+              onClick={() => setModuleModal({ open: false, id: null, title: "", description: "" })}
             >
               Cancel
             </button>
             <button type="submit" className="dash-btn dash-btn-primary">
-              Add Module
+              {moduleModal.id ? "Save Module" : "Add Module"}
             </button>
           </div>
         </form>
       </Modal>
 
-      {/* ADD LESSON MODAL */}
+      {/* ADD/EDIT LESSON MODAL */}
       <Modal
         open={lessonModal.open}
         onClose={() => setLessonModal({ ...lessonModal, open: false })}
-        title="Add Lesson"
-        subtitle="Add a video lecture, article, or resource item."
-        width={600}
+        title={lessonModal.id ? "Edit Lesson" : "Add Lesson"}
+        subtitle="Add or update a video lecture, article, or resource item."
+        width={620}
       >
-        <form onSubmit={handleAddLesson}>
+        <form onSubmit={handleSaveLesson}>
           <div className="dash-form-grid">
             <div className="dash-field full">
               <label>Lesson Title *</label>
@@ -1287,30 +1630,46 @@ function InstructorCourseBuilder() {
               Cancel
             </button>
             <button type="submit" className="dash-btn dash-btn-primary" disabled={uploadingLessonFile}>
-              Add Lesson
+              {lessonModal.id ? "Save Lesson" : "Add Lesson"}
             </button>
           </div>
         </form>
       </Modal>
 
-      {/* QUICK CREATE ASSIGNMENT MODAL */}
+      {/* CREATE/EDIT ASSESSMENT MODAL */}
       <Modal
         open={assignModal.open}
         onClose={() => setAssignModal({ ...assignModal, open: false })}
-        title="Create Course Assignment"
+        title={assignModal.id ? "Edit Course Assessment" : "Create Course Assessment"}
+        width={720}
       >
-        <form onSubmit={handleCreateQuickAssignment}>
-          <div className="dash-field">
-            <label>Assignment Title *</label>
-            <input
-              className="dash-input"
-              value={assignModal.title}
-              onChange={(e) => setAssignModal({ ...assignModal, title: e.target.value })}
-              required
-            />
+        <form onSubmit={handleSaveAssignment}>
+          <div className="dash-form-grid">
+            <div className="dash-field">
+              <label>Module (optional)</label>
+              <select
+                className="dash-select"
+                value={assignModal.moduleId || ""}
+                onChange={(e) => setAssignModal({ ...assignModal, moduleId: e.target.value })}
+              >
+                <option value="">General Course Assessment</option>
+                {course.modules.map((m) => (
+                  <option key={m.id} value={m.id}>{m.title}</option>
+                ))}
+              </select>
+            </div>
+            <div className="dash-field">
+              <label>Assessment Title *</label>
+              <input
+                className="dash-input"
+                value={assignModal.title}
+                onChange={(e) => setAssignModal({ ...assignModal, title: e.target.value })}
+                required
+              />
+            </div>
           </div>
           <div className="dash-field">
-            <label>Instructions *</label>
+            <label>Overall Instructions *</label>
             <textarea
               className="dash-textarea"
               value={assignModal.description}
@@ -1340,12 +1699,12 @@ function InstructorCourseBuilder() {
             </div>
           </div>
           <div className="dash-field">
-            <label>Brief Attachment (optional)</label>
+            <label>Brief Attachment (PDF / DOC / DOCX, optional)</label>
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
               <input
                 className="dash-input"
                 style={{ flex: 1, minWidth: 180 }}
-                placeholder="Attachment URL or upload PDF/Doc"
+                placeholder="Attachment URL or upload PDF/DOC/DOCX"
                 value={assignModal.attachmentUrl}
                 onChange={(e) => setAssignModal({ ...assignModal, attachmentUrl: e.target.value })}
               />
@@ -1359,13 +1718,17 @@ function InstructorCourseBuilder() {
                     const file = e.target.files?.[0];
                     if (!file) return;
                     setUploadingAssignFile(true);
+                    setUploadProgress({ label: `Uploading ${file.name}...`, percent: 0 });
                     try {
-                      const uploaded = await instructorApi.uploadCourseFile(file, "document", courseId);
+                      const uploaded = await instructorApi.uploadCourseFile(file, "document", courseId, (pct) => {
+                        setUploadProgress({ label: `Uploading ${file.name}...`, percent: pct });
+                      });
                       setAssignModal((prev) => ({ ...prev, attachmentUrl: uploaded.fileUrl || "" }));
                     } catch (err) {
                       alert(err.response?.data?.message || "Failed to upload brief.");
                     } finally {
                       setUploadingAssignFile(false);
+                      setUploadProgress(null);
                       e.target.value = "";
                     }
                   }}
@@ -1373,6 +1736,81 @@ function InstructorCourseBuilder() {
               </label>
             </div>
           </div>
+
+          <div className="inst-subbuilder">
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+              <h4 style={{ margin: 0 }}>Assessment Questions ({(assignModal.questions || []).length})</h4>
+              <button
+                type="button"
+                className="dash-btn dash-btn-outline dash-btn-sm"
+                onClick={() =>
+                  setAssignModal((prev) => ({
+                    ...prev,
+                    questions: [...(prev.questions || []), { question: "", instructions: "", marks: 10 }],
+                  }))
+                }
+              >
+                <Plus size={13} /> Add Question
+              </button>
+            </div>
+            {(assignModal.questions || []).map((aq, idx) => (
+              <div key={idx} className="inst-lesson-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 6 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <strong>Question {idx + 1}</strong>
+                  <button
+                    type="button"
+                    className="dash-icon-btn danger"
+                    onClick={() =>
+                      setAssignModal((prev) => ({
+                        ...prev,
+                        questions: prev.questions.filter((_, j) => j !== idx),
+                      }))
+                    }
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
+                <input
+                  className="dash-input"
+                  placeholder="Question prompt..."
+                  value={aq.question || ""}
+                  onChange={(e) =>
+                    setAssignModal((prev) => ({
+                      ...prev,
+                      questions: prev.questions.map((item, j) => (j === idx ? { ...item, question: e.target.value } : item)),
+                    }))
+                  }
+                />
+                <div className="dash-form-grid">
+                  <input
+                    className="dash-input"
+                    placeholder="Specific instructions (optional)"
+                    value={aq.instructions || ""}
+                    onChange={(e) =>
+                      setAssignModal((prev) => ({
+                        ...prev,
+                        questions: prev.questions.map((item, j) => (j === idx ? { ...item, instructions: e.target.value } : item)),
+                      }))
+                    }
+                  />
+                  <input
+                    type="number"
+                    min="1"
+                    className="dash-input"
+                    placeholder="Marks"
+                    value={aq.marks ?? 10}
+                    onChange={(e) =>
+                      setAssignModal((prev) => ({
+                        ...prev,
+                        questions: prev.questions.map((item, j) => (j === idx ? { ...item, marks: e.target.value } : item)),
+                      }))
+                    }
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+
           <div className="dash-modal-actions">
             <button
               type="button"
@@ -1382,27 +1820,43 @@ function InstructorCourseBuilder() {
               Cancel
             </button>
             <button type="submit" className="dash-btn dash-btn-primary" disabled={uploadingAssignFile}>
-              Create Assignment
+              {assignModal.id ? "Save Assessment" : "Create Assessment"}
             </button>
           </div>
         </form>
       </Modal>
 
-      {/* QUICK CREATE QUIZ MODAL */}
+      {/* CREATE/EDIT QUIZ MODAL */}
       <Modal
         open={quizModal.open}
         onClose={() => setQuizModal({ ...quizModal, open: false })}
-        title="Create Course Quiz"
+        title={quizModal.id ? "Edit Course Quiz" : "Create Course Quiz"}
+        width={760}
       >
-        <form onSubmit={handleCreateQuickQuiz}>
-          <div className="dash-field">
-            <label>Quiz Title *</label>
-            <input
-              className="dash-input"
-              value={quizModal.title}
-              onChange={(e) => setQuizModal({ ...quizModal, title: e.target.value })}
-              required
-            />
+        <form onSubmit={handleSaveQuiz}>
+          <div className="dash-form-grid">
+            <div className="dash-field">
+              <label>Module (optional)</label>
+              <select
+                className="dash-select"
+                value={quizModal.moduleId || ""}
+                onChange={(e) => setQuizModal({ ...quizModal, moduleId: e.target.value })}
+              >
+                <option value="">General Course Quiz</option>
+                {course.modules.map((m) => (
+                  <option key={m.id} value={m.id}>{m.title}</option>
+                ))}
+              </select>
+            </div>
+            <div className="dash-field">
+              <label>Quiz Title *</label>
+              <input
+                className="dash-input"
+                value={quizModal.title}
+                onChange={(e) => setQuizModal({ ...quizModal, title: e.target.value })}
+                required
+              />
+            </div>
           </div>
           <div className="dash-field">
             <label>Description</label>
@@ -1435,6 +1889,168 @@ function InstructorCourseBuilder() {
               />
             </div>
           </div>
+
+          <div className="inst-subbuilder">
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+              <h4 style={{ margin: 0 }}>Quiz Questions ({(quizModal.questions || []).length})</h4>
+              <button
+                type="button"
+                className="dash-btn dash-btn-outline dash-btn-sm"
+                onClick={() =>
+                  setQuizModal((prev) => ({
+                    ...prev,
+                    questions: [
+                      ...(prev.questions || []),
+                      { question: "", type: "MCQ", options: ["", "", "", ""], correctAnswer: "", marks: 1 },
+                    ],
+                  }))
+                }
+              >
+                <Plus size={13} /> Add Question
+              </button>
+            </div>
+
+            {(quizModal.questions || []).map((qq, idx) => (
+              <div key={idx} className="inst-lesson-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                  <strong>Q{idx + 1}</strong>
+                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                    <select
+                      className="dash-select"
+                      value={qq.type || "MCQ"}
+                      onChange={(e) =>
+                        setQuizModal((prev) => ({
+                          ...prev,
+                          questions: prev.questions.map((item, j) =>
+                            j === idx
+                              ? {
+                                  ...item,
+                                  type: e.target.value,
+                                  options: e.target.value === "MCQ" ? ["", "", "", ""] : [],
+                                  correctAnswer: e.target.value === "TRUE_FALSE" ? "True" : "",
+                                }
+                              : item
+                          ),
+                        }))
+                      }
+                    >
+                      <option value="MCQ">Multiple Choice</option>
+                      <option value="TRUE_FALSE">True / False</option>
+                      <option value="DESCRIPTIVE">Descriptive</option>
+                    </select>
+                    <input
+                      type="number"
+                      min="1"
+                      style={{ width: 82 }}
+                      className="dash-input"
+                      title="Marks"
+                      value={qq.marks ?? 1}
+                      onChange={(e) =>
+                        setQuizModal((prev) => ({
+                          ...prev,
+                          questions: prev.questions.map((item, j) => (j === idx ? { ...item, marks: e.target.value } : item)),
+                        }))
+                      }
+                    />
+                    <button
+                      type="button"
+                      className="dash-icon-btn danger"
+                      onClick={() =>
+                        setQuizModal((prev) => ({
+                          ...prev,
+                          questions: prev.questions.filter((_, j) => j !== idx),
+                        }))
+                      }
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
+                </div>
+                <input
+                  className="dash-input"
+                  placeholder="Enter question text..."
+                  value={qq.question || ""}
+                  onChange={(e) =>
+                    setQuizModal((prev) => ({
+                      ...prev,
+                      questions: prev.questions.map((item, j) => (j === idx ? { ...item, question: e.target.value } : item)),
+                    }))
+                  }
+                />
+                {qq.type === "MCQ" && (
+                  <>
+                    <div className="dash-form-grid">
+                      {(qq.options || ["", "", "", ""]).map((opt, oi) => (
+                        <input
+                          key={oi}
+                          className="dash-input"
+                          placeholder={`Option ${String.fromCharCode(65 + oi)}`}
+                          value={opt}
+                          onChange={(e) =>
+                            setQuizModal((prev) => ({
+                              ...prev,
+                              questions: prev.questions.map((item, j) =>
+                                j === idx
+                                  ? { ...item, options: item.options.map((o, k) => (k === oi ? e.target.value : o)) }
+                                  : item
+                              ),
+                            }))
+                          }
+                        />
+                      ))}
+                    </div>
+                    <select
+                      className="dash-select"
+                      value={qq.correctAnswer || ""}
+                      onChange={(e) =>
+                        setQuizModal((prev) => ({
+                          ...prev,
+                          questions: prev.questions.map((item, j) => (j === idx ? { ...item, correctAnswer: e.target.value } : item)),
+                        }))
+                      }
+                    >
+                      <option value="">Select correct answer</option>
+                      {(qq.options || [])
+                        .map((o) => String(o).trim())
+                        .filter(Boolean)
+                        .map((o, oi) => (
+                          <option key={`${o}-${oi}`} value={o}>{o}</option>
+                        ))}
+                    </select>
+                  </>
+                )}
+                {qq.type === "TRUE_FALSE" && (
+                  <select
+                    className="dash-select"
+                    value={qq.correctAnswer || "True"}
+                    onChange={(e) =>
+                      setQuizModal((prev) => ({
+                        ...prev,
+                        questions: prev.questions.map((item, j) => (j === idx ? { ...item, correctAnswer: e.target.value } : item)),
+                      }))
+                    }
+                  >
+                    <option value="True">True</option>
+                    <option value="False">False</option>
+                  </select>
+                )}
+                {qq.type === "DESCRIPTIVE" && (
+                  <input
+                    className="dash-input"
+                    placeholder="Reference answer / grading key (optional)"
+                    value={qq.correctAnswer || ""}
+                    onChange={(e) =>
+                      setQuizModal((prev) => ({
+                        ...prev,
+                        questions: prev.questions.map((item, j) => (j === idx ? { ...item, correctAnswer: e.target.value } : item)),
+                      }))
+                    }
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+
           <div className="dash-modal-actions">
             <button
               type="button"
@@ -1444,10 +2060,26 @@ function InstructorCourseBuilder() {
               Cancel
             </button>
             <button type="submit" className="dash-btn dash-btn-primary">
-              Create Quiz
+              {quizModal.id ? "Save Quiz" : "Create Quiz"}
             </button>
           </div>
         </form>
+      </Modal>
+
+      {/* RESOURCE PREVIEW MODAL */}
+      <Modal
+        open={Boolean(previewItem)}
+        onClose={() => setPreviewItem(null)}
+        title={previewItem?.name || "Resource Preview"}
+        subtitle={previewItem?.subtitle || ""}
+        width={820}
+      >
+        <CourseResourcePreview item={previewItem} theme="instructor" />
+        <div className="dash-modal-actions" style={{ marginTop: 14 }}>
+          <button type="button" className="dash-btn dash-btn-primary" onClick={() => setPreviewItem(null)}>
+            Close Preview
+          </button>
+        </div>
       </Modal>
     </div>
   );

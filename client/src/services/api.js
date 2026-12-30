@@ -11,6 +11,18 @@ export const API_BASE_URL = rawApiUrl
     : `${rawApiUrl}/api`
   : "/api";
 
+export const API_ORIGIN = API_BASE_URL.replace(/\/api$/, "");
+
+export function resolveAssetUrl(url) {
+  const clean = String(url || "").trim();
+  if (!clean) return "";
+  if (/^(https?:|data:|blob:)/i.test(clean)) return clean;
+  if (clean.startsWith("/api/") && API_ORIGIN) {
+    return `${API_ORIGIN}${clean}`;
+  }
+  return clean;
+}
+
 const api = axios.create({
   baseURL: API_BASE_URL,
   timeout: 20000,
@@ -29,7 +41,11 @@ api.interceptors.request.use((config) => {
   // Let the browser/Axios set the multipart boundary for file uploads.
   if (config.data instanceof FormData) {
     delete config.headers["Content-Type"];
-  } else if (config.data !== undefined) {
+  } else if (config.data instanceof Blob) {
+    if (!config.headers["Content-Type"]) {
+      config.headers["Content-Type"] = config.data.type || "application/octet-stream";
+    }
+  } else if (config.data !== undefined && !config.headers["Content-Type"]) {
     config.headers["Content-Type"] = "application/json";
   }
 

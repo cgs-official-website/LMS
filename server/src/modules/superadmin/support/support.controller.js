@@ -32,7 +32,7 @@ export async function getReportDetailsController(req, res, next) {
 export async function replyToReportController(req, res, next) {
   try {
     const data = await supportService.replyToReport(req.params.id, req.user.id, req.body || {});
-    return sendSuccess(res, { success: true, message: "Response sent to Institution Admin.", data }, 201);
+    return sendSuccess(res, { success: true, message: "Response sent successfully.", data }, 201);
   } catch (error) {
     return next(error);
   }
