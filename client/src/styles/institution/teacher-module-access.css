@@ -1,0 +1,286 @@
+
+.tma-card {
+  margin: 24px 0;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e8e6f0;
+  border-radius: 18px;
+  box-shadow: 0 5px 22px rgba(46, 16, 101, 0.05);
+}
+
+.tma-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.tma-eyebrow {
+  color: #9D2F62;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.tma-heading h2 {
+  margin: 7px 0;
+  color: #2E1065;
+  font-size: 22px;
+}
+
+.tma-heading p,
+.tma-module-info p,
+.tma-footer p {
+  color: #77758a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.tma-heading-icon,
+.tma-module-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #9D2F62;
+  background: #f7edf5;
+  border-radius: 12px;
+}
+
+.tma-heading-icon {
+  width: 52px;
+  height: 52px;
+}
+
+.tma-summary {
+  display: flex;
+  gap: 14px;
+  margin: 22px 0;
+}
+
+.tma-summary > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 17px;
+  background: #F8F7FC;
+  border-radius: 11px;
+  color: #4C1D95;
+  font-size: 13px;
+}
+
+.tma-summary strong {
+  color: #2E1065;
+  font-size: 17px;
+}
+
+.tma-actions,
+.tma-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.tma-actions {
+  padding: 15px 0;
+  border-bottom: 1px solid #eeeaf2;
+  color: #2E1065;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tma-actions > div,
+.tma-footer > div {
+  display: flex;
+  gap: 9px;
+}
+
+.tma-actions button,
+.tma-reset,
+.tma-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tma-actions button {
+  color: #4C1D95;
+  background: #F8F7FC;
+}
+
+.tma-module {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 16px 4px;
+  border-bottom: 1px solid #f0edf3;
+}
+
+.tma-module-icon {
+  width: 43px;
+  height: 43px;
+}
+
+.tma-module-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.tma-module-info strong {
+  color: #2E1065;
+  font-size: 14px;
+}
+
+.tma-module-info p {
+  margin: 4px 0;
+}
+
+.tma-module-info > span {
+  color: #9D2F62;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tma-switch {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+}
+
+.tma-switch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tma-switch-track {
+  position: relative;
+  width: 42px;
+  height: 23px;
+  border-radius: 20px;
+  background: #d8d5df;
+  transition: 0.2s;
+}
+
+.tma-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #fff;
+  transition: 0.2s;
+}
+
+.tma-switch input:checked + .tma-switch-track {
+  background: #9D2F62;
+}
+
+.tma-switch input:checked + .tma-switch-track::after {
+  transform: translateX(19px);
+}
+
+.tma-switch-status {
+  min-width: 57px;
+  color: #77758a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tma-footer {
+  margin-top: 20px;
+}
+
+.tma-footer p {
+  max-width: 520px;
+  margin: 0;
+}
+
+.tma-reset {
+  color: #4C1D95;
+  background: #F8F7FC;
+}
+
+.tma-save {
+  color: #fff;
+  background: #9D2F62;
+}
+
+.tma-save:disabled,
+.tma-reset:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.tma-message {
+  margin: 14px 0;
+  padding: 11px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.tma-message.error {
+  color: #a12b3a;
+  background: #fff0f1;
+}
+
+.tma-message.success {
+  color: #176b45;
+  background: #eaf8f0;
+}
+
+.tma-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #4C1D95;
+  padding: 18px;
+}
+
+.tma-spin {
+  animation: tma-rotate 1s linear infinite;
+}
+
+@keyframes tma-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 650px) {
+  .tma-card {
+    padding: 16px;
+  }
+
+  .tma-module {
+    flex-wrap: wrap;
+  }
+
+  .tma-switch {
+    margin-left: 58px;
+  }
+
+  .tma-footer,
+  .tma-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .tma-footer > div {
+    width: 100%;
+  }
+
+  .tma-footer button {
+    flex: 1;
+  }
+}

@@ -103,7 +103,7 @@
 .common-textarea:focus {
   border-color: var(--role-primary, var(--brand-primary));
 
-  box-shadow: 0 0 0 3px rgba(29, 53, 109, 0.08);
+  box-shadow: 0 0 0 3px rgba(46, 16, 101, 0.08);
 }
 
 
@@ -138,8 +138,8 @@
 }
 
 .badge-info {
-  background: #E7F1FB;
-  color: #3677AC;
+  background: #F8F7FC;
+  color: #5B21B6;
 }
 
 
@@ -176,7 +176,7 @@
 }
 
 .common-table tr:hover td {
-  background: #FAFBFD;
+  background: #F8F7FC;
 }
 
 

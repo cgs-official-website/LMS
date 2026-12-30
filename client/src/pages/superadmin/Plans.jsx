@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import api from "../../services/api";
 import {
-  ALL_SCOPED_MODULES,
   calculateInstructorPlanQuote,
   calculateInstitutionPlanQuote,
+  DEFAULT_INSTRUCTOR_MODULES,
+  INSTITUTION_ADMIN_MODULES,
   INSTITUTION_TYPE_RATES,
-  PANEL_MODULES,
 } from "../../data/subscriptionCatalog";
 
 const DURATIONS = ["MONTHLY", "QUARTERLY", "ANNUAL", "CUSTOM"];
@@ -37,7 +37,12 @@ function EditModal({ plan, others, onClose, onSave }) {
   const [storageLimitGb, setStorageLimitGb] = useState(String(plan.storageLimitGb ?? 50));
   const [courseLimit, setCourseLimit] = useState(String(plan.courseLimit ?? (plan.planType === "INSTRUCTOR" ? 10 : 25)));
   const [price, setPrice] = useState(plan.price !== undefined ? String(plan.price) : "");
-  const [modules, setModules] = useState(plan.modules || []);
+  const normalizeSelectedModules = (list = []) =>
+    (Array.isArray(list) ? list : [])
+      .map((m) => (String(m).includes(": ") ? String(m).split(": ").slice(1).join(": ") : String(m)))
+      .filter((m, idx, arr) => INSTITUTION_ADMIN_MODULES.includes(m) && arr.indexOf(m) === idx);
+
+  const [modules, setModules] = useState(() => normalizeSelectedModules(plan.modules));
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
@@ -49,12 +54,9 @@ function EditModal({ plan, others, onClose, onSave }) {
 
   const toggle = (m) => setModules((list) => (list.includes(m) ? list.filter((x) => x !== m) : [...list, m]));
 
-  const togglePanel = (panel) => {
-    const keys = (PANEL_MODULES[panel] || []).map((item) => `${panel}: ${item}`);
-    const allSelected = keys.every((k) => modules.includes(k));
-    setModules((prev) =>
-      allSelected ? prev.filter((k) => !keys.includes(k)) : [...new Set([...prev, ...keys])]
-    );
+  const toggleAllInstitutionModules = () => {
+    const allSelected = INSTITUTION_ADMIN_MODULES.every((m) => modules.includes(m));
+    setModules(allSelected ? [] : [...INSTITUTION_ADMIN_MODULES]);
   };
 
   const applyDurationPreset = (dur) => {
@@ -128,9 +130,7 @@ function EditModal({ plan, others, onClose, onSave }) {
         teacherLimit: Math.max(1, tLim || 1),
         storageLimitGb: stLim,
         courseLimit: cLim,
-        modules: planType === "INSTRUCTOR" && !modules.length
-          ? ["Teacher Panel: Dashboard", "Teacher Panel: Create Course", "Teacher Panel: Analytics"]
-          : modules,
+        modules: planType === "INSTRUCTOR" ? [...DEFAULT_INSTRUCTOR_MODULES] : modules,
       });
     } catch (err) {
       setErrors({ form: err.response?.data?.message || err.message || "Failed to save plan." });
@@ -148,7 +148,7 @@ function EditModal({ plan, others, onClose, onSave }) {
         <form onSubmit={submit} noValidate>
           <div className="body">
             {errors.form && (
-              <p role="alert" style={{ color: "#dc2626", marginBottom: 12, fontWeight: 600 }}>
+              <p role="alert" style={{ color: "var(--sa-err-strong)", marginBottom: 12, fontWeight: 600 }}>
                 {errors.form}
               </p>
             )}
@@ -190,7 +190,7 @@ function EditModal({ plan, others, onClose, onSave }) {
               </div>
 
               <div className="field">
-                <label htmlFor="plan-days">Duration Days *</label>
+                <label htmlFor="plan-days">Subscription Duration (Days) *</label>
                 <input id="plan-days" type="number" min="1" value={durationDays} onChange={(e) => setDurationDays(e.target.value)} />
                 {errors.durationDays && <small role="alert">{errors.durationDays}</small>}
               </div>
@@ -218,7 +218,7 @@ function EditModal({ plan, others, onClose, onSave }) {
 
               <div className="field">
                 <label htmlFor="plan-courses">
-                  {planType === "INSTRUCTOR" ? "Total Public Courses Limit *" : "Course Limit *"}
+                  {planType === "INSTRUCTOR" ? "Maximum Number of Courses *" : "Course Limit *"}
                 </label>
                 <input id="plan-courses" type="number" min="1" value={courseLimit} onChange={(e) => setCourseLimit(e.target.value)} />
                 {errors.courseLimit && <small role="alert">{errors.courseLimit}</small>}
@@ -241,39 +241,55 @@ function EditModal({ plan, others, onClose, onSave }) {
               </div>
             </div>
 
+            {planType === "INSTRUCTOR" && (
+              <fieldset className="field" style={{ marginTop: 8 }}>
+                <legend>Default Instructor Modules (Included in Every Plan)</legend>
+                <p style={{ margin: "0 0 10px", fontSize: 12.5, color: "var(--sa-muted)" }}>
+                  All {DEFAULT_INSTRUCTOR_MODULES.length} teaching modules are automatically enabled for every instructor regardless of plan tier. Only maximum courses, storage capacity, and subscription duration differ between plans.
+                </p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                  {DEFAULT_INSTRUCTOR_MODULES.map((mod) => (
+                    <span
+                      key={mod}
+                      className="sa-chip-violet"
+                      style={{
+                        fontSize: 12,
+                        padding: "4px 10px",
+                        borderRadius: 999,
+                        fontWeight: 600,
+                      }}
+                    >
+                      {mod}
+                    </span>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+
             {planType === "INSTITUTION" && (
               <fieldset className="field" style={{ marginTop: 8 }}>
-                <legend>Available Modules &amp; Panel Access ({modules.length} selected)</legend>
+                <legend>Institution Admin Modules ({modules.length}/{INSTITUTION_ADMIN_MODULES.length} selected)</legend>
                 <div className="sa-panel-groups">
-                  {Object.entries(PANEL_MODULES).map(([panelName, items]) => {
-                    const keys = items.map((item) => `${panelName}: ${item}`);
-                    const selectedCount = keys.filter((k) => modules.includes(k)).length;
-                    return (
-                      <div key={panelName} className="sa-panel-group">
-                        <div className="sa-panel-group-head">
-                          <strong>{panelName} ({selectedCount}/{keys.length})</strong>
-                          <button type="button" onClick={() => togglePanel(panelName)}>
-                            {selectedCount === keys.length ? "Clear All" : "Select All"}
-                          </button>
-                        </div>
-                        <div className="mods">
-                          {items.map((item) => {
-                            const scopedKey = `${panelName}: ${item}`;
-                            return (
-                              <label key={scopedKey}>
-                                <input
-                                  type="checkbox"
-                                  checked={modules.includes(scopedKey) || modules.includes(item)}
-                                  onChange={() => toggle(scopedKey)}
-                                />
-                                {item}
-                              </label>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })}
+                  <div className="sa-panel-group">
+                    <div className="sa-panel-group-head">
+                      <strong>Institution Admin Modules ({modules.length}/{INSTITUTION_ADMIN_MODULES.length})</strong>
+                      <button type="button" onClick={toggleAllInstitutionModules}>
+                        {modules.length === INSTITUTION_ADMIN_MODULES.length ? "Clear All" : "Select All"}
+                      </button>
+                    </div>
+                    <div className="mods">
+                      {INSTITUTION_ADMIN_MODULES.map((mod) => (
+                        <label key={mod}>
+                          <input
+                            type="checkbox"
+                            checked={modules.includes(mod)}
+                            onChange={() => toggle(mod)}
+                          />
+                          {mod}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
                 </div>
                 {errors.modules && <small role="alert">{errors.modules}</small>}
               </fieldset>
@@ -364,19 +380,19 @@ export default function Plans() {
           <h1>Subscription Plans</h1>
           <p>Configure Institution &amp; Instructor plans, pricing, storage, course/student limits, and panel module access.</p>
         </div>
-        <button className="primary" onClick={() => setEditing({ modules: ALL_SCOPED_MODULES.slice(0, 12) })}>
+        <button className="primary" onClick={() => setEditing({ modules: [...INSTITUTION_ADMIN_MODULES] })}>
           + Create Plan
         </button>
       </div>
 
       {error && (
-        <div className="card" role="alert" style={{ color: "#b91c1c", background: "#fef2f2" }}>
+        <div className="card sa-alert-err" role="alert">
           {error}
         </div>
       )}
 
       {loading && !plans.length ? (
-        <p style={{ color: "#64748b" }}>Loading subscription plans...</p>
+        <p style={{ color: "var(--sa-muted)" }}>Loading subscription plans...</p>
       ) : (
         <div className="cards">
           {plans.map((p) => {
@@ -390,9 +406,9 @@ export default function Plans() {
                 <div className="row1">
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                     <span className={`badge ${status}`}>{status}</span>
-                    <span className="badge" style={{ background: "#f3eefc", color: "#5b21b6" }}>{p.planType || "INSTITUTION"}</span>
+                    <span className="badge sa-chip-violet">{p.planType || "INSTITUTION"}</span>
                     {p.institutionType && (
-                      <span className="badge" style={{ background: "#eef2ff", color: "#3730a3" }}>{p.institutionType}</span>
+                      <span className="badge sa-chip-info">{p.institutionType}</span>
                     )}
                   </div>
                   <div>
@@ -408,22 +424,17 @@ export default function Plans() {
                 {p.description && <p style={{ fontSize: 13, marginBottom: 10 }}>{p.description}</p>}
                 <p style={{ fontSize: 12, marginBottom: 10 }}>
                   {p.planType === "INSTRUCTOR"
-                    ? `${p.courseLimit ?? 10} public courses · ${p.storageLimitGb ?? 25} GB storage · ${p.durationDays} days · ${subscribers} subscribers`
+                    ? `Max ${p.courseLimit ?? 10} courses · ${p.storageLimitGb ?? 25} GB storage · ${p.durationDays} days · ${subscribers} subscribers`
                     : `${p.studentLimit} students · ${p.teacherLimit} teachers · ${p.storageLimitGb ?? 50} GB · ${p.courseLimit ?? 25} courses · ${subscribers} subscribers`}
                 </p>
                 <ul>
-                  {(p.modules || []).slice(0, 8).map((m) => (
+                  {(p.planType === "INSTRUCTOR" ? DEFAULT_INSTRUCTOR_MODULES : p.modules || []).map((m) => (
                     <li key={m}>
                       <Check />
-                      {m}
+                      {String(m).includes(": ") ? String(m).split(": ").slice(1).join(": ") : m}
                     </li>
                   ))}
-                  {(p.modules || []).length > 8 && (
-                    <li style={{ color: "#64748b", fontSize: 13 }}>
-                      +{p.modules.length - 8} more enabled modules
-                    </li>
-                  )}
-                  {!(p.modules || []).length && <li>No modules selected</li>}
+                  {p.planType !== "INSTRUCTOR" && !(p.modules || []).length && <li>No modules selected</li>}
                 </ul>
                 <button className={`toggle ${p.isActive ? "off" : "on"}`} onClick={() => toggleStatus(p)}>
                   {p.isActive ? "Mark as Inactive" : "Mark as Active"}

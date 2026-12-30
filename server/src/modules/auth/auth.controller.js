@@ -87,6 +87,39 @@ export async function meController(req, res, next) {
     next(error);
   }
 }
+export async function changePasswordController(req, res, next) {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({
+        message: "Current password and new password are required.",
+      });
+    }
+
+    if (newPassword.length < 8) {
+      return res.status(400).json({
+        message: "New password must contain at least 8 characters.",
+      });
+    }
+
+    if (newPassword.length > 72) {
+      return res.status(400).json({
+        message: "New password cannot exceed 72 characters.",
+      });
+    }
+
+    const result = await authService.changePassword(
+      req.user.id,
+      currentPassword,
+      newPassword
+    );
+
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+}
 
 export async function verifyInstructorActivationController(req, res, next) {
   try {
@@ -136,6 +169,7 @@ export async function instructorVerifyPaymentController(req, res, next) {
 export async function subscriptionSummaryController(req, res, next) {
   try {
     const data = await authService.getSubscriptionSummaryForUser(req.user.id);
+    res.setHeader("Cache-Control", "no-store");
     res.json({ success: true, data });
   } catch (error) {
     next(error);

@@ -180,7 +180,31 @@ const DEFAULT_PLANS = [
   },
 ];
 
-async function main() {
+const DEFAULT_TESTIMONIALS = [
+  {
+    name: "Ananya Sharma",
+    designation: "Final Year Computer Science Student",
+    review:
+      "Unified LMS keeps live classes, recorded lectures, assignments, and exam scores organized in one workspace across laptop and mobile.",
+    rating: 5,
+  },
+  {
+    name: "Rahul Deshmukh",
+    designation: "B.Tech Engineering Learner",
+    review:
+      "Structured course modules and instant assessment feedback helped me identify weak topics well ahead of semester exams.",
+    rating: 5,
+  },
+  {
+    name: "Priya Nair",
+    designation: "Independent Data Science Learner",
+    review:
+      "Every published course shows clear syllabus modules, duration, and verified instructor credentials upfront before enrollment.",
+    rating: 5,
+  },
+];
+
+async function seedSuperAdminAndPlatform() {
   const email = (process.env.SEED_SUPERADMIN_EMAIL || "superadmin@gmail.com").trim().toLowerCase();
   const password = process.env.SEED_SUPERADMIN_PASSWORD || "12345678";
   const passwordHash = await bcrypt.hash(password, 12);
@@ -218,30 +242,6 @@ async function main() {
       create: plan,
     });
   }
-
-  const DEFAULT_TESTIMONIALS = [
-    {
-      name: "Ananya Sharma",
-      designation: "Final Year Computer Science Student",
-      review:
-        "Unified LMS keeps live classes, recorded lectures, assignments, and exam scores organized in one workspace across laptop and mobile.",
-      rating: 5,
-    },
-    {
-      name: "Rahul Deshmukh",
-      designation: "B.Tech Engineering Learner",
-      review:
-        "Structured course modules and instant assessment feedback helped me identify weak topics well ahead of semester exams.",
-      rating: 5,
-    },
-    {
-      name: "Priya Nair",
-      designation: "Independent Data Science Learner",
-      review:
-        "Every published course shows clear syllabus modules, duration, and verified instructor credentials upfront before enrollment.",
-      rating: 5,
-    },
-  ];
 
   for (const t of DEFAULT_TESTIMONIALS) {
     await prisma.testimonial.upsert({
@@ -363,6 +363,117 @@ async function seedDemoInstitutionAcademicData() {
   });
 
   console.log("Ensured Demo School academic structure and demo users exist.");
+}
+
+async function seedDemoInstitution() {
+  const passwordHash = await bcrypt.hash("password123", 10);
+
+  const institution = await prisma.institution.upsert({
+    where: { code: "DEMO" },
+    update: {},
+    create: { name: "Demo School", code: "DEMO" },
+  });
+
+  await prisma.user.upsert({
+    where: { email: "admin@demo.com" },
+    update: {},
+    create: {
+      email: "admin@demo.com",
+      firstName: "Demo",
+      lastName: "Admin",
+      name: "Demo Admin",
+      passwordHash,
+      role: "INSTITUTION_ADMIN",
+      institutionAdminProfile: {
+        create: { institutionId: institution.id },
+      },
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { email: "teacher@demo.com" },
+    update: {},
+    create: {
+      email: "teacher@demo.com",
+      firstName: "Demo",
+      lastName: "Teacher",
+      name: "Demo Teacher",
+      passwordHash,
+      role: "TEACHER",
+      teacherProfile: {
+        create: { employeeCode: "T001", institutionId: institution.id },
+      },
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { email: "student@demo.com" },
+    update: {},
+    create: {
+      email: "student@demo.com",
+      firstName: "Demo",
+      lastName: "Student",
+      name: "Demo Student",
+      passwordHash,
+      role: "STUDENT",
+      studentProfile: {
+        create: { rollNumber: "S001", institutionId: institution.id },
+      },
+    },
+  });
+
+  // Academic structure
+  const classLevel = await prisma.classLevel.upsert({
+    where: { institutionId_name: { institutionId: institution.id, name: "Grade 10" } },
+    update: {},
+    create: { name: "Grade 10", institutionId: institution.id },
+  });
+
+  const section = await prisma.section.upsert({
+    where: { classLevelId_name: { classLevelId: classLevel.id, name: "A" } },
+    update: {},
+    create: { name: "A", classLevelId: classLevel.id },
+  });
+
+  const subject = await prisma.subject.upsert({
+    where: { institutionId_code: { institutionId: institution.id, code: "MATH10" } },
+    update: {},
+    create: { name: "Mathematics", code: "MATH10", institutionId: institution.id },
+  });
+
+  const teacherProfile = await prisma.teacherProfile.findUnique({
+    where: { institutionId_employeeCode: { institutionId: institution.id, employeeCode: "T001" } },
+  });
+
+  await prisma.teacherSubject.upsert({
+    where: {
+      teacherId_subjectId_sectionId: {
+        teacherId: teacherProfile.id,
+        subjectId: subject.id,
+        sectionId: section.id,
+      },
+    },
+    update: {},
+    create: {
+      teacherId: teacherProfile.id,
+      subjectId: subject.id,
+      sectionId: section.id,
+    },
+  });
+
+  // Put the demo student into the section
+  await prisma.studentProfile.updateMany({
+    where: { institutionId: institution.id, rollNumber: "S001" },
+    data: { sectionId: section.id },
+  });
+
+  console.log("Seeded demo institution (DEMO) with admin/teacher/student. Password for demo users: password123");
+}
+
+async function main() {
+  await seedSuperAdminAndPlatform();
+  await seedDemoInstitution();
+  console.log("Seed complete.");
 }
 
 main()

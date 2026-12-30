@@ -338,7 +338,7 @@ export default function EmailTemplates() {
         </div>
       )}
       {error && (
-        <div className="et-toast" role="alert" style={{ background: "#fef2f2", borderColor: "#fecaca", color: "#b91c1c" }}>
+        <div className="et-toast sa-alert-err" role="alert">
           {error}
         </div>
       )}
@@ -446,7 +446,7 @@ export default function EmailTemplates() {
                   <tr key={l.id}>
                     <td>
                       <b>{l.recipientEmail}</b>
-                      {l.errorMessage && <small style={{ color: "#dc2626" }}>{l.errorMessage}</small>}
+                      {l.errorMessage && <small style={{ color: "var(--sa-err-strong)" }}>{l.errorMessage}</small>}
                     </td>
                     <td>{l.recipientRole || "–"}</td>
                     <td>{l.template?.name || "–"}</td>

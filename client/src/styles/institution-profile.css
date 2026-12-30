@@ -1,0 +1,512 @@
+.ip-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  color: #29243a;
+  font-family: Inter, sans-serif;
+}
+
+.ip-page * {
+  box-sizing: border-box;
+}
+
+/* HEADER */
+
+.ip-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ip-eyebrow {
+  color: #9D2F62;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.ip-heading h1 {
+  margin: 7px 0;
+  color: #2E1065;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 28px;
+}
+
+.ip-heading p {
+  margin: 0;
+  color: #858195;
+  font-size: 12px;
+}
+
+.ip-heading-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 14px;
+  background: #F8F7FC;
+  color: #9D2F62;
+}
+
+/* HERO */
+
+.ip-hero {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 25px;
+  border: 1px solid #eadfeb;
+  border-radius: 17px;
+  background: linear-gradient(110deg, #F8F7FC, #faeaf1);
+}
+
+.ip-avatar {
+  display: grid;
+  width: 83px;
+  height: 83px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 4px solid white;
+  border-radius: 22px;
+  background: #4C1D95;
+  color: white;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 34px;
+  box-shadow: 0 7px 20px #4C1D9520;
+}
+
+.ip-hero-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ip-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #ffffffb5;
+  color: #9D2F62;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.ip-hero-info h2 {
+  margin: 8px 0 4px;
+  color: #2E1065;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 23px;
+}
+
+.ip-hero-info > p {
+  margin: 0;
+  color: #777286;
+  font-size: 11px;
+}
+
+.ip-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.ip-hero-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #625b75;
+  font-size: 10px;
+}
+
+.ip-edit-btn,
+.ip-save-btn,
+.ip-cancel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ip-edit-btn,
+.ip-save-btn {
+  background: #2E1065;
+  color: white;
+}
+
+.ip-edit-btn:hover,
+.ip-save-btn:hover {
+  background: #9D2F62;
+}
+
+.ip-cancel-btn {
+  border: 1px solid #e6e0eb;
+  background: white;
+  color: #625b75;
+}
+
+/* CARDS */
+
+.ip-card {
+  padding: 23px;
+  border: 1px solid #eae5ef;
+  border-radius: 15px;
+  background: white;
+  box-shadow: 0 4px 15px #2E106508;
+}
+
+.ip-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.ip-section-icon {
+  display: grid;
+  width: 41px;
+  height: 41px;
+  place-items: center;
+  border-radius: 11px;
+  background: #F8F7FC;
+  color: #4C1D95;
+}
+
+.ip-section-icon.institution {
+  background: #fbeaf1;
+  color: #9D2F62;
+}
+
+.ip-card-heading h3 {
+  margin: 0;
+  color: #2E1065;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 17px;
+}
+
+.ip-card-heading p {
+  margin: 5px 0 0;
+  color: #9290a1;
+  font-size: 10px;
+}
+
+/* INFO GRID */
+
+.ip-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 21px 30px;
+}
+
+.ip-info-item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.ip-info-icon {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 10px;
+  background: #F8F7FC;
+  color: #9D2F62;
+}
+
+.ip-info-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.ip-info-item > div:last-child {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ip-info-item span {
+  color: #9290a1;
+  font-size: 10px;
+}
+
+.ip-info-item strong {
+  overflow-wrap: anywhere;
+  color: #413b54;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+/* INSTITUTION BANNER */
+
+.ip-institution-banner {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 23px;
+  padding: 17px;
+  border-radius: 12px;
+  background: #F8F7FC;
+}
+
+.ip-institution-logo {
+  display: grid;
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 13px;
+  background: #EDE9FE;
+  color: #4C1D95;
+}
+
+.ip-institution-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ip-institution-banner h2 {
+  margin: 0 0 7px;
+  color: #2E1065;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 18px;
+}
+
+.ip-institution-banner span {
+  color: #9D2F62;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.ip-description {
+  margin-top: 23px;
+  padding: 16px;
+  border-left: 3px solid #9D2F62;
+  border-radius: 5px;
+  background: #F8F7FC;
+}
+
+.ip-description span {
+  color: #9D2F62;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.ip-description p {
+  margin: 8px 0 0;
+  color: #625b75;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* EDIT FORM */
+
+.ip-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.ip-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ip-field label {
+  color: #625b75;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ip-field input {
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid #e5dfeb;
+  border-radius: 9px;
+  outline: none;
+  color: #413b54;
+  font-size: 12px;
+}
+
+.ip-field input:focus {
+  border-color: #9D2F62;
+  box-shadow: 0 0 0 3px #9D2F6212;
+}
+
+.ip-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 23px;
+}
+
+/* SECURITY */
+
+.ip-security-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 19px;
+  border: 1px solid #eae5ef;
+  border-radius: 14px;
+  background: white;
+}
+
+.ip-security-icon {
+  display: grid;
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 12px;
+  background: #e9f4ed;
+  color: #27815d;
+}
+
+.ip-security-card > div:nth-child(2) {
+  flex: 1;
+}
+
+.ip-security-card h3 {
+  margin: 0 0 5px;
+  color: #2E1065;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 15px;
+}
+
+.ip-security-card p {
+  margin: 0;
+  color: #858195;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.ip-security-card a {
+  padding: 10px 13px;
+  border: 1px solid #e7dce9;
+  border-radius: 8px;
+  color: #9D2F62;
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ALERTS */
+
+.ip-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 15px;
+  border-radius: 9px;
+  font-size: 11px;
+}
+
+.ip-alert button {
+  display: grid;
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ip-alert.success {
+  background: #eaf6ee;
+  color: #27815d;
+}
+
+.ip-alert.error {
+  background: #fff0f1;
+  color: #C23E73;
+}
+
+/* STATES */
+
+.ip-state {
+  display: flex;
+  min-height: 350px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #4C1D95;
+  font-size: 12px;
+}
+
+.ip-state button {
+  padding: 9px 15px;
+  border: 0;
+  border-radius: 8px;
+  background: #2E1065;
+  color: white;
+  cursor: pointer;
+}
+
+.ip-error {
+  color: #C23E73;
+}
+
+.ip-spin {
+  animation: ip-spin 1s linear infinite;
+}
+
+@keyframes ip-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+  .ip-hero {
+    flex-wrap: wrap;
+    padding: 18px;
+  }
+
+  .ip-avatar {
+    width: 65px;
+    height: 65px;
+    font-size: 27px;
+  }
+
+  .ip-hero-info h2 {
+    font-size: 19px;
+  }
+
+  .ip-edit-btn {
+    width: 100%;
+  }
+
+  .ip-info-grid,
+  .ip-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ip-card {
+    padding: 17px;
+  }
+
+  .ip-security-card {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .ip-security-card a {
+    margin-left: 59px;
+  }
+}

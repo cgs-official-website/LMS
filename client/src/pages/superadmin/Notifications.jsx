@@ -41,8 +41,10 @@ export default function Notifications() {
     notifications,
     unreadCount,
     total,
+    summaryCounts,
     loading,
     error,
+    clearError,
     streamConnected,
     fetchNotifications,
     markAsRead,
@@ -55,10 +57,34 @@ export default function Notifications() {
   const [search, setSearch] = useState("");
   const [busyId, setBusyId] = useState("");
   const [busyAll, setBusyAll] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [actionError, setActionError] = useState("");
 
   useEffect(() => {
+    setActionError("");
     fetchNotifications({ filter: readFilter, eventKey: eventFilter, limit: 100, page: 1 });
   }, [readFilter, eventFilter, fetchNotifications]);
+
+  const handleRefresh = async () => {
+    setActionError("");
+    clearError?.();
+    setRefreshing(true);
+    try {
+      const result = await fetchNotifications({
+        filter: readFilter,
+        eventKey: eventFilter,
+        limit: 100,
+        page: 1,
+      });
+      if (result && result.ok === false) {
+        setActionError(result.error || "Failed to refresh notifications.");
+      }
+    } catch (err) {
+      setActionError(err.response?.data?.message || err.message || "Failed to refresh notifications.");
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -79,6 +105,12 @@ export default function Notifications() {
   }, [notifications, search]);
 
   const counts = useMemo(() => {
+    if (summaryCounts && summaryCounts.totalStored >= 0) {
+      return {
+        requests: summaryCounts.requests ?? 0,
+        loginsAndSignups: summaryCounts.loginsAndSignups ?? 0,
+      };
+    }
     const requests = notifications.filter(
       (n) => n.eventKey === "INSTITUTION_REQUEST" || n.eventKey === "INSTRUCTOR_REQUEST"
     ).length;
@@ -86,13 +118,17 @@ export default function Notifications() {
       (n) => n.eventKey === "USER_REGISTERED" || n.eventKey === "USER_LOGIN"
     ).length;
     return { requests, loginsAndSignups };
-  }, [notifications]);
+  }, [summaryCounts, notifications]);
 
   const handleOpen = async (item) => {
+    setActionError("");
     if (!item.isRead) {
       setBusyId(item.id);
       try {
         await markAsRead(item.id);
+      } catch (err) {
+        setActionError(err.response?.data?.message || err.message || "Failed to mark notification as read.");
+        return;
       } finally {
         setBusyId("");
       }
@@ -104,9 +140,12 @@ export default function Notifications() {
 
   const handleMarkRead = async (item) => {
     if (item.isRead) return;
+    setActionError("");
     setBusyId(item.id);
     try {
       await markAsRead(item.id);
+    } catch (err) {
+      setActionError(err.response?.data?.message || err.message || "Failed to mark notification as read.");
     } finally {
       setBusyId("");
     }
@@ -114,22 +153,31 @@ export default function Notifications() {
 
   const handleMarkAll = async () => {
     if (unreadCount === 0) return;
+    setActionError("");
     setBusyAll(true);
     try {
       await markAllAsRead();
+    } catch (err) {
+      setActionError(err.response?.data?.message || err.message || "Failed to mark all notifications as read.");
     } finally {
       setBusyAll(false);
     }
   };
 
   const handleDelete = async (id) => {
+    setActionError("");
     setBusyId(id);
     try {
       await deleteNotification(id);
+    } catch (err) {
+      setActionError(err.response?.data?.message || err.message || "Failed to delete notification.");
     } finally {
       setBusyId("");
     }
   };
+
+  const isBusyLoading = loading || refreshing;
+  const visibleError = actionError || error;
 
   return (
     <div className="nf">
@@ -151,17 +199,18 @@ export default function Notifications() {
           <button
             type="button"
             className="nf-btn-ghost"
-            onClick={() => fetchNotifications({ filter: readFilter, eventKey: eventFilter, limit: 100, page: 1 })}
-            disabled={loading}
+            onClick={handleRefresh}
+            disabled={isBusyLoading}
+            aria-busy={isBusyLoading}
           >
-            <RefreshCw size={15} />
-            Refresh
+            <RefreshCw size={15} className={isBusyLoading ? "nf-spin" : ""} />
+            {isBusyLoading ? "Refreshing..." : "Refresh"}
           </button>
           <button
             type="button"
             className="nf-btn-primary"
             onClick={handleMarkAll}
-            disabled={unreadCount === 0 || busyAll}
+            disabled={unreadCount === 0 || busyAll || isBusyLoading}
           >
             <CheckCheck size={15} />
             {busyAll ? "Updating..." : `Mark All Read (${unreadCount})`}
@@ -188,9 +237,24 @@ export default function Notifications() {
         </div>
       </div>
 
-      {error && (
+      {visibleError && (
         <div className="nf-error" role="alert">
-          {error}
+          <span>{visibleError}</span>
+          <button
+            type="button"
+            className="nf-error-retry"
+            onClick={handleRefresh}
+            disabled={isBusyLoading}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {isBusyLoading && (
+        <div className="nf-loading-bar" role="status" aria-live="polite">
+          <RefreshCw size={14} className="nf-spin" />
+          <span>Fetching latest notifications and counts...</span>
         </div>
       )}
 

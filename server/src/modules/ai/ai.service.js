@@ -55,6 +55,37 @@ async function embed(text) {
   return values;
 }
 
+export async function indexResourceText({ documentId, text }) {
+  if (!documentId || !text?.trim()) {
+    return;
+  }
+
+  if (text.length > 200000) {
+    text = text.slice(0, 200000);
+  }
+
+  const chunks = splitIntoChunks(text);
+
+  for (let i = 0; i < chunks.length; i += 1) {
+    const embedding = await embed(chunks[i]);
+
+    await prisma.$executeRaw`
+      INSERT INTO "ResourceChunk"
+        ("id", "documentId", "chunkIndex", "content", "embedding")
+      VALUES
+        (
+          gen_random_uuid()::text,
+          ${documentId},
+          ${i},
+          ${chunks[i]},
+          ${vectorLiteral(embedding)}::vector
+        )
+    `;
+  }
+
+  return chunks.length;
+}
+
 const vectorLiteral = (values) => `[${values.join(",")}]`;
 
 export async function addResource(userId, { teachingId, title, text }) {
@@ -178,4 +209,183 @@ export async function chat({ message, history = [], file }) {
     },
   });
   return { content: response.text || "No answer was generated. Please try again." };
+}
+// STUDENT AI LEARNING ASSISTANT
+// Retrieves only learning resources assigned to the student's section.
+
+export async function studentChat(userId, { message, history = [] }) {
+  const fail = (text, status = 400) =>
+    Object.assign(new Error(text), { status });
+
+  if (!message?.trim()) {
+    throw fail("Please enter your question.");
+  }
+
+  if (message.length > 3000) {
+    throw fail("Your message must be under 3,000 characters.", 413);
+  }
+
+  // Find the authenticated student's profile.
+  const student = await prisma.studentProfile.findUnique({
+    where: { userId },
+    select: {
+      id: true,
+      sectionId: true,
+    },
+  });
+
+  if (!student) {
+    throw fail("Student profile not found.", 404);
+  }
+
+  if (!student.sectionId) {
+    throw fail("Your account is not assigned to a class section yet.", 403);
+  }
+
+  // Convert the student's question into an embedding.
+  const queryEmbedding = await embed(message.trim());
+  const queryVector = vectorLiteral(queryEmbedding);
+
+  // Retrieve only indexed resources belonging to this student's section.
+  const matches = await prisma.$queryRaw`
+    SELECT
+      rc."content",
+      d."title",
+      s."name" AS "subject",
+      1 - (
+        rc."embedding" <=> ${queryVector}::vector
+      ) AS "similarity"
+
+    FROM "ResourceChunk" rc
+
+    INNER JOIN "ResourceDocument" d
+      ON d."id" = rc."documentId"
+
+    INNER JOIN "TeacherSubject" ts
+      ON ts."id" = d."teachingId"
+
+    INNER JOIN "Subject" s
+      ON s."id" = ts."subjectId"
+
+    WHERE
+      ts."sectionId" = ${student.sectionId}
+      AND d."filePath" IS NOT NULL
+
+    ORDER BY
+      rc."embedding" <=> ${queryVector}::vector
+
+    LIMIT 6
+  `;
+
+  // Prepare retrieved learning material.
+  const context = matches
+    .map((item, index) => `
+SOURCE ${index + 1}
+Title: ${item.title}
+Subject: ${item.subject}
+
+${item.content}
+`)
+    .join("\n\n");
+
+  const hasContext = matches.length > 0;
+
+  const studentPrompt = hasContext
+    ? `
+STUDENT QUESTION:
+${message.trim()}
+
+RETRIEVED CLASS LEARNING MATERIAL:
+
+${context}
+
+INSTRUCTIONS:
+1. Answer the student's question in simple, student-friendly language.
+2. Use the retrieved class materials as your primary reference.
+3. Explain difficult concepts step by step.
+4. Give examples when useful.
+5. Do not invent information or pretend something is present in the uploaded materials when it is not.
+6. If the retrieved materials do not contain enough information, clearly mention that.
+7. Keep the answer organized with headings or bullet points when appropriate.
+`
+    : `
+STUDENT QUESTION:
+${message.trim()}
+
+No relevant indexed learning material was found in the student's assigned class resources.
+
+INSTRUCTIONS:
+1. You may explain the concept using your general educational knowledge.
+2. Clearly tell the student that the answer is not based on their uploaded class resources.
+3. Do not claim that you found information in a document.
+4. Explain the concept simply and step by step.
+`;
+
+  // Keep a limited amount of conversation history.
+  const safeHistory = Array.isArray(history)
+    ? history.slice(-8).map((item) => ({
+        role: item.sender === "user" ? "user" : "model",
+        parts: [
+          {
+            text: String(item.text ?? "").slice(0, 4000),
+          },
+        ],
+      }))
+    : [];
+
+  const response = await aiClient().models.generateContent({
+    model: GENERATION_MODEL,
+
+    contents: [
+      ...safeHistory,
+      {
+        role: "user",
+        parts: [{ text: studentPrompt }],
+      },
+    ],
+
+    config: {
+      systemInstruction: `
+You are EduAI, a friendly Student Learning Assistant in Unified LMS.
+
+Your responsibilities:
+- Explain academic concepts.
+- Help students understand their lessons.
+- Summarize learning materials.
+- Support exam preparation.
+- Generate practice questions.
+- Help students understand difficult topics.
+
+Always use clear, encouraging and age-appropriate language.
+
+Never claim to have accessed a document unless its content is supplied in the retrieved context.
+Do not reveal internal database information, embeddings, vector indexes or technical implementation details.
+`,
+      temperature: 0.4,
+      maxOutputTokens: 2500,
+    },
+  });
+
+  // Return document titles, not internal chunk or embedding information.
+  const uniqueSources = [
+    ...new Map(
+      matches.map((item) => [
+        item.title,
+        {
+          title: item.title,
+          subject: item.subject,
+        },
+      ])
+    ).values(),
+  ];
+
+  return {
+    content:
+      response.text ||
+      "I couldn't generate an answer. Please try again.",
+
+    sources: uniqueSources,
+
+    grounded: hasContext,
+  };
 }

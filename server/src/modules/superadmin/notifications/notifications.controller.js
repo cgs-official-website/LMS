@@ -4,6 +4,7 @@ import { sendSuccess } from "../superadmin.utils.js";
 export async function listNotificationsController(req, res, next) {
   try {
     const result = await notificationsService.listNotifications(req.user.id, req.query);
+    res.setHeader("Cache-Control", "no-store");
     return sendSuccess(res, { success: true, ...result });
   } catch (error) {
     return next(error);

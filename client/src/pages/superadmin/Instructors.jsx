@@ -139,7 +139,7 @@ function InstructorForm({ initial: start, allCourses, others, onClose, onSave })
                 {c.title}
               </label>
             ))}
-            {!allCourses.length && <span style={{ color: "#64748b" }}>No courses created yet.</span>}
+            {!allCourses.length && <span style={{ color: "var(--sa-muted)" }}>No courses created yet.</span>}
           </div>
         </div>
         <div className="foot">
@@ -272,14 +272,14 @@ function RequestDetailsModal({ reqItem, onClose, onApprove, onOpenReject, onDele
         </div>
 
         <h3>Brief Professional Description</h3>
-        <p style={{ color: "#334155", lineHeight: 1.6 }}>{reqItem.description}</p>
+        <p style={{ color: "var(--sa-ink-soft)", lineHeight: 1.6 }}>{reqItem.description}</p>
 
         <h3>Uploaded Resume / Certificates</h3>
         {reqItem.documentName ? (
           <div className="req-doc-box">
             <div>
               <b>{reqItem.documentName}</b>
-              <small style={{ color: "#64748b", marginTop: 2 }}>
+              <small style={{ color: "var(--sa-muted)", marginTop: 2 }}>
                 {reqItem.documentType || "Document"} · {formatBytes(reqItem.documentSize)}
               </small>
             </div>
@@ -293,7 +293,7 @@ function RequestDetailsModal({ reqItem, onClose, onApprove, onOpenReject, onDele
             </div>
           </div>
         ) : (
-          <p style={{ color: "#64748b" }}>No document uploaded.</p>
+          <p style={{ color: "var(--sa-muted)" }}>No document uploaded.</p>
         )}
 
         {docError && <small role="alert">{docError}</small>}
@@ -305,7 +305,7 @@ function RequestDetailsModal({ reqItem, onClose, onApprove, onOpenReject, onDele
             ) : isPdf ? (
               <iframe title={reqItem.documentName} src={docUrl} />
             ) : (
-              <p style={{ padding: 12, margin: 0, color: "#64748b" }}>
+              <p style={{ padding: 12, margin: 0, color: "var(--sa-muted)" }}>
                 Use the Download button to open {reqItem.documentName}.
               </p>
             )}
@@ -313,7 +313,7 @@ function RequestDetailsModal({ reqItem, onClose, onApprove, onOpenReject, onDele
         )}
 
         {reqItem.reviewNote && (
-          <div style={{ marginTop: 14, padding: 12, borderRadius: 12, background: "#fef2f2", color: "#991b1b" }}>
+          <div className="sa-alert-err" style={{ marginTop: 14, padding: 12, borderRadius: 12 }}>
             <b>Review Note:</b> {reqItem.reviewNote}
           </div>
         )}
@@ -385,7 +385,7 @@ function RejectRequestModal({ reqItem, onClose, onConfirm }) {
     <Modal label="Reject instructor request" title={`Reject Request — ${reqItem.fullName}`} onClose={onClose}>
       <form onSubmit={submit}>
         <div className="body">
-          <p style={{ marginTop: 0, color: "#475569" }}>
+          <p style={{ marginTop: 0, color: "var(--sa-ink-soft)" }}>
             Rejecting this request will update its status to <b>Rejected</b> and email <b>{reqItem.email}</b>.
           </p>
           <label htmlFor="req-reject-reason">
@@ -638,39 +638,39 @@ export default function Instructors() {
         }}
       >
         <div className="card" style={{ margin: 0, padding: "14px 16px" }}>
-          <small style={{ color: "#64748b", fontWeight: 600 }}>Public Instructors</small>
-          <div style={{ fontSize: 24, fontWeight: 800, color: "#1e1b4b", marginTop: 4 }}>
+          <small style={{ color: "var(--sa-muted)", fontWeight: 600 }}>Public Instructors</small>
+          <div style={{ fontSize: 24, fontWeight: 800, color: "var(--sa-ink)", marginTop: 4 }}>
             {totalPublicCount}
           </div>
         </div>
         <div className="card" style={{ margin: 0, padding: "14px 16px" }}>
-          <small style={{ color: "#64748b", fontWeight: 600 }}>Active Accounts</small>
-          <div style={{ fontSize: 24, fontWeight: 800, color: "#059669", marginTop: 4 }}>
+          <small style={{ color: "var(--sa-muted)", fontWeight: 600 }}>Active Accounts</small>
+          <div style={{ fontSize: 24, fontWeight: 800, color: "var(--sa-ok-text)", marginTop: 4 }}>
             {activePublicCount}
           </div>
         </div>
         <div className="card" style={{ margin: 0, padding: "14px 16px" }}>
-          <small style={{ color: "#64748b", fontWeight: 600 }}>Awaiting Password Setup</small>
-          <div style={{ fontSize: 24, fontWeight: 800, color: "#5b21b6", marginTop: 4 }}>
+          <small style={{ color: "var(--sa-muted)", fontWeight: 600 }}>Awaiting Password Setup</small>
+          <div style={{ fontSize: 24, fontWeight: 800, color: "var(--sa-violet)", marginTop: 4 }}>
             {awaitingSetupCount}
           </div>
         </div>
         <div className="card" style={{ margin: 0, padding: "14px 16px" }}>
-          <small style={{ color: "#64748b", fontWeight: 600 }}>Pending Requests</small>
-          <div style={{ fontSize: 24, fontWeight: 800, color: "#b45309", marginTop: 4 }}>
+          <small style={{ color: "var(--sa-muted)", fontWeight: 600 }}>Pending Requests</small>
+          <div style={{ fontSize: 24, fontWeight: 800, color: "var(--sa-warn-text)", marginTop: 4 }}>
             {pendingRequestsCount}
           </div>
         </div>
       </div>
 
       {toast && (
-        <div className="card" role="status" style={{ color: "#047857", background: "#ecfdf5" }}>
+        <div className="card sa-alert-ok" role="status">
           {toast}
         </div>
       )}
 
       {error && (
-        <div className="card" role="alert" style={{ color: "#b91c1c", background: "#fef2f2" }}>
+        <div className="card sa-alert-err" role="alert">
           {error}
         </div>
       )}
@@ -680,7 +680,7 @@ export default function Instructors() {
       </div>
       <div className="card">
         {loading && !requests.length ? (
-          <p style={{ color: "#64748b" }}>Loading instructor requests...</p>
+          <p style={{ color: "var(--sa-muted)" }}>Loading instructor requests...</p>
         ) : (
           <table>
             <thead>
@@ -708,15 +708,15 @@ export default function Instructors() {
                     >
                       {reqItem.fullName}
                     </button>
-                    <small style={{ color: "#64748b", marginTop: 2 }}>{reqItem.email} · {reqItem.phone}</small>
+                    <small style={{ color: "var(--sa-muted)", marginTop: 2 }}>{reqItem.email} · {reqItem.phone}</small>
                   </td>
                   <td>
                     <b>{reqItem.qualification}</b>
-                    <small style={{ color: "#64748b", marginTop: 2 }}>{reqItem.areaOfExpertise}</small>
+                    <small style={{ color: "var(--sa-muted)", marginTop: 2 }}>{reqItem.areaOfExpertise}</small>
                   </td>
                   <td>
                     <b>{reqItem.currentOrganization}</b>
-                    <small style={{ color: "#64748b", marginTop: 2 }}>{reqItem.teachingExperience} years experience</small>
+                    <small style={{ color: "var(--sa-muted)", marginTop: 2 }}>{reqItem.teachingExperience} years experience</small>
                   </td>
                   <td>
                     {reqItem.documentName ? (
@@ -787,7 +787,7 @@ export default function Instructors() {
       </div>
       <div className="card">
         {loading && !rows.length ? (
-          <p style={{ color: "#64748b" }}>Loading instructors...</p>
+          <p style={{ color: "var(--sa-muted)" }}>Loading instructors...</p>
         ) : (
           <table>
             <thead>
@@ -814,10 +814,10 @@ export default function Instructors() {
                   <td>
                     <span className={`badge ${r.status}`}>{r.status}</span>
                     {r.activationPending && (
-                      <small style={{ display: "block", color: "#5b21b6" }}>Awaiting Password Setup</small>
+                      <small style={{ display: "block", color: "var(--sa-violet)" }}>Awaiting Password Setup</small>
                     )}
                     {r.applicationStatus === "PENDING" && (
-                      <small style={{ display: "block", color: "#b45309" }}>Pending Approval</small>
+                      <small style={{ display: "block", color: "var(--sa-warn-text)" }}>Pending Approval</small>
                     )}
                   </td>
                   <td>

@@ -16,10 +16,16 @@
 
 html {
   scroll-behavior: smooth;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   background: var(--p-white);
   color: var(--p-text);
   font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -27,6 +33,11 @@ body {
 }
 
 .pub-shell {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
   font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
@@ -36,9 +47,10 @@ body {
 }
 
 .pub-container {
-  max-width: 1220px;
+  width: 100%;
+  max-width: min(1720px, 100%);
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 clamp(20px, 3vw, 56px);
 }
 
 /* ===== NAVBAR (TRANSPARENT OVER HERO -> WHITE STICKY ON SCROLL) ===== */
@@ -64,13 +76,14 @@ body {
 }
 
 .pub-nav-inner {
-  max-width: 1220px;
+  width: 100%;
+  max-width: min(1720px, 100%);
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 clamp(20px, 3vw, 56px);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: clamp(14px, 1.8vw, 28px);
 }
 
 .pub-logo {
@@ -110,13 +123,14 @@ body {
 .pub-links {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: clamp(16px, 1.8vw, 30px);
 }
 
 .pub-links a {
   text-decoration: none;
   font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
   color: rgba(255, 255, 255, 0.92);
   padding: 6px 2px;
   border-bottom: 2px solid transparent;
@@ -215,9 +229,10 @@ body {
 }
 
 .pub-search-bar {
-  max-width: 1220px;
+  width: 100%;
+  max-width: min(1720px, 100%);
   margin: 12px auto 0;
-  padding: 0 24px;
+  padding: 0 clamp(20px, 3vw, 56px);
 }
 
 .pub-search-form {
@@ -306,10 +321,11 @@ body {
 .pub-hero {
   position: relative;
   overflow: hidden;
-  min-height: 640px;
+  width: 100%;
+  min-height: clamp(600px, 86vh, 920px);
   display: flex;
   align-items: center;
-  padding: 132px 0 92px;
+  padding: clamp(112px, 13vh, 168px) 0 clamp(76px, 9vh, 124px);
   background: radial-gradient(circle at 25% 20%, #2D155B 0%, #210F45 55%, #15082E 100%);
   color: #FFFFFF;
   --hero-px: 0px;
@@ -321,6 +337,7 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
+  max-width: none;
   object-fit: cover;
   z-index: 0;
   pointer-events: none;
@@ -361,14 +378,14 @@ body {
 }
 
 .pub-hero-content {
-  max-width: 740px;
+  max-width: clamp(680px, 56vw, 900px);
   margin: 0 auto;
   text-align: center;
 }
 
 .pub-hero h1 {
   margin: 0 0 20px;
-  font-size: clamp(38px, 4.8vw, 56px);
+  font-size: clamp(36px, 4.4vw, 60px);
   line-height: 1.1;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -385,8 +402,8 @@ body {
 
 .pub-hero-desc {
   margin: 0 auto 32px;
-  max-width: 600px;
-  font-size: 17px;
+  max-width: clamp(540px, 46vw, 720px);
+  font-size: clamp(16px, 1.12vw, 18.5px);
   line-height: 1.72;
   font-weight: 400;
   color: rgba(241, 245, 249, 0.88);
@@ -692,7 +709,7 @@ body {
 /* ===== SHARED SECTION HEADINGS ===== */
 
 .pub-section {
-  padding: 84px 0;
+  padding: clamp(56px, 5.5vw, 96px) 0;
   scroll-margin-top: 84px;
 }
 
@@ -833,8 +850,8 @@ body {
 
 .pub-courses-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: clamp(18px, 1.8vw, 28px);
 }
 
 .pub-course-card {
@@ -1072,12 +1089,13 @@ body {
 /* ===== TESTIMONIALS CAROUSEL ===== */
 
 .pub-carousel {
-  max-width: 840px;
+  width: 100%;
+  max-width: clamp(760px, 64vw, 980px);
   margin: 0 auto;
   background: #FFFFFF;
   border: 1px solid var(--p-border);
   border-radius: 22px;
-  padding: 36px 34px;
+  padding: clamp(24px, 2.8vw, 40px);
   box-shadow: var(--p-shadow);
 }
 
@@ -1260,15 +1278,17 @@ body {
 /* ===== FOOTER ===== */
 
 .pub-footer {
+  width: 100%;
+  margin-top: auto;
   background: #170F2D;
   color: #CBD5E1;
-  padding: 64px 0 28px;
+  padding: clamp(48px, 5vw, 72px) 0 28px;
 }
 
 .pub-footer-grid {
   display: grid;
-  grid-template-columns: 1.4fr repeat(4, 1fr);
-  gap: 32px;
+  grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr));
+  gap: clamp(22px, 2.4vw, 44px);
   padding-bottom: 40px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
@@ -1495,8 +1515,8 @@ body {
 
 .pub-plans-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 22px;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: clamp(18px, 1.8vw, 26px);
 }
 
 .pub-plan-card {
@@ -1660,6 +1680,16 @@ body {
 }
 
 /* ===== RESPONSIVE ===== */
+
+@media (min-width: 1500px) {
+  .pub-float-slot.slot-cap { left: clamp(44px, 5.5vw, 128px); }
+  .pub-float-slot.slot-book { left: clamp(68px, 8.5vw, 176px); }
+  .pub-float-slot.slot-card { right: clamp(44px, 5.5vw, 128px); }
+  .pub-float-slot.slot-award { right: clamp(68px, 8.5vw, 176px); }
+  .pub-float-face {
+    transform: scale(1.06);
+  }
+}
 
 @media (max-width: 1024px) {
   .pub-services-grid {

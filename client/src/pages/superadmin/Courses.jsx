@@ -1989,7 +1989,7 @@ export default function Courses() {
 
       {toast && <p className="cm-toast" role="status">{toast}</p>}
       {(error || actionError) && (
-        <p className="cm-toast" role="alert" style={{ background: "#fef2f2", color: "#b91c1c" }}>
+        <p className="cm-toast sa-alert-err" role="alert">
           {error || actionError}
         </p>
       )}

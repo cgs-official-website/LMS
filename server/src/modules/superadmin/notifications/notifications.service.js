@@ -182,7 +182,7 @@ export async function listNotifications(recipientId, query = {}) {
     where.eventKey = String(query.eventKey).trim();
   }
 
-  const [data, total, unreadCount] = await Promise.all([
+  const [data, total, totalStored, unreadCount, requestCount, authActivityCount] = await Promise.all([
     prisma.notification.findMany({
       where,
       skip,
@@ -190,13 +190,32 @@ export async function listNotifications(recipientId, query = {}) {
       orderBy: { createdAt: "desc" },
     }),
     prisma.notification.count({ where }),
+    prisma.notification.count({ where: { recipientId } }),
     prisma.notification.count({ where: { recipientId, isRead: false } }),
+    prisma.notification.count({
+      where: {
+        recipientId,
+        eventKey: { in: ["INSTITUTION_REQUEST", "INSTRUCTOR_REQUEST"] },
+      },
+    }),
+    prisma.notification.count({
+      where: {
+        recipientId,
+        eventKey: { in: ["USER_REGISTERED", "USER_LOGIN"] },
+      },
+    }),
   ]);
 
   return {
     data,
     unreadCount,
     total,
+    summaryCounts: {
+      totalStored,
+      unreadCount,
+      requests: requestCount,
+      loginsAndSignups: authActivityCount,
+    },
     page,
     limit,
     pages: Math.max(1, Math.ceil(total / limit)),

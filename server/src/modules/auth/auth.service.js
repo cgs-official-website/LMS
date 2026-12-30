@@ -11,7 +11,11 @@ import {
 } from "../superadmin/instructors/instructors.service.js";
 import { isMaintenanceModeEnabled } from "../superadmin/settings/settings.service.js";
 import { notifySuperAdmins } from "../superadmin/notifications/notifications.service.js";
-import { calculateInstructorPlanQuote, DURATION_MULTIPLIERS } from "../superadmin/plans/planCatalog.js";
+import {
+  calculateInstructorPlanQuote,
+  DEFAULT_INSTRUCTOR_MODULES,
+  DURATION_MULTIPLIERS,
+} from "../superadmin/plans/planCatalog.js";
 import { getSubscriptionContextForUser } from "../superadmin/plans/subscriptionAccess.service.js";
 
 // Roles allowed for public registration
@@ -41,6 +45,22 @@ function formatUser(user) {
     lastName: user.lastName,
     email: user.email,
     role: user.role,
+
+    // Institution Admin details
+    institutionAdminProfile: user.institutionAdminProfile
+      ? {
+          institutionId:
+            user.institutionAdminProfile.institutionId,
+
+          institution: user.institutionAdminProfile.institution
+            ? {
+                id: user.institutionAdminProfile.institution.id,
+                name: user.institutionAdminProfile.institution.name,
+                code: user.institutionAdminProfile.institution.code,
+              }
+            : null,
+        }
+      : null,
   };
 }
 
@@ -146,7 +166,13 @@ export async function register(data) {
 }
 
 const LOGIN_USER_INCLUDE = {
-  institutionAdminProfile: { include: { institution: { select: { name: true, status: true } } } },
+  institutionAdminProfile: {
+    include: {
+      institution: {
+        select: { id: true, name: true, code: true, status: true },
+      },
+    },
+  },
   teacherProfile: { include: { institution: { select: { name: true } } } },
   studentProfile: { include: { institution: { select: { name: true } } } },
 };
@@ -181,32 +207,41 @@ export async function login(email, password) {
     const pendingReq = await prisma.instructorRequest.findFirst({
       where: { email: { equals: normalizedEmail, mode: "insensitive" } },
     });
+
     if (pendingReq?.status === "PENDING") {
       throw Object.assign(
         new Error("Your instructor request is awaiting Super Admin approval."),
         { status: 403 }
       );
     }
+
     if (pendingReq?.status === "REJECTED") {
       throw Object.assign(
         new Error("Your instructor request was rejected. You cannot sign in."),
         { status: 403 }
       );
     }
+
     throw Object.assign(
       new Error("Invalid email or password."),
       { status: 401 }
     );
   }
 
-  if (user.role === "INSTRUCTOR" && user.teacherProfile?.applicationStatus === "REJECTED") {
+  if (
+    user.role === "INSTRUCTOR" &&
+    user.teacherProfile?.applicationStatus === "REJECTED"
+  ) {
     throw Object.assign(
       new Error("Your instructor application was rejected. Access is denied."),
       { status: 403 }
     );
   }
 
-  if (user.role === "INSTRUCTOR" && user.teacherProfile?.applicationStatus === "PENDING") {
+  if (
+    user.role === "INSTRUCTOR" &&
+    user.teacherProfile?.applicationStatus === "PENDING"
+  ) {
     throw Object.assign(
       new Error("Your instructor account is awaiting Super Admin approval."),
       { status: 403 }
@@ -215,12 +250,14 @@ export async function login(email, password) {
 
   if (user.role === "INSTITUTION_ADMIN") {
     const instStatus = user.institutionAdminProfile?.institution?.status;
+
     if (instStatus === "PENDING") {
       throw Object.assign(
         new Error("Your institution registration is pending Super Admin approval."),
         { status: 403 }
       );
     }
+
     if (instStatus && instStatus !== "ACTIVE") {
       throw Object.assign(
         new Error("Your institution account is currently inactive or suspended."),
@@ -298,15 +335,27 @@ export async function login(email, password) {
     message: "Login successful.",
   };
 }
-
 // Get currently logged-in user
 export async function getCurrentUser(userId) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     include: {
-      teacherProfile: { select: { applicationStatus: true } },
       institutionAdminProfile: {
-        include: { institution: { select: { status: true } } },
+        include: {
+          institution: {
+            select: {
+              id: true,
+              name: true,
+              code: true,
+              status: true,
+            },
+          },
+        },
+      },
+      teacherProfile: {
+        select: {
+          applicationStatus: true,
+        },
       },
     },
   });
@@ -344,6 +393,66 @@ export async function getCurrentUser(userId) {
   return formatUser(user);
 }
 
+// Change password for authenticated user
+export async function changePassword(
+  userId,
+  currentPassword,
+  newPassword
+) {
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+  });
+
+  if (!user || !user.isActive) {
+    throw Object.assign(
+      new Error("User account not found or inactive."),
+      { status: 404 }
+    );
+  }
+
+  const passwordMatches = await bcrypt.compare(
+    currentPassword,
+    user.passwordHash
+  );
+
+  if (!passwordMatches) {
+    throw Object.assign(
+      new Error("Your current password is incorrect."),
+      { status: 400 }
+    );
+  }
+
+  const samePassword = await bcrypt.compare(
+    newPassword,
+    user.passwordHash
+  );
+
+  if (samePassword) {
+    throw Object.assign(
+      new Error("New password must be different from your current password."),
+      { status: 400 }
+    );
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, 12);
+
+  await prisma.user.update({
+    where: {
+      id: userId,
+    },
+    data: {
+      passwordHash,
+    },
+  });
+
+  return {
+    success: true,
+    message: "Your password has been changed successfully.",
+  };
+}
+
 function hashActivationToken(rawToken) {
   return crypto
     .createHash("sha256")
@@ -357,6 +466,7 @@ function cleanActivationToken(rawToken) {
 
 async function validatePendingInstructorToken(rawToken) {
   const cleanToken = cleanActivationToken(rawToken);
+
   if (!cleanToken) {
     throw Object.assign(new Error("Activation token is missing."), {
       status: 400,
@@ -365,18 +475,29 @@ async function validatePendingInstructorToken(rawToken) {
   }
 
   const tokenHash = hashActivationToken(cleanToken);
+
   const user = await prisma.user.findFirst({
     where: {
       activationTokenHash: tokenHash,
       role: "INSTRUCTOR",
     },
     include: {
-      teacherProfile: { select: { applicationStatus: true } },
+      teacherProfile: {
+        select: {
+          applicationStatus: true,
+        },
+      },
       instructorSubscriptions: {
-        where: { status: "ACTIVE" },
-        orderBy: { createdAt: "desc" },
+        where: {
+          status: "ACTIVE",
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
         take: 1,
-        include: { plan: true },
+        include: {
+          plan: true,
+        },
       },
     },
   });
@@ -393,6 +514,7 @@ async function validatePendingInstructorToken(rawToken) {
       user.teacherProfile?.applicationStatus === "REJECTED"
         ? "Instructor application was rejected."
         : "Instructor application is awaiting Super Admin approval.";
+
     throw Object.assign(new Error(statusMsg), { status: 403 });
   }
 
@@ -408,19 +530,35 @@ async function validatePendingInstructorToken(rawToken) {
 
 export async function verifyInstructorActivationToken(rawToken) {
   const user = await validatePendingInstructorToken(rawToken);
+
   const [plans, reqRecord] = await Promise.all([
     prisma.subscriptionPlan.findMany({
-      where: { planType: "INSTRUCTOR", isActive: true },
-      orderBy: { price: "asc" },
+      where: {
+        planType: "INSTRUCTOR",
+        isActive: true,
+      },
+      orderBy: {
+        price: "asc",
+      },
     }),
+
     prisma.instructorRequest.findFirst({
-      where: { OR: [{ createdUserId: user.id }, { email: user.email }] },
-      select: { selectedPlanId: true },
+      where: {
+        OR: [
+          { createdUserId: user.id },
+          { email: user.email },
+        ],
+      },
+      select: {
+        selectedPlanId: true,
+      },
     }),
   ]);
 
   const activeSubscription = user.instructorSubscriptions[0] || null;
+
   let paymentVerified = false;
+
   if (activeSubscription) {
     const paidTxn = await prisma.paymentTransaction.findFirst({
       where: {
@@ -430,6 +568,7 @@ export async function verifyInstructorActivationToken(rawToken) {
         status: "SUCCESSFUL",
       },
     });
+
     paymentVerified = Boolean(paidTxn);
   }
 
@@ -441,11 +580,19 @@ export async function verifyInstructorActivationToken(rawToken) {
     selectedPlanId: reqRecord?.selectedPlanId || null,
     paymentVerified,
     subscription: activeSubscription,
-    plans,
+    plans: plans.map((p) => ({
+      ...p,
+      modules: [...DEFAULT_INSTRUCTOR_MODULES],
+    })),
   };
 }
 
-function buildPaymentSignature({ orderId, transactionCode, planId, amount }) {
+function buildPaymentSignature({
+  orderId,
+  transactionCode,
+  planId,
+  amount,
+}) {
   return crypto
     .createHmac("sha256", env.jwtSecret)
     .update(`${orderId}|${transactionCode}|${planId}|${amount}`)
@@ -455,7 +602,6 @@ function buildPaymentSignature({ orderId, transactionCode, planId, amount }) {
 export async function getSubscriptionSummaryForUser(userId) {
   return getSubscriptionContextForUser(userId);
 }
-
 export async function createInstructorSubscriptionCheckout({
   token,
   planId,
@@ -466,17 +612,32 @@ export async function createInstructorSubscriptionCheckout({
   const cleanMethod = String(method || "CARD").trim().toUpperCase();
 
   if (!cleanPlanId) {
-    throw Object.assign(new Error("Please select an instructor subscription plan."), { status: 400 });
+    throw Object.assign(
+      new Error("Please select an instructor subscription plan."),
+      { status: 400 }
+    );
   }
+
   if (!["CARD", "UPI", "NETBANKING"].includes(cleanMethod)) {
-    throw Object.assign(new Error("Payment method must be CARD, UPI, or NETBANKING."), { status: 400 });
+    throw Object.assign(
+      new Error("Payment method must be CARD, UPI, or NETBANKING."),
+      { status: 400 }
+    );
   }
 
   const plan = await prisma.subscriptionPlan.findFirst({
-    where: { id: cleanPlanId, planType: "INSTRUCTOR", isActive: true },
+    where: {
+      id: cleanPlanId,
+      planType: "INSTRUCTOR",
+      isActive: true,
+    },
   });
+
   if (!plan) {
-    throw Object.assign(new Error("Selected instructor subscription plan is not available."), { status: 404 });
+    throw Object.assign(
+      new Error("Selected instructor subscription plan is not available."),
+      { status: 404 }
+    );
   }
 
   const effCourses = Number(plan.courseLimit || 10);
@@ -516,7 +677,10 @@ export async function createInstructorSubscriptionCheckout({
       },
     });
 
-    return { subscription: sub, payment: pay };
+    return {
+      subscription: sub,
+      payment: pay,
+    };
   });
 
   const paymentSignature = buildPaymentSignature({
@@ -547,10 +711,12 @@ export async function verifyInstructorSubscriptionPayment({
   gatewayPaymentId,
 }) {
   const user = await validatePendingInstructorToken(token);
+
   if (!orderId || !transactionCode || !paymentSignature) {
-    throw Object.assign(new Error("Order ID, transaction code, and payment signature are required."), {
-      status: 400,
-    });
+    throw Object.assign(
+      new Error("Order ID, transaction code, and payment signature are required."),
+      { status: 400 }
+    );
   }
 
   const payment = await prisma.paymentTransaction.findFirst({
@@ -560,15 +726,26 @@ export async function verifyInstructorSubscriptionPayment({
       type: "INSTRUCTOR_SUBSCRIPTION",
     },
     include: {
-      instructorSubscription: { include: { plan: true } },
+      instructorSubscription: {
+        include: {
+          plan: true,
+        },
+      },
     },
   });
 
   if (!payment || !payment.instructorSubscription) {
-    throw Object.assign(new Error("Subscription payment order not found."), { status: 404 });
+    throw Object.assign(
+      new Error("Subscription payment order not found."),
+      { status: 404 }
+    );
   }
+
   if (payment.transactionCode !== String(transactionCode).trim()) {
-    throw Object.assign(new Error("Transaction code mismatch during payment verification."), { status: 400 });
+    throw Object.assign(
+      new Error("Transaction code mismatch during payment verification."),
+      { status: 400 }
+    );
   }
 
   const expectedSig = buildPaymentSignature({
@@ -580,51 +757,91 @@ export async function verifyInstructorSubscriptionPayment({
 
   const providedBuf = Buffer.from(String(paymentSignature).trim(), "utf8");
   const expectedBuf = Buffer.from(expectedSig, "utf8");
-  if (providedBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(providedBuf, expectedBuf)) {
+
+  if (
+    providedBuf.length !== expectedBuf.length ||
+    !crypto.timingSafeEqual(providedBuf, expectedBuf)
+  ) {
     await prisma.paymentTransaction.update({
-      where: { id: payment.id },
-      data: { status: "FAILED", remarks: "Payment signature verification failed." },
+      where: {
+        id: payment.id,
+      },
+      data: {
+        status: "FAILED",
+        remarks: "Payment signature verification failed.",
+      },
     });
-    throw Object.assign(new Error("Payment verification signature is invalid."), { status: 400 });
+
+    throw Object.assign(
+      new Error("Payment verification signature is invalid."),
+      { status: 400 }
+    );
   }
 
   const now = new Date();
   const plan = payment.instructorSubscription.plan;
-  const subDur = payment.instructorSubscription.billingDuration || plan.billingDuration || "MONTHLY";
-  const days = DURATION_MULTIPLIERS[subDur]?.days || plan.durationDays || 30;
+
+  const subDur =
+    payment.instructorSubscription.billingDuration ||
+    plan.billingDuration ||
+    "MONTHLY";
+
+  const days =
+    Number(plan.durationDays) > 0
+      ? Number(plan.durationDays)
+      : DURATION_MULTIPLIERS[subDur]?.days || 30;
+
   const expiryDate = new Date(now.getTime() + days * 86400000);
 
-  const { updatedPayment, updatedSub } = await prisma.$transaction(async (tx) => {
-    await tx.instructorSubscription.updateMany({
-      where: { userId: user.id, status: "ACTIVE" },
-      data: { status: "EXPIRED" },
-    });
-
-    const sub = await tx.instructorSubscription.update({
-      where: { id: payment.instructorSubscriptionId },
-      data: {
-        status: "ACTIVE",
-        startDate: now,
-        expiryDate,
-      },
-      include: { plan: true },
-    });
-
-    const pay = await tx.paymentTransaction.update({
-      where: { id: payment.id },
-      data: {
-        status: "SUCCESSFUL",
-        paidAt: now,
-        gatewayRef: gatewayPaymentId ? String(gatewayPaymentId).trim() : payment.gatewayRef,
-        gatewayPayload: {
-          verifiedAt: now.toISOString(),
-          signatureVerified: true,
+  const { updatedPayment, updatedSub } = await prisma.$transaction(
+    async (tx) => {
+      await tx.instructorSubscription.updateMany({
+        where: {
+          userId: user.id,
+          status: "ACTIVE",
         },
-      },
-    });
+        data: {
+          status: "EXPIRED",
+        },
+      });
 
-    return { updatedPayment: pay, updatedSub: sub };
-  });
+      const sub = await tx.instructorSubscription.update({
+        where: {
+          id: payment.instructorSubscriptionId,
+        },
+        data: {
+          status: "ACTIVE",
+          startDate: now,
+          expiryDate,
+        },
+        include: {
+          plan: true,
+        },
+      });
+
+      const pay = await tx.paymentTransaction.update({
+        where: {
+          id: payment.id,
+        },
+        data: {
+          status: "SUCCESSFUL",
+          paidAt: now,
+          gatewayRef: gatewayPaymentId
+            ? String(gatewayPaymentId).trim()
+            : payment.gatewayRef,
+          gatewayPayload: {
+            verifiedAt: now.toISOString(),
+            signatureVerified: true,
+          },
+        },
+      });
+
+      return {
+        updatedPayment: pay,
+        updatedSub: sub,
+      };
+    }
+  );
 
   return {
     success: true,
@@ -635,18 +852,32 @@ export async function verifyInstructorSubscriptionPayment({
     message: `Payment verified for ${plan.name}. Set your password to activate your Instructor account.`,
   };
 }
-
-export async function activateInstructorAccount({ token, password, confirmPassword }) {
+export async function activateInstructorAccount({
+  token,
+  password,
+  confirmPassword,
+}) {
   if (!password || password.length < 8 || password.length > 72) {
-    throw Object.assign(new Error("Password must be between 8 and 72 characters."), { status: 400 });
+    throw Object.assign(
+      new Error("Password must be between 8 and 72 characters."),
+      { status: 400 }
+    );
   }
-  if (confirmPassword !== undefined && password !== confirmPassword) {
-    throw Object.assign(new Error("Passwords do not match."), { status: 400 });
+
+  if (
+    confirmPassword !== undefined &&
+    password !== confirmPassword
+  ) {
+    throw Object.assign(
+      new Error("Passwords do not match."),
+      { status: 400 }
+    );
   }
 
   const user = await validatePendingInstructorToken(token);
 
   const activeSub = user.instructorSubscriptions[0] || null;
+
   const paidTxn = activeSub
     ? await prisma.paymentTransaction.findFirst({
         where: {
@@ -669,7 +900,9 @@ export async function activateInstructorAccount({ token, password, confirmPasswo
 
   await prisma.$transaction(async (tx) => {
     await tx.user.update({
-      where: { id: user.id },
+      where: {
+        id: user.id,
+      },
       data: {
         passwordHash,
         isActive: true,
@@ -681,8 +914,12 @@ export async function activateInstructorAccount({ token, password, confirmPasswo
 
     if (user.teacherProfile) {
       await tx.teacherProfile.update({
-        where: { userId: user.id },
-        data: { applicationStatus: "APPROVED" },
+        where: {
+          userId: user.id,
+        },
+        data: {
+          applicationStatus: "APPROVED",
+        },
       });
     } else {
       await tx.teacherProfile.create({
@@ -695,7 +932,11 @@ export async function activateInstructorAccount({ token, password, confirmPasswo
     }
   });
 
-  const loginUrl = new URL("/login", env.clientUrl.replace(/\/$/, "")).toString();
+  const loginUrl = new URL(
+    "/login",
+    env.clientUrl.replace(/\/$/, "")
+  ).toString();
+
   await sendTransactionalEmail({
     to: user.email,
     userId: user.id,
@@ -737,7 +978,10 @@ function escapeHtml(text) {
     .replaceAll('"', "&quot;");
 }
 
-export async function resendInstructorActivationLink({ token, email }) {
+export async function resendInstructorActivationLink({
+  token,
+  email,
+}) {
   const cleanToken = cleanActivationToken(token);
   const cleanEmail = String(email || "").trim().toLowerCase();
 
@@ -749,16 +993,27 @@ export async function resendInstructorActivationLink({ token, email }) {
   }
 
   let user = null;
+
   if (cleanToken) {
     user = await prisma.user.findFirst({
-      where: { activationTokenHash: hashActivationToken(cleanToken), role: "INSTRUCTOR" },
-      include: { teacherProfile: true },
+      where: {
+        activationTokenHash: hashActivationToken(cleanToken),
+        role: "INSTRUCTOR",
+      },
+      include: {
+        teacherProfile: true,
+      },
     });
   }
+
   if (!user && cleanEmail) {
     user = await prisma.user.findUnique({
-      where: { email: cleanEmail },
-      include: { teacherProfile: true },
+      where: {
+        email: cleanEmail,
+      },
+      include: {
+        teacherProfile: true,
+      },
     });
   }
 
@@ -783,9 +1038,16 @@ export async function resendInstructorActivationLink({ token, email }) {
     );
   }
 
-  const { rawToken, activationTokenHash, activationExpiresAt } = generateActivationTokenPair();
+  const {
+    rawToken,
+    activationTokenHash,
+    activationExpiresAt,
+  } = generateActivationTokenPair();
+
   await prisma.user.update({
-    where: { id: user.id },
+    where: {
+      id: user.id,
+    },
     data: {
       activationTokenHash,
       activationExpiresAt,
@@ -800,7 +1062,10 @@ export async function resendInstructorActivationLink({ token, email }) {
 
   if (emailLog.status !== "SENT") {
     throw Object.assign(
-      new Error(emailLog.errorMessage || "Failed to send activation email. Please try again later."),
+      new Error(
+        emailLog.errorMessage ||
+          "Failed to send activation email. Please try again later."
+      ),
       { status: 502 }
     );
   }

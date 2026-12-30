@@ -1,9 +1,13 @@
 import { env } from "./config/environment.js";
 import { prisma } from "./config/database.js";
 import app from "./app.js";
+import { startReminderScheduler } from "./modules/notifications/reminderScheduler.js";
 
 const server = app.listen(env.port, () => {
   console.log(`Unified LMS server running on http://localhost:${env.port}`);
+
+  // Start automatic notification reminders
+  startReminderScheduler();
 });
 
 async function shutdown(signal) {

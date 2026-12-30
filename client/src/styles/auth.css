@@ -69,11 +69,11 @@
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 1080px;
+  max-width: clamp(980px, 82vw, 1340px);
   display: grid;
-  grid-template-columns: minmax(360px, 460px) minmax(0, 1fr);
+  grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
   align-items: center;
-  gap: 52px;
+  gap: clamp(28px, 4vw, 68px);
 }
 
 .auth-split-left {

@@ -3,6 +3,12 @@ import { prisma } from "../../config/database.js";
 import { httpError } from "../superadmin/superadmin.utils.js";
 import { notifySuperAdmins } from "../superadmin/notifications/notifications.service.js";
 import { saveCourseUpload } from "../superadmin/courses/courses.service.js";
+import {
+  assertCourseCreationWithinLimit,
+  assertInstructorSubscriptionActive,
+  assertStorageWithinLimit,
+  getInstructorSubscriptionContext,
+} from "../superadmin/plans/subscriptionAccess.service.js";
 
 const PLATFORM_COMMISSION_PERCENT = 15;
 
@@ -108,7 +114,7 @@ async function emitCourseSubmissionNotification(instructorId, course, categoryNa
 }
 
 export async function getInstructorDashboard(instructorId) {
-  const [courses, enrollments, transactions] = await Promise.all([
+  const [courses, enrollments, transactions, subscription] = await Promise.all([
     prisma.course.findMany({
       where: { instructorId },
       include: {
@@ -133,6 +139,7 @@ export async function getInstructorDashboard(instructorId) {
       },
       select: { amount: true, courseId: true, paidAt: true, createdAt: true },
     }),
+    getInstructorSubscriptionContext(instructorId),
   ]);
 
   const publishedCourses = courses.filter((c) => c.status === "PUBLISHED").length;
@@ -244,6 +251,7 @@ export async function getInstructorDashboard(instructorId) {
     })),
     topCourses,
     recentEnrollments,
+    subscription,
   };
 }
 
@@ -304,6 +312,8 @@ export async function listCourses(instructorId, query = {}) {
 }
 
 export async function createCourse(instructorId, body = {}) {
+  await assertCourseCreationWithinLimit({ instructorId });
+
   const title = String(body.title || "").trim();
   const description = String(body.description || body.subtitle || title).trim();
   if (!title || title.length < 3) {
@@ -533,6 +543,7 @@ export async function deleteCourse(instructorId, courseId) {
 }
 
 export async function submitCourseForReview(instructorId, courseId) {
+  await assertInstructorSubscriptionActive(instructorId);
   const course = await requireOwnedCourse(instructorId, courseId);
   if (course.status === "PUBLISHED") {
     throw httpError(400, "Course is already approved and published.");
@@ -553,6 +564,10 @@ export async function submitCourseForReview(instructorId, courseId) {
 }
 
 export async function uploadInstructorCourseFile(instructorId, { courseId, fileName, mimeType, kind, buffer }) {
+  await assertStorageWithinLimit({
+    instructorId,
+    additionalBytes: buffer?.length || 0,
+  });
   if (courseId) {
     const resolvedKind = String(kind || "document").trim().toLowerCase();
     if (resolvedKind !== "image") {
@@ -565,6 +580,7 @@ export async function uploadInstructorCourseFile(instructorId, { courseId, fileN
 }
 
 export async function createMaterial(instructorId, courseId, body = {}) {
+  await assertInstructorSubscriptionActive(instructorId);
   await requireApprovedCourse(instructorId, courseId);
 
   const name = String(body.name || "").trim();
@@ -605,6 +621,7 @@ export async function deleteMaterial(instructorId, materialId) {
 }
 
 export async function createModule(instructorId, courseId, body = {}) {
+  await assertInstructorSubscriptionActive(instructorId);
   await requireApprovedCourse(instructorId, courseId);
   const title = String(body.title || "").trim();
   if (!title) throw httpError(400, "Module title is required.");
@@ -659,6 +676,7 @@ export async function deleteModule(instructorId, moduleId) {
 }
 
 export async function createLesson(instructorId, moduleId, body = {}) {
+  await assertInstructorSubscriptionActive(instructorId);
   const mod = await prisma.courseModule.findFirst({
     where: { id: moduleId, course: { instructorId } },
     include: { course: { select: { status: true } } },
@@ -1126,6 +1144,7 @@ export async function listAssignments(instructorId, query = {}) {
 }
 
 export async function createAssignment(instructorId, body = {}) {
+  await assertInstructorSubscriptionActive(instructorId);
   const courseId = String(body.courseId || "").trim();
   await requireApprovedCourse(instructorId, courseId);
 

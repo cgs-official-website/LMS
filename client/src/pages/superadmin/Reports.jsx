@@ -31,25 +31,25 @@ import {
 } from "lucide-react";
 import api from "../../services/api";
 
-const NAVY = "#5b21b6";
+const NAVY = "#8b5cf6";
 const NAVY2 = "#7c3aed";
-const SLATE = "#64748b";
-const MUTED = "#64748b";
-const LINE = "#e9e5f2";
+const SLATE = "var(--sa-muted)";
+const MUTED = "var(--sa-muted)";
+const LINE = "var(--sa-line)";
 
-const PIE_TYPE_COLORS = ["#5b21b6", "#94a3b8"];
+const PIE_TYPE_COLORS = ["#7c3aed", "#94a3b8"];
 const PIE_STATUS_COLORS = {
-  Successful: "#15803d",
-  Pending: "#d97706",
-  Failed: "#dc2626",
-  Refunded: "#64748b",
+  Successful: "#10b981",
+  Pending: "#f59e0b",
+  Failed: "#ef4444",
+  Refunded: "#94a3b8",
 };
 
 const TOOLTIP_STYLE = {
-  background: "#ffffff",
-  border: "1px solid #e9e5f2",
+  background: "var(--sa-surface)",
+  border: "1px solid var(--sa-line)",
   borderRadius: 12,
-  color: "#1f2937",
+  color: "var(--sa-ink)",
 };
 
 const isoDay = (d) => d.toISOString().slice(0, 10);
@@ -488,7 +488,7 @@ export default function Reports() {
         </div>
       )}
       {error && (
-        <div className="rp-toast" role="alert" style={{ background: "#fef2f2", borderColor: "#fecaca", color: "#b91c1c" }}>
+        <div className="rp-toast sa-alert-err" role="alert">
           {error}
         </div>
       )}
@@ -604,7 +604,7 @@ export default function Reports() {
                       <Tooltip contentStyle={TOOLTIP_STYLE} />
                       <Legend wrapperStyle={{ fontSize: 12 }} />
                       <Area type="monotone" dataKey="students" name="Students" stroke={NAVY} strokeWidth={2.5} fill="url(#rpRegGrad)" />
-                      <Area type="monotone" dataKey="instructors" name="Instructors" stroke="#64748b" strokeWidth={2} fill="transparent" />
+                      <Area type="monotone" dataKey="instructors" name="Instructors" stroke="#94a3b8" strokeWidth={2} fill="transparent" />
                     </AreaChart>
                   </ResponsiveContainer>
                 ) : (

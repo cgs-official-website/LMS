@@ -1,53 +1,34 @@
+export const INSTITUTION_ADMIN_MODULES = [
+  "Dashboard",
+  "People",
+  "Academic Setup",
+  "Roles & Permissions",
+  "Sponsored Courses",
+  "Billing",
+  "Reports",
+  "Support",
+  "Settings",
+];
+
+export const DEFAULT_INSTRUCTOR_MODULES = [
+  "Dashboard",
+  "My Courses",
+  "Assignments",
+  "Quizzes",
+  "Live Classes",
+  "Learners",
+  "Q&A Discussions",
+  "Certificates",
+  "Earnings & Payouts",
+  "Reviews",
+  "Announcements",
+];
+
 export const PANEL_MODULES = {
-  "Teacher Panel": [
-    "Dashboard",
-    "Create Course",
-    "Assessments",
-    "Gradebook",
-    "Live Classes",
-    "Notifications",
-    "Analytics",
-    "Performance",
-    "Settings",
-    "Help & Support",
-  ],
-  "Student Panel": [
-    "Dashboard",
-    "Lessons",
-    "Revision Reminders",
-    "Resources",
-    "Assignments",
-    "Examinations",
-    "Live Classes",
-    "Attendance",
-    "Mistake Notebook",
-    "Smart Notifications",
-    "AI Learning Assistant",
-  ],
-  "Institution Admin Panel": [
-    "Dashboard",
-    "Institution Profile",
-    "User Management",
-    "Academic Structure",
-    "Teacher Allocation",
-    "Student Enrollment",
-    "Course Management",
-    "Learning Resources",
-    "Live Classes",
-    "Assessments",
-    "Results & Gradebook",
-    "Attendance",
-    "Analytics & Reports",
-    "Notifications",
-    "Sponsored Courses",
-    "Settings",
-    "Help & Support",
-  ],
+  "Institution Admin Panel": INSTITUTION_ADMIN_MODULES,
 };
 
-export const ALL_SCOPED_MODULES = Object.entries(PANEL_MODULES).flatMap(([panel, items]) =>
-  items.map((item) => `${panel}: ${item}`)
-);
+export const ALL_SCOPED_MODULES = [...INSTITUTION_ADMIN_MODULES];
 
 export const INSTITUTION_TYPE_RATES = {
   School: { baseMonthly: 1499, multiplier: 1.0 },
@@ -170,27 +151,93 @@ export function calculateInstructorPlanQuote({
   };
 }
 
+const MODULE_ALIASES = {
+  Dashboard: ["Dashboard", "Institution Admin Panel: Dashboard"],
+  People: [
+    "People",
+    "Institution Admin Panel: People",
+    "Institution Admin Panel: User Management",
+    "User Management",
+    "Student Management",
+    "Teacher Management",
+    "Admission Management",
+    "Teacher Allocation",
+    "Student Enrollment",
+  ],
+  "Academic Setup": [
+    "Academic Setup",
+    "Institution Admin Panel: Academic Setup",
+    "Institution Admin Panel: Academic Structure",
+    "Academic Structure",
+    "Department Management",
+    "Course Management",
+  ],
+  "Roles & Permissions": [
+    "Roles & Permissions",
+    "Institution Admin Panel: Roles & Permissions",
+    "Institution Admin Panel: User Management",
+    "User Management",
+  ],
+  "Sponsored Courses": [
+    "Sponsored Courses",
+    "Institution Admin Panel: Sponsored Courses",
+  ],
+  Billing: ["Billing", "Institution Admin Panel: Billing", "Fees & Financials"],
+  Reports: [
+    "Reports",
+    "Institution Admin Panel: Reports",
+    "Institution Admin Panel: Analytics & Reports",
+    "Analytics & Reports",
+    "Reports & Analytics",
+  ],
+  Support: [
+    "Support",
+    "Institution Admin Panel: Support",
+    "Institution Admin Panel: Help & Support",
+    "Help & Support",
+  ],
+  Settings: [
+    "Settings",
+    "Institution Admin Panel: Settings",
+    "Institution Admin Panel: Institution Profile",
+    "Institution Profile",
+    "API Integrations",
+  ],
+};
+
+export function normalizePlanModuleName(mod) {
+  const clean = String(mod || "").trim();
+  if (!clean) return "";
+  return clean.includes(": ") ? clean.split(": ").slice(1).join(": ") : clean;
+}
+
 export function hasModuleAccess(enabledModules = [], requiredModule) {
   if (!Array.isArray(enabledModules) || !enabledModules.length) return false;
   if (enabledModules.includes(requiredModule)) return true;
 
-  // Backwards compatibility for legacy unscoped module names stored before panel scoping
-  const shortName = requiredModule.includes(": ")
-    ? requiredModule.split(": ").slice(1).join(": ")
-    : requiredModule;
-
-  const legacyAliases = {
-    "Help & Support": ["Reports & Analytics", "Academic Structure", "Notifications"],
-    "Course Management": ["Course Management"],
-    "User Management": ["Student Management", "Teacher Management"],
-    "Assessments": ["Exams & Marks", "Assignments & Submissions"],
-    "Results & Gradebook": ["Results Management", "Exams & Marks"],
-    "Attendance": ["Attendance Management"],
-    "Analytics & Reports": ["Reports & Analytics"],
-    "Learning Resources": ["Learning Materials"],
-  };
-
+  const shortName = normalizePlanModuleName(requiredModule);
   if (enabledModules.includes(shortName)) return true;
-  const aliases = legacyAliases[shortName] || [];
-  return aliases.some((a) => enabledModules.includes(a));
+
+  const normalizedEnabled = enabledModules.map(normalizePlanModuleName);
+  if (normalizedEnabled.includes(shortName)) return true;
+
+  const aliases = MODULE_ALIASES[shortName] || [];
+  if (aliases.some((alias) => enabledModules.includes(alias) || normalizedEnabled.includes(normalizePlanModuleName(alias)))) {
+    return true;
+  }
+
+  // Also check reverse alias match (e.g., requiredModule is legacy "Help & Support" and plan has "Support")
+  for (const [canonical, aliasList] of Object.entries(MODULE_ALIASES)) {
+    if (aliasList.includes(requiredModule) || aliasList.includes(shortName)) {
+      if (enabledModules.includes(canonical) || normalizedEnabled.includes(canonical)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+export function hasAnyModuleAccess(enabledModules = [], requiredModules) {
+  const candidates = Array.isArray(requiredModules) ? requiredModules : [requiredModules];
+  return candidates.some((mod) => hasModuleAccess(enabledModules, mod));
 }

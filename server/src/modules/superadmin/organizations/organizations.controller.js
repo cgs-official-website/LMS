@@ -71,6 +71,34 @@ export async function updateOrganizationStatusController(req, res, next) {
   }
 }
 
+export async function initiateOrganizationPaymentController(req, res, next) {
+  try {
+    const data = await orgService.initiateOrganizationPayment(req.params.id, req.body);
+    return sendSuccess(res, {
+      success: true,
+      message: "Subscription payment checkout initiated.",
+      data,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function confirmOrganizationPaymentController(req, res, next) {
+  try {
+    const data = await orgService.confirmOrganizationPayment(req.params.id, req.body);
+    return sendSuccess(res, {
+      success: true,
+      message: data.activated
+        ? "Payment confirmed. Institution activated and subscribed modules unlocked."
+        : `Payment recorded as ${data.outcome}. Institution remains inactive.`,
+      data,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 export async function deleteOrganizationController(req, res, next) {
   try {
     const force = req.query.force === "true";

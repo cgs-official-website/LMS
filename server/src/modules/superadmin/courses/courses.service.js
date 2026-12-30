@@ -1,3 +1,4 @@
+
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -106,6 +107,161 @@ function courseInclude() {
   };
 }
 
+// ----- Public Course Synchronisation -----
+
+function getPublicCourseStatus(courseStatus) {
+  if (courseStatus === "PUBLISHED") return "PUBLISHED";
+  if (courseStatus === "REJECTED") return "REJECTED";
+  return "DRAFT";
+}
+
+/**
+ * Synchronises a published Course with the PublicCourse catalogue.
+ *
+ * sourceCourseId connects the original Course to its PublicCourse record.
+ * Existing chapters and lessons are updated rather than deleted so that
+ * existing student progress and sponsorship references are preserved.
+ */
+async function syncCourseToPublicCourse(tx, courseId) {
+  const course = await tx.course.findUnique({
+    where: { id: courseId },
+    include: {
+      category: { select: { name: true } },
+      modules: {
+        orderBy: { sortOrder: "asc" },
+        include: {
+          lessons: {
+            orderBy: { sortOrder: "asc" },
+          },
+        },
+      },
+    },
+  });
+
+  if (!course) {
+    throw httpError(404, "Course not found while synchronising public catalogue.");
+  }
+
+  if (course.status !== "PUBLISHED") {
+    return null;
+  }
+
+  const publicCourseData = {
+    title: course.title,
+    description: course.description,
+    thumbnail: course.thumbnailUrl,
+    category: course.category?.name || null,
+    level: course.level || null,
+    language: course.language || "English",
+    price: course.price || 0,
+    isFree: course.type === "FREE",
+    status: "PUBLISHED",
+    instructorId: course.instructorId,
+  };
+
+  const publicCourse = await tx.publicCourse.upsert({
+    where: {
+      sourceCourseId: course.id,
+    },
+    update: publicCourseData,
+    create: {
+      ...publicCourseData,
+      sourceCourseId: course.id,
+    },
+  });
+
+  // Synchronise modules as public course chapters.
+  for (let moduleIndex = 0; moduleIndex < course.modules.length; moduleIndex += 1) {
+    const module = course.modules[moduleIndex];
+    const chapterPosition = moduleIndex + 1;
+
+    let chapter = await tx.publicCourseChapter.findFirst({
+      where: {
+        courseId: publicCourse.id,
+        position: chapterPosition,
+      },
+    });
+
+    if (chapter) {
+      chapter = await tx.publicCourseChapter.update({
+        where: { id: chapter.id },
+        data: {
+          title: module.title,
+          position: chapterPosition,
+        },
+      });
+    } else {
+      chapter = await tx.publicCourseChapter.create({
+        data: {
+          courseId: publicCourse.id,
+          title: module.title,
+          position: chapterPosition,
+        },
+      });
+    }
+
+    // Synchronise lessons without deleting existing progress records.
+    for (let lessonIndex = 0; lessonIndex < module.lessons.length; lessonIndex += 1) {
+      const lesson = module.lessons[lessonIndex];
+      const lessonPosition = lessonIndex + 1;
+
+      const lessonData = {
+        title: lesson.title,
+        description: null,
+        content: lesson.content || null,
+        videoUrl: lesson.videoUrl || null,
+        position: lessonPosition,
+      };
+
+      const existingLesson = await tx.publicCourseLesson.findFirst({
+        where: {
+          chapterId: chapter.id,
+          position: lessonPosition,
+        },
+      });
+
+      if (existingLesson) {
+        await tx.publicCourseLesson.update({
+          where: { id: existingLesson.id },
+          data: lessonData,
+        });
+      } else {
+        await tx.publicCourseLesson.create({
+          data: {
+            ...lessonData,
+            chapterId: chapter.id,
+          },
+        });
+      }
+    }
+  }
+
+  return publicCourse;
+}
+
+/**
+ * Updates an already-linked public course when its original Course
+ * is moved to another status.
+ */
+async function syncLinkedPublicCourseStatus(tx, courseId, courseStatus) {
+  const publicCourse = await tx.publicCourse.findUnique({
+    where: {
+      sourceCourseId: courseId,
+    },
+  });
+
+  if (!publicCourse) return null;
+
+  return tx.publicCourse.update({
+    where: {
+      id: publicCourse.id,
+    },
+    data: {
+      status: getPublicCourseStatus(courseStatus),
+    },
+  });
+}
+
 // ----- Categories -----
 
 export async function listCategories() {
@@ -185,7 +341,7 @@ export async function listCourses(query) {
   }
   if (query.type) {
     const t = String(query.type).trim().toUpperCase();
-    if (!COURSE_TYPES.includes(t)) throw httpError(400, `Invalid type. Allowed: ${COURSE_TYPES.join(", ")}`);
+    if (!COURSE_TYPES.includes(t)) throw httpError(400, "Invalid course type.");
     where.type = t;
   }
   if (query.categoryId) where.categoryId = String(query.categoryId);
@@ -592,6 +748,10 @@ export async function createCourse(body, actorId, options = {}) {
       });
     }
 
+    if (initialStatus === "PUBLISHED") {
+      await syncCourseToPublicCourse(tx, created.id);
+    }
+
     return tx.course.findUnique({
       where: { id: created.id },
       include: {
@@ -671,10 +831,18 @@ export async function updateCourse(id, body) {
   }
   if (Array.isArray(body.learnOutcomes)) data.learnOutcomes = body.learnOutcomes;
 
-  return prisma.course.update({
-    where: { id },
-    data,
-    include: courseInclude(),
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.course.update({
+      where: { id },
+      data,
+      include: courseInclude(),
+    });
+
+    if (updated.status === "PUBLISHED") {
+      await syncCourseToPublicCourse(tx, id);
+    }
+
+    return updated;
   });
 }
 
@@ -697,6 +865,8 @@ export async function approveCourse(id) {
       data: { status: "PUBLISHED", reviewNote: null },
       include: courseInclude(),
     });
+
+    await syncCourseToPublicCourse(tx, id);
 
     const createdNotif = await tx.notification.create({
       data: {
@@ -736,6 +906,10 @@ export async function rejectOrRequestChanges(id, nextStatus, reason) {
     throw httpError(400, "Provide feedback/reason of at least 10 characters for the instructor.");
   }
 
+  if (!["REJECTED", "CHANGES_REQUESTED"].includes(nextStatus)) {
+    throw httpError(400, "Invalid rejection or review status.");
+  }
+
   const existing = await prisma.course.findUnique({
     where: { id },
     include: { instructor: { select: { id: true, name: true, role: true } } },
@@ -754,6 +928,8 @@ export async function rejectOrRequestChanges(id, nextStatus, reason) {
       data: { status: nextStatus, reviewNote: note },
       include: courseInclude(),
     });
+
+    await syncLinkedPublicCourseStatus(tx, id, nextStatus);
 
     const createdNotif = await tx.notification.create({
       data: {
@@ -797,19 +973,77 @@ export async function updateCourseStatus(id, status) {
   if (!COURSE_STATUSES.includes(nextStatus)) {
     throw httpError(400, `Invalid status. Allowed: ${COURSE_STATUSES.join(", ")}`);
   }
+
   const existing = await prisma.course.findUnique({ where: { id } });
   if (!existing) throw httpError(404, "Course not found.");
 
-  return prisma.course.update({
-    where: { id },
-    data: { status: nextStatus },
-    include: courseInclude(),
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.course.update({
+      where: { id },
+      data: { status: nextStatus },
+      include: courseInclude(),
+    });
+
+    if (nextStatus === "PUBLISHED") {
+      await syncCourseToPublicCourse(tx, id);
+    } else {
+      await syncLinkedPublicCourseStatus(tx, id, nextStatus);
+    }
+
+    return updated;
   });
 }
 
 export async function deleteCourse(id) {
   const existing = await prisma.course.findUnique({ where: { id } });
   if (!existing) throw httpError(404, "Course not found.");
-  await prisma.course.delete({ where: { id } });
-  return { id, deleted: true };
+
+  return prisma.$transaction(async (tx) => {
+    // Keep the public course and its existing enrolment records safe,
+    // but prevent a deleted source course from remaining publicly available.
+    await syncLinkedPublicCourseStatus(tx, id, "DRAFT");
+
+    await tx.course.delete({
+      where: { id },
+    });
+
+    return { id, deleted: true };
+  });
+}
+export async function syncAllPublishedCoursesToPublicCatalogue() {
+  const courses = await prisma.course.findMany({
+    where: {
+      status: "PUBLISHED",
+    },
+    select: {
+      id: true,
+    },
+    orderBy: {
+      createdAt: "asc",
+    },
+  });
+
+  let synced = 0;
+  const failed = [];
+
+  for (const course of courses) {
+    try {
+      await prisma.$transaction(async (tx) => {
+        await syncCourseToPublicCourse(tx, course.id);
+      });
+
+      synced += 1;
+    } catch (error) {
+      failed.push({
+        courseId: course.id,
+        message: error.message,
+      });
+    }
+  }
+
+  return {
+    totalPublishedCourses: courses.length,
+    synced,
+    failed,
+  };
 }

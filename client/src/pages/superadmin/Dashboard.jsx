@@ -183,12 +183,12 @@ export default function Dashboard() {
         </div>
       )}
       {error && (
-        <div className="card" role="alert" style={{ color: "#b91c1c", background: "#fef2f2" }}>
+        <div className="card sa-alert-err" role="alert">
           {error}
         </div>
       )}
       {loading && !data ? (
-        <p style={{ color: "#64748b" }}>Loading dashboard statistics...</p>
+        <p style={{ color: "var(--sa-muted)" }}>Loading dashboard statistics...</p>
       ) : (
         <>
           <Stats

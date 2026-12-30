@@ -10,12 +10,12 @@ import {
 } from "lucide-react";
 
 const COVER_GRADIENTS = [
-  "linear-gradient(135deg, var(--dash-navy, #1D356D) 0%, #52366F 55%, #C23E73 100%)",
-  "linear-gradient(135deg, var(--dash-navy-dark, #16305F) 0%, var(--dash-blue-mid, #2C5C96) 55%, #269B72 100%)",
-  "linear-gradient(135deg, #3D2459 0%, #86396E 60%, #C23E73 100%)",
-  "linear-gradient(135deg, var(--dash-navy, #1D356D) 0%, var(--dash-blue-soft, #3E5B99) 55%, #52366F 100%)",
-  "linear-gradient(135deg, var(--dash-navy-mid, #253B6E) 0%, #1F7A6E 100%)",
-  "linear-gradient(135deg, #52366F 0%, #9E3A69 65%, #E07A5F 100%)",
+  "linear-gradient(135deg, var(--dash-navy, #2E1065) 0%, #4C1D95 55%, #C23E73 100%)",
+  "linear-gradient(135deg, var(--dash-navy-dark, #2E1065) 0%, var(--dash-blue-mid, #4C1D95) 55%, #269B72 100%)",
+  "linear-gradient(135deg, #2E1065 0%, #9D2F62 60%, #C23E73 100%)",
+  "linear-gradient(135deg, var(--dash-navy, #2E1065) 0%, var(--dash-blue-soft, #5B21B6) 55%, #4C1D95 100%)",
+  "linear-gradient(135deg, var(--dash-navy-mid, #2E1065) 0%, #1F7A6E 100%)",
+  "linear-gradient(135deg, #4C1D95 0%, #9D2F62 65%, #E07A5F 100%)",
 ];
 
 function hashString(str = "") {
@@ -130,7 +130,7 @@ export function StarRating({ value = 0, size = 14, interactive = false, onChange
               key={star}
               size={size}
               fill={filled ? "#E5A53B" : "transparent"}
-              color={filled ? "#E5A53B" : "#CBD5E1"}
+              color={filled ? "#E5A53B" : "#C4B5FD"}
             />
           );
         }
@@ -147,7 +147,7 @@ export function StarRating({ value = 0, size = 14, interactive = false, onChange
             <Star
               size={size}
               fill={filled ? "#E5A53B" : "transparent"}
-              color={filled ? "#E5A53B" : "#CBD5E1"}
+              color={filled ? "#E5A53B" : "#C4B5FD"}
             />
           </button>
         );

@@ -1,3 +1,4 @@
+
 import axios from "axios";
 
 const rawApiUrl = String(import.meta.env.VITE_API_URL || "")
@@ -23,6 +24,13 @@ api.interceptors.request.use((config) => {
 
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  // Let the browser/Axios set the multipart boundary for file uploads.
+  if (config.data instanceof FormData) {
+    delete config.headers["Content-Type"];
+  } else if (config.data !== undefined) {
+    config.headers["Content-Type"] = "application/json";
   }
 
   return config;

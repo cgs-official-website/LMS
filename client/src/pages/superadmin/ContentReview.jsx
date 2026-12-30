@@ -135,7 +135,7 @@ export default function ContentReview({ onCourseUpdated }) {
       <p className="sub">Check course modules &amp; materials in PostgreSQL and send feedback to instructors.</p>
 
       {apiError && (
-        <div className="card" role="alert" style={{ color: "#b91c1c", background: "#fef2f2" }}>
+        <div className="card sa-alert-err" role="alert">
           {apiError}
         </div>
       )}
@@ -159,7 +159,7 @@ export default function ContentReview({ onCourseUpdated }) {
       </div>
 
       {loading && !rows.length ? (
-        <p style={{ color: "#64748b" }}>Loading course content...</p>
+        <p style={{ color: "var(--sa-muted)" }}>Loading course content...</p>
       ) : (
         <div className="cards">
           {shown.map((r) => (

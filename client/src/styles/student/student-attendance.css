@@ -1,0 +1,213 @@
+.student-attendance-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.attendance-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.attendance-summary-card {
+  background: #fff;
+  border: 1px solid #e9eaf0;
+  border-radius: 16px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 5px 18px rgba(46, 16, 101, 0.04);
+}
+
+.attendance-summary-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: #4C1D95;
+  background: #F8F7FC;
+}
+
+.attendance-summary-card > span {
+  color: #73788a;
+  font-size: 13px;
+}
+
+.attendance-summary-card strong {
+  color: #2E1065;
+  font-size: 27px;
+}
+
+.attendance-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.attendance-section-heading h2 {
+  margin: 0 0 6px;
+  color: #2E1065;
+  font-size: 20px;
+}
+
+.attendance-section-heading p {
+  margin: 0;
+  color: #85899a;
+  font-size: 13px;
+}
+
+.attendance-section-heading select {
+  min-width: 180px;
+  padding: 10px 12px;
+  border: 1px solid #dedfe8;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.attendance-subject-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.attendance-subject-card {
+  background: #fff;
+  border: 1px solid #e8e9ef;
+  border-radius: 15px;
+  padding: 20px;
+}
+
+.attendance-subject-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #4C1D95;
+}
+
+.attendance-subject-title h3 {
+  margin: 0 0 4px;
+  color: #2E1065;
+  font-size: 16px;
+}
+
+.attendance-subject-title span {
+  color: #9295a3;
+  font-size: 12px;
+}
+
+.attendance-percentage {
+  margin-top: 20px;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.attendance-good {
+  color: #16845c;
+}
+
+.attendance-average {
+  color: #c18a24;
+}
+
+.attendance-low {
+  color: #C23E73;
+}
+
+.attendance-progress {
+  height: 8px;
+  background: #f0f0f4;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 12px 0 17px;
+}
+
+.attendance-progress > div {
+  height: 100%;
+  background: #4C1D95;
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+
+.attendance-subject-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #777c8d;
+  font-size: 13px;
+}
+
+.attendance-subject-stats strong {
+  color: #2E1065;
+}
+
+.attendance-teacher-info {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px solid #f0f0f3;
+  color: #85899a;
+  font-size: 12px;
+}
+
+.attendance-history-group {
+  margin-bottom: 25px;
+}
+
+.attendance-history-group h3 {
+  color: #4C1D95;
+  font-size: 15px;
+  margin: 0 0 12px;
+}
+
+.attendance-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.attendance-status.present {
+  color: #16845c;
+  background: #e9f8f1;
+}
+
+.attendance-status.absent {
+  color: #C23E73;
+  background: #fff0f4;
+}
+
+@media (max-width: 900px) {
+  .attendance-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .attendance-subject-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 550px) {
+  .attendance-summary-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .attendance-summary-card {
+    padding: 15px;
+  }
+
+  .attendance-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

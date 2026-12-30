@@ -1,7 +1,27 @@
 import { useEffect, useRef, useState } from "react";
-import { Bell, CheckCheck, Clock, X } from "lucide-react";
+import {
+  Bell,
+  CheckCheck,
+  Clock,
+  X,
+  BookOpen,
+  ClipboardList,
+  CalendarDays,
+  Megaphone,
+  Settings,
+} from "lucide-react";
+
 import api from "../../services/api";
 import "../../styles/notifications.css";
+
+const notificationIcons = {
+  GENERAL: Bell,
+  ASSIGNMENT_DEADLINE: ClipboardList,
+  NEW_SUBMISSION: BookOpen,
+  CLASS_REMINDER: CalendarDays,
+  ANNOUNCEMENT: Megaphone,
+  SYSTEM: Settings,
+};
 
 export default function NotificationPanel() {
   const [notifications, setNotifications] = useState([]);
@@ -9,6 +29,7 @@ export default function NotificationPanel() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [open, setOpen] = useState(false);
+  const [updating, setUpdating] = useState(false);
 
   const containerRef = useRef(null);
 
@@ -31,19 +52,21 @@ export default function NotificationPanel() {
     }
   }
 
-  // Load notifications when the component mounts.
   useEffect(() => {
     fetchNotifications();
+
+    // Refresh notification count periodically
+    const interval = setInterval(fetchNotifications, 60000);
+
+    return () => clearInterval(interval);
   }, []);
 
-  // Refresh notifications whenever the panel opens.
   useEffect(() => {
     if (open) {
       fetchNotifications();
     }
   }, [open]);
 
-  // Close panel when clicking outside.
   useEffect(() => {
     function handleOutsideClick(event) {
       if (
@@ -96,6 +119,8 @@ export default function NotificationPanel() {
 
   async function markAllAsRead() {
     try {
+      setUpdating(true);
+
       await api.patch("/notifications/mark-all-read");
 
       setNotifications((previous) =>
@@ -112,12 +137,28 @@ export default function NotificationPanel() {
       setError(
         err.response?.data?.message || "Could not update notifications."
       );
+    } finally {
+      setUpdating(false);
     }
+  }
+
+  async function handleNotificationClick(item) {
+    if (!item.isRead) {
+      await markAsRead(item.id);
+    }
+
+    if (item.actionUrl) {
+      window.location.href = item.actionUrl;
+    }
+  }
+
+  function getNotificationIcon(type) {
+    const Icon = notificationIcons[type] || Bell;
+    return Icon;
   }
 
   return (
     <div className="notification-container" ref={containerRef}>
-      {/* Notification Bell */}
       <button
         className={`notification-trigger ${open ? "active" : ""}`}
         onClick={() => setOpen((value) => !value)}
@@ -134,15 +175,12 @@ export default function NotificationPanel() {
         )}
       </button>
 
-      {/* Notification Popup */}
       {open && (
         <div className="notification-panel">
           <div className="notification-header">
             <div>
               <h3>Notifications</h3>
-              <span>
-                {unreadCount} unread
-              </span>
+              <span>{unreadCount} unread</span>
             </div>
 
             <button
@@ -158,15 +196,14 @@ export default function NotificationPanel() {
             <button
               className="mark-all-button"
               onClick={markAllAsRead}
+              disabled={updating}
             >
               <CheckCheck size={16} />
-              Mark all as read
+              {updating ? "Updating..." : "Mark all as read"}
             </button>
           )}
 
-          {error && (
-            <p className="notification-error">{error}</p>
-          )}
+          {error && <p className="notification-error">{error}</p>}
 
           <div className="notification-list">
             {loading ? (
@@ -179,34 +216,45 @@ export default function NotificationPanel() {
                 <p>No notifications yet.</p>
               </div>
             ) : (
-              notifications.map((item) => (
-                <div
-                  className={`notification-item ${
-                    item.isRead ? "read" : "unread"
-                  }`}
-                  key={item.id}
-                >
-                  <div className="notification-item-content">
-                    <strong>{item.title}</strong>
+              notifications.map((item) => {
+                const Icon = getNotificationIcon(item.type);
 
-                    <p>{item.message}</p>
-
-                    <small>
-                      <Clock size={13} />
-                      {new Date(item.createdAt).toLocaleString()}
-                    </small>
-                  </div>
-
-                  {!item.isRead && (
+                return (
+                  <div
+                    className={`notification-item ${
+                      item.isRead ? "read" : "unread"
+                    }`}
+                    key={item.id}
+                  >
                     <button
-                      className="mark-read-button"
-                      onClick={() => markAsRead(item.id)}
+                      type="button"
+                      className="notification-item-content"
+                      onClick={() => handleNotificationClick(item)}
                     >
-                      Mark read
+                      <div className="notification-title-row">
+                        <Icon size={17} />
+                        <strong>{item.title}</strong>
+                      </div>
+
+                      <p>{item.message}</p>
+
+                      <small>
+                        <Clock size={13} />
+                        {new Date(item.createdAt).toLocaleString()}
+                      </small>
                     </button>
-                  )}
-                </div>
-              ))
+
+                    {!item.isRead && (
+                      <button
+                        className="mark-read-button"
+                        onClick={() => markAsRead(item.id)}
+                      >
+                        Mark read
+                      </button>
+                    )}
+                  </div>
+                );
+              })
             )}
           </div>
         </div>

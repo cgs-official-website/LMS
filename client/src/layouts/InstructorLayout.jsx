@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
-import { API_BASE_URL } from "../services/api";
+import api, { API_BASE_URL } from "../services/api";
 import { instructorApi } from "../services/instructorApi";
 import { AvatarInitials, NotificationBell } from "../components/dashboard/DashboardShared";
 
@@ -65,11 +65,30 @@ function InstructorLayout() {
   const [searchQuery, setSearchQuery] = useState("");
   const [notifData, setNotifData] = useState({ unreadCount: 0, notifications: [] });
   const [liveToast, setLiveToast] = useState(null);
+  const [subCtx, setSubCtx] = useState(null);
 
   const meta = routeMeta.find((r) => location.pathname.startsWith(r.match)) || routeMeta[routeMeta.length - 1];
 
   useEffect(() => {
     setSidebarOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    let active = true;
+    const loadSubscription = () => {
+      api
+        .get("/auth/subscription")
+        .then((res) => {
+          if (active) setSubCtx(res.data?.data || null);
+        })
+        .catch(() => {});
+    };
+    loadSubscription();
+    window.addEventListener("instructor:live-refresh", loadSubscription);
+    return () => {
+      active = false;
+      window.removeEventListener("instructor:live-refresh", loadSubscription);
+    };
   }, [location.pathname]);
 
   useEffect(() => {
@@ -252,6 +271,32 @@ function InstructorLayout() {
         </nav>
 
         <div className="dash-sidebar-footer">
+          {subCtx && subCtx.status !== "NONE" && (
+            <div
+              style={{
+                marginBottom: 10,
+                padding: "9px 11px",
+                borderRadius: 10,
+                background: "rgba(255,255,255,0.08)",
+                border: "1px solid rgba(255,255,255,0.14)",
+                color: "#f8fafc",
+                fontSize: 11.5,
+                lineHeight: 1.5,
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700 }}>
+                <span>{subCtx.planName || "Instructor Plan"}</span>
+                <span style={{ color: subCtx.hasActiveSubscription ? "#86efac" : "#fca5a5" }}>
+                  {subCtx.hasActiveSubscription ? `${subCtx.daysRemaining ?? 0}d left` : subCtx.status}
+                </span>
+              </div>
+              <div style={{ opacity: 0.9 }}>
+                Courses: <b>{subCtx.usage?.courses ?? 0}/{subCtx.limits?.courses ?? 0}</b> · Storage:{" "}
+                <b>{subCtx.usage?.storageGb ?? 0}/{subCtx.limits?.storageGb ?? 0} GB</b>
+              </div>
+            </div>
+          )}
+
           <div className="dash-sidebar-user">
             <AvatarInitials name={user?.name || "Instructor"} size={38} accent />
             <div className="dash-sidebar-user-meta">

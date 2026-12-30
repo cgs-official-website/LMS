@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import api from "../../services/api";
-import "../../styles/student-assessments.css";
+import "../../styles/student/student-assessments.css";
 
 export default function TeacherAssessmentEvaluationPage() {
   const { id } = useParams();

@@ -11,12 +11,16 @@ build/
 .env.*
 !.env.example
 
-# Uploaded files
-server/uploads/
-
 # Generated files
 src/generated/
 
 # Logs
 *.log
 npm-debug.log*
+
+# Uploaded files
+server/uploads/
+
+# Database backups
+*.dump
+*.backup

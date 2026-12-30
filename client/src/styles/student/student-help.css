@@ -1,0 +1,426 @@
+.student-help-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  color: #2E1065;
+  font-family: "Inter", sans-serif;
+}
+
+/* HEADER */
+
+.student-help-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 27px 30px;
+  background: linear-gradient(115deg, #F8F7FC, #fbf0f6);
+  border: 1px solid #eee6f0;
+  border-radius: 16px;
+}
+
+.student-help-header > div:first-child > span {
+  color: #9D2F62;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.student-help-header h1 {
+  margin: 9px 0;
+  color: #2E1065;
+  font-family: "Playfair Display", serif;
+  font-size: 30px;
+}
+
+.student-help-header p {
+  margin: 0;
+  color: #7b8495;
+  font-size: 13px;
+}
+
+.student-help-header-icon {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: linear-gradient(135deg, #4C1D95, #9D2F62);
+  border-radius: 17px;
+}
+
+/* SECTION HEADING */
+
+.student-help-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.student-help-actions h2 {
+  margin: 0 0 6px;
+  color: #2E1065;
+  font-family: "Playfair Display", serif;
+  font-size: 22px;
+}
+
+.student-help-actions p {
+  margin: 0;
+  color: #858da0;
+  font-size: 12px;
+}
+
+.student-help-actions button,
+.student-help-form-actions button:not(.secondary),
+.student-ticket-reply-form button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 17px;
+  color: white;
+  background: #2E1065;
+  border: none;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.student-help-actions button:hover,
+.student-help-form-actions button:not(.secondary):hover,
+.student-ticket-reply-form button:hover {
+  background: #4C1D95;
+  transform: translateY(-2px);
+}
+
+/* FORM */
+
+.student-help-form,
+.student-ticket-list,
+.student-ticket-details {
+  background: white;
+  border: 1px solid #e9e8ef;
+  border-radius: 14px;
+  box-shadow: 0 5px 18px rgba(46, 16, 101, 0.05);
+}
+
+.student-help-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 25px;
+}
+
+.student-help-form h2 {
+  margin: 0;
+  color: #2E1065;
+  font-family: "Playfair Display", serif;
+}
+
+.student-help-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #4C1D95;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.student-help-form input,
+.student-help-form select,
+.student-help-form textarea,
+.student-ticket-reply-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 13px;
+  color: #2E1065;
+  background: #fff;
+  border: 1px solid #e1e3eb;
+  border-radius: 9px;
+  outline: none;
+  font: inherit;
+  font-size: 12px;
+  transition: 0.2s ease;
+}
+
+.student-help-form input:focus,
+.student-help-form select:focus,
+.student-help-form textarea:focus,
+.student-ticket-reply-form textarea:focus {
+  border-color: #9D2F62;
+  box-shadow: 0 0 0 3px rgba(157, 47, 98, 0.09);
+}
+
+.student-help-form textarea {
+  resize: vertical;
+}
+
+.student-help-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.student-help-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 11px;
+}
+
+.student-help-form-actions button.secondary {
+  padding: 11px 17px;
+  color: #59647a;
+  background: #f1f1f6;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+/* TICKET LAYOUT */
+
+.student-help-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.5fr);
+  gap: 19px;
+  align-items: start;
+}
+
+.student-ticket-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 310px;
+  padding: 13px;
+}
+
+.student-ticket-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px;
+  color: #2E1065;
+  background: #fff;
+  border: 1px solid #eceaf1;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: 0.2s ease;
+}
+
+.student-ticket-item:hover {
+  border-color: #b8a5c9;
+  background: #F8F7FC;
+}
+
+.student-ticket-item.active {
+  background: #F8F7FC;
+  border-color: #9D2F62;
+}
+
+.student-ticket-item strong,
+.student-ticket-item span {
+  display: block;
+}
+
+.student-ticket-item strong {
+  font-size: 12px;
+}
+
+.student-ticket-item div > span {
+  margin-top: 7px;
+  color: #858da0;
+  font-size: 10px;
+}
+
+.student-ticket-status {
+  display: inline-block;
+  padding: 6px 9px;
+  color: #4C1D95;
+  background: #F8F7FC;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* TICKET DETAILS */
+
+.student-ticket-details {
+  min-height: 310px;
+  padding: 24px;
+}
+
+.student-ticket-detail-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 13px;
+  padding-bottom: 19px;
+  border-bottom: 1px solid #eeeaf1;
+}
+
+.student-ticket-detail-heading > div > span {
+  color: #9D2F62;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.student-ticket-detail-heading h2 {
+  margin: 7px 0 0;
+  color: #2E1065;
+  font-family: "Playfair Display", serif;
+  font-size: 21px;
+}
+
+.student-ticket-description {
+  padding: 18px 0;
+  border-bottom: 1px solid #eeeaf1;
+}
+
+.student-ticket-description strong,
+.student-ticket-conversation h3 {
+  color: #4C1D95;
+  font-size: 13px;
+}
+
+.student-ticket-description p,
+.student-ticket-reply p {
+  color: #667389;
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.student-ticket-conversation {
+  padding: 18px 0;
+}
+
+.student-ticket-conversation h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.student-ticket-reply {
+  margin-top: 13px;
+  padding: 15px;
+  background: #F8F7FC;
+  border-left: 3px solid #9D2F62;
+  border-radius: 9px;
+}
+
+.student-ticket-reply strong {
+  color: #2E1065;
+  font-size: 12px;
+}
+
+.student-ticket-reply p {
+  margin: 8px 0;
+}
+
+.student-ticket-reply small {
+  color: #969bad;
+  font-size: 10px;
+}
+
+.student-ticket-no-replies {
+  color: #858da0;
+  font-size: 12px;
+}
+
+/* REPLY */
+
+.student-ticket-reply-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  padding-top: 17px;
+  border-top: 1px solid #eeeaf1;
+}
+
+/* EMPTY STATES */
+
+.student-ticket-placeholder,
+.student-help-empty,
+.student-help-loading {
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  color: #9D2F62;
+  text-align: center;
+}
+
+.student-ticket-placeholder h3,
+.student-help-empty h3 {
+  margin: 0;
+  color: #2E1065;
+  font-family: "Playfair Display", serif;
+  font-size: 18px;
+}
+
+.student-ticket-placeholder p,
+.student-help-empty p {
+  max-width: 300px;
+  color: #858da0;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ALERTS */
+
+.student-help-alert {
+  padding: 13px 16px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.student-help-alert.error {
+  color: #a12b45;
+  background: #fff0f0;
+}
+
+.student-help-alert.success {
+  color: #24734e;
+  background: #eaf8f0;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 800px) {
+  .student-help-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 550px) {
+  .student-help-header {
+    padding: 20px;
+  }
+
+  .student-help-header h1 {
+    font-size: 25px;
+  }
+
+  .student-help-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .student-help-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .student-ticket-detail-heading {
+    flex-direction: column;
+  }
+
+  .student-ticket-details {
+    padding: 17px;
+  }
+}

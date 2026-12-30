@@ -30,4 +30,4 @@ export default function Login() {
             <p className="muted">New here? <Link to="/register">Create an account</Link></p>
         </form>
     );
-} 
+}
