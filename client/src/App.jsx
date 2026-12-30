@@ -123,6 +123,7 @@ import LearnerCertificates from "./pages/learner/LearnerCertificates";
 import LearnerHistory from "./pages/learner/LearnerHistory";
 import LearnerPayments from "./pages/learner/LearnerPayments";
 import LearnerNotifications from "./pages/learner/LearnerNotifications";
+import PublicCoursePlayer from "./pages/shared/PublicCoursePlayer";
 
 // --------------------------------------------------
 // SIDEBAR LINKS
@@ -422,6 +423,10 @@ function AppRoutes() {
           <Route index element={<StudentDashboardPage />} />
           <Route path="courses" element={<StudentMyCoursesPage />} />
           <Route
+  path="courses/:courseId/learn"
+  element={<PublicCoursePlayer />}
+/>
+          <Route
             path="certificates"
             element={<StudentCertificatesPage />}
           />
@@ -583,6 +588,10 @@ function AppRoutes() {
             element={<TeacherCreateCoursePage />}
           />
           <Route path="courses" element={<TeacherMyCoursesPage />} />
+          <Route
+  path="courses/:courseId/learn"
+  element={<PublicCoursePlayer />}
+/>
           <Route
             path="certificates"
             element={<TeacherCertificatesPage />}

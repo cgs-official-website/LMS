@@ -1,3 +1,4 @@
+import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
@@ -15,7 +16,7 @@ import {
   X,
 } from "lucide-react";
 
-import api from "../../services/api";
+import api, { API_BASE_URL } from "../../services/api";
 import "../../styles/teacher/teacher-my-courses.css";
 
 const TABS = [
@@ -32,13 +33,58 @@ function getErrorMessage(error) {
   );
 }
 
+// Resolve uploaded course thumbnail paths.
 function getCourseImage(course) {
-  return (
+  const thumbnail =
     course?.thumbnail ||
     course?.thumbnailUrl ||
     course?.imageUrl ||
-    ""
-  );
+    "";
+
+  if (!thumbnail || typeof thumbnail !== "string") return "";
+
+  const image = thumbnail.trim();
+
+  if (/^(https?:|data:|blob:)/i.test(image)) {
+    return image;
+  }
+
+  const backendOrigin = API_BASE_URL.startsWith("http")
+    ? new URL(API_BASE_URL).origin
+    : "";
+
+  if (image.startsWith("/api/uploads/")) {
+    return `${backendOrigin}${image}`;
+  }
+
+  if (image.startsWith("/uploads/")) {
+    return `${backendOrigin}/api${image}`;
+  }
+
+  if (image.startsWith("uploads/")) {
+    return `${API_BASE_URL}/${image}`;
+  }
+
+  return `${API_BASE_URL}/uploads/${image.replace(/^\/+/, "")}`;
+}
+
+// Get the correct free or paid course label.
+function getCoursePrice(course) {
+  const price = Number(course?.price ?? 0);
+
+  if (course?.isFree === true || price <= 0) {
+    return {
+      label: "FREE",
+      isFree: true,
+    };
+  }
+
+  return {
+    label: `₹${price.toLocaleString("en-IN", {
+      maximumFractionDigits: 2,
+    })}`,
+    isFree: false,
+  };
 }
 
 function getInstructor(course) {
@@ -91,19 +137,45 @@ function CourseCard({
   busy,
 }) {
   const image = getCourseImage(course);
+  const price = getCoursePrice(course);
   const progress = getProgress(course);
   const id = getCourseId(course);
+
+  const [imageFailed, setImageFailed] = useState(false);
 
   return (
     <article className="tm-course-card">
       <div className="tm-course-image">
-        {image ? (
-          <img src={image} alt={course.title} />
+        {image && !imageFailed ? (
+          <img
+            src={image}
+            alt={course.title || "Course thumbnail"}
+            onError={() => setImageFailed(true)}
+          />
         ) : (
           <div className="tm-image-placeholder">
             <GraduationCap size={42} />
           </div>
         )}
+
+        <span
+          className={`tm-price-badge ${price.isFree ? "free" : "paid"}`}
+          style={{
+            position: "absolute",
+            top: "12px",
+            right: "12px",
+            zIndex: 2,
+            padding: "7px 13px",
+            borderRadius: "20px",
+            fontSize: "12px",
+            fontWeight: 800,
+            color: "#ffffff",
+            background: price.isFree ? "#16845B" : "#71328B",
+            boxShadow: "0 3px 10px rgba(0,0,0,0.16)",
+          }}
+        >
+          {price.label}
+        </span>
 
         {type === "completed" && (
           <span className="tm-status-badge completed">
@@ -127,7 +199,8 @@ function CourseCard({
         <h3>{course.title || "Untitled Course"}</h3>
 
         <p className="tm-course-description">
-          {course.description || "Explore this course and develop new skills."}
+          {course.description ||
+            "Explore this course and develop new skills."}
         </p>
 
         <div className="tm-course-instructor">
@@ -143,8 +216,11 @@ function CourseCard({
 
           <span>
             <BookOpen size={14} />
-            {course.lessonCount ?? course._count?.lessons ?? "Self-paced"}
-            {typeof (course.lessonCount ?? course._count?.lessons) === "number"
+            {course.lessonCount ??
+              course._count?.lessons ??
+              "Self-paced"}
+            {typeof (course.lessonCount ?? course._count?.lessons) ===
+            "number"
               ? " lessons"
               : ""}
           </span>
@@ -233,6 +309,8 @@ function CourseCard({
 }
 
 export default function TeacherMyCoursesPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [activeTab, setActiveTab] = useState("learning");
   const [learning, setLearning] = useState([]);
   const [completed, setCompleted] = useState([]);
@@ -246,63 +324,62 @@ export default function TeacherMyCoursesPage() {
   const [message, setMessage] = useState("");
 
   async function loadCourses() {
-    setLoading(true);
-    setError("");
+  setLoading(true);
+  setError("");
 
-    try {
-      const [myCoursesResponse, catalogResponse] = await Promise.all([
-        api.get("/public-learning/my-learning"),
-        api.get("/public-learning/catalog"),
-      ]);
+  try {
+    const [
+      myCoursesResponse,
+      catalogResponse,
+      wishlistResponse,
+    ] = await Promise.all([
+      api.get("/public-learning/my-learning"),
+      api.get("/public-learning/catalog"),
+      api.get("/public-learning/wishlist"),
+    ]);
 
-      const myData = myCoursesResponse.data || {};
-      const catalogData = catalogResponse.data || {};
+    const myData = myCoursesResponse.data || {};
+    const catalogData = catalogResponse.data || {};
+    const wishlistData = wishlistResponse.data || {};
 
-      const enrollments =
-        myData.enrollments ||
-        myData.courses ||
-        [];
+    const enrollments = myData.enrollments || myData.courses || [];
 
-      const learningCourses = [];
-      const completedCourses = [];
+    const learningCourses = [];
+    const completedCourses = [];
 
-      enrollments.forEach((item) => {
-        const course = {
-          ...getCourseDetails(item),
-          enrollmentId: item.id || item.enrollmentId,
-          progress: item.progress ?? item.course?.progress ?? 0,
-          status: item.status || item.course?.status,
-        };
+    enrollments.forEach((item) => {
+      const course = {
+        ...getCourseDetails(item),
+        enrollmentId: item.id || item.enrollmentId,
+        progress: item.progress ?? item.course?.progress ?? 0,
+        status: item.status || item.course?.status,
+      };
 
-        if (
-          String(item.status || course.status).toUpperCase() === "COMPLETED"
-        ) {
-          completedCourses.push(course);
-        } else {
-          learningCourses.push(course);
-        }
-      });
+      if (
+        String(item.status || course.status).toUpperCase() ===
+        "COMPLETED"
+      ) {
+        completedCourses.push(course);
+      } else {
+        learningCourses.push(course);
+      }
+    });
 
-      setLearning(learningCourses);
-      setCompleted(completedCourses);
+    setLearning(learningCourses);
+    setCompleted(completedCourses);
 
-      setWishlist(
-        (myData.wishlists || myData.wishlist || []).map(
-          getCourseDetails
-        )
-      );
+    // Load wishlist from its dedicated backend endpoint.
+    setWishlist(
+      (wishlistData.wishlist || []).map(getCourseDetails)
+    );
 
-      setCatalog(
-        catalogData.courses ||
-          catalogData ||
-          []
-      );
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
+    setCatalog(catalogData.courses || []);
+  } catch (err) {
+    setError(getErrorMessage(err));
+  } finally {
+    setLoading(false);
   }
+}
 
   useEffect(() => {
     loadCourses();
@@ -391,13 +468,21 @@ export default function TeacherMyCoursesPage() {
   }
 
   function continueCourse(course) {
-    // Connect this action to the public course learning/player page
-    // when that module is implemented.
-    setMessage(
-      `You selected "${course.title}". The course learning page needs to be connected.`
-    );
+  const id = getCourseId(course);
+
+  if (!id) {
+    setError("Unable to open this course. Course ID is missing.");
+    return;
   }
 
+  const panelPrefix = location.pathname.startsWith("/student")
+    ? "/student"
+    : "/teacher";
+
+  navigate(
+    `${panelPrefix}/courses/${encodeURIComponent(id)}/learn`
+  );
+}
   function getCount(tab) {
     if (tab === "learning") return learning.length;
     if (tab === "completed") return completed.length;
