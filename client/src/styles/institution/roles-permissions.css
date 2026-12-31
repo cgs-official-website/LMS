@@ -586,3 +586,100 @@
     line-height: 1.5;
   }
 }
+
+/* Teacher Panel Module Access */
+
+.rp-teacher-access-section {
+  margin-top: 22px;
+}
+
+.rp-teacher-access-count {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border-radius: 9px;
+  background: #F8F7FC;
+  color: #5B21B6;
+  font-size: 11px;
+}
+
+.rp-teacher-access-count strong {
+  font-size: 19px;
+}
+
+.rp-teacher-access-count span {
+  color: #858da0;
+}
+
+.rp-teacher-module-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rp-teacher-module-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid #e9eaf1;
+  border-radius: 11px;
+  background: white;
+  transition: 0.2s ease;
+}
+
+.rp-teacher-module-card.enabled {
+  border-color: #d8c9f3;
+  background: #FDFCFF;
+}
+
+.rp-teacher-module-icon {
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: #5B21B6;
+  background: #F8F7FC;
+  border-radius: 10px;
+}
+
+.rp-teacher-module-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.rp-teacher-module-info strong {
+  display: block;
+  color: #2E1065;
+  font-size: 12px;
+}
+
+.rp-teacher-module-info span {
+  display: block;
+  margin-top: 4px;
+  color: #969cac;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.rp-teacher-module-card .rp-module-switch {
+  flex-shrink: 0;
+}
+
+@media (max-width: 800px) {
+  .rp-teacher-module-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 500px) {
+  .rp-teacher-module-card {
+    flex-wrap: wrap;
+  }
+
+  .rp-teacher-module-card .rp-module-switch {
+    margin-left: 50px;
+  }
+}

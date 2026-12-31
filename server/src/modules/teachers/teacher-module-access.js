@@ -1,4 +1,3 @@
-
 import { prisma } from "../../config/database.js";
 
 export async function getTeacherModuleAccess(req, res, next) {
@@ -25,17 +24,19 @@ export async function getTeacherModuleAccess(req, res, next) {
 
     const isSubjectTeacher = teacher.assignments.length > 0;
     const isClassTeacher = teacher.classTeacherOf.length > 0;
-    const isAssigned = isSubjectTeacher || isClassTeacher;
+    const hasAssignment = isSubjectTeacher || isClassTeacher;
 
-    const rows = await prisma.teacherModuleAccess.findMany({
-      where: {
-        institutionId: teacher.institutionId,
-      },
-      select: {
-        module: true,
-        enabled: true,
-      },
-    });
+    const rows = teacher.institutionId
+      ? await prisma.teacherModuleAccess.findMany({
+          where: {
+            institutionId: teacher.institutionId,
+          },
+          select: {
+            module: true,
+            enabled: true,
+          },
+        })
+      : [];
 
     const institutionModules = new Map(
       rows.map((row) => [row.module, row.enabled])
@@ -53,7 +54,7 @@ export async function getTeacherModuleAccess(req, res, next) {
       "attendance",
     ];
 
-    const result = {};
+    const moduleAccess = {};
 
     for (const module of modules) {
       const institutionEnabled =
@@ -61,20 +62,23 @@ export async function getTeacherModuleAccess(req, res, next) {
 
       let allocationAllowed = false;
 
-      if (isAssigned) {
+      if (hasAssignment) {
         if (module === "attendance") {
-          // Attendance is exclusively for Class Teachers.
           allocationAllowed = isClassTeacher;
         } else {
           allocationAllowed = true;
         }
       }
 
-      result[module] =
+      moduleAccess[module] =
         institutionEnabled && allocationAllowed;
     }
 
-    return res.json(result);
+    return res.json({
+      moduleAccess,
+      hasAssignment,
+      isClassTeacher,
+    });
   } catch (error) {
     next(error);
   }

@@ -39,12 +39,6 @@ import NotificationPanel from "../components/teacher/NotificationPanel";
 
 import "../styles/teacher/teacher.css";
 import "../styles/teacher/teacher-dark.css";
-/*
-|--------------------------------------------------------------------------
-| TEACHER SIDEBAR MODULES
-|--------------------------------------------------------------------------
-| moduleKey must match the module names configured by Institution Admin.
-*/
 
 const navigation = [
   {
@@ -83,7 +77,6 @@ const navigation = [
       },
     ],
   },
-
   {
     heading: "INSIGHTS",
     items: [
@@ -107,7 +100,6 @@ const navigation = [
       },
     ],
   },
-
   {
     heading: "MORE",
     items: [
@@ -116,18 +108,6 @@ const navigation = [
         path: "/teacher/resources",
         icon: FolderOpen,
         moduleKey: "resources",
-      },
-      {
-        label: "Settings",
-        path: "/teacher/settings",
-        icon: Settings,
-        alwaysVisible: true,
-      },
-      {
-        label: "Help & Support",
-        path: "/teacher/help",
-        icon: LifeBuoy,
-        alwaysVisible: true,
       },
     ],
   },
@@ -149,9 +129,8 @@ export default function TeacherLayout() {
     () => localStorage.getItem("teacher_theme") || "LIGHT"
   );
 
-  // Institution-enabled teacher modules
   const [moduleAccess, setModuleAccess] = useState({});
-
+  const [hasTeachingAssignment, setHasTeachingAssignment] = useState(null);
   const [permissionLoading, setPermissionLoading] = useState(true);
 
   /*
@@ -171,9 +150,21 @@ export default function TeacherLayout() {
 
         if (!active) return;
 
-        const accessData = response.data?.moduleAccess || response.data || {};
+        const accessData =
+          response.data?.moduleAccess || response.data || {};
 
         setModuleAccess(accessData);
+
+        // This metadata will be supplied by the backend endpoint.
+        // The fallback supports the existing endpoint response.
+        setHasTeachingAssignment(
+          typeof response.data?.hasAssignment === "boolean"
+            ? response.data.hasAssignment
+            : Object.entries(accessData).some(
+                ([key, value]) =>
+                  key !== "hasAssignment" && value === true
+              )
+        );
       } catch (error) {
         console.error(
           "Unable to load teacher module permissions:",
@@ -182,6 +173,7 @@ export default function TeacherLayout() {
 
         if (active) {
           setModuleAccess({});
+          setHasTeachingAssignment(false);
         }
       } finally {
         if (active) {
@@ -207,13 +199,9 @@ export default function TeacherLayout() {
     return navigation
       .map((group) => {
         const visibleItems = group.items.filter((item) => {
-          if (item.alwaysVisible) {
-            return true;
-          }
+          if (item.alwaysVisible) return true;
 
-          if (!item.moduleKey) {
-            return true;
-          }
+          if (!item.moduleKey) return true;
 
           return moduleAccess[item.moduleKey] === true;
         });
@@ -352,8 +340,6 @@ export default function TeacherLayout() {
       className="teacher-app"
       data-theme={teacherTheme.toLowerCase()}
     >
-      {/* MOBILE SIDEBAR OVERLAY */}
-
       {sidebarOpen && (
         <button
           className="teacher-sidebar-overlay"
@@ -362,15 +348,11 @@ export default function TeacherLayout() {
         />
       )}
 
-      {/* SIDEBAR */}
-
       <aside
         className={`teacher-sidebar ${
           sidebarOpen ? "open" : ""
         }`}
       >
-        {/* BRAND */}
-
         <div className="teacher-brand">
           <div className="teacher-brand-icon">
             <GraduationCap size={29} />
@@ -389,8 +371,6 @@ export default function TeacherLayout() {
             <X size={20} />
           </button>
         </div>
-
-        {/* NAVIGATION */}
 
         <nav className="teacher-navigation">
           {permissionLoading ? (
@@ -437,45 +417,47 @@ export default function TeacherLayout() {
             ))
           )}
         </nav>
-        <div className="teacher-sidebar-promo">
-          <div className="promo-trophy">🏆</div>
 
-          <strong>Inspire. Teach. Grow.</strong>
+        {moduleAccess.resources === true && (
+          <div className="teacher-sidebar-promo">
+            <div className="promo-trophy">🏆</div>
 
-          <p>
-            Empowering learners for a better tomorrow.
-          </p>
+            <strong>Inspire. Teach. Grow.</strong>
 
-          <NavLink to="/teacher/resources">
-            View Resources
-            <ChevronRight size={15} />
-          </NavLink>
-        </div>
+            <p>
+              Empowering learners for a better tomorrow.
+            </p>
+
+            <NavLink
+              to="/teacher/resources"
+              onClick={() => setSidebarOpen(false)}
+            >
+              View Resources
+              <ChevronRight size={15} />
+            </NavLink>
+          </div>
+        )}
+
         <div className="teacher-sidebar-bottom">
-  <div className="teacher-sidebar-user">
-    <div className="teacher-sidebar-avatar">{initials}</div>
-    <div>
-      <strong>{user?.name || "Teacher"}</strong>
-      <span>Teacher</span>
-    </div>
-  </div>
+          <div className="teacher-sidebar-user">
+            <div className="teacher-sidebar-avatar">
+              {initials}
+            </div>
 
-  <button type="button" onClick={handleLogout}>
-    <LogOut size={18} />
-    Logout
-  </button>
-</div>
+            <div>
+              <strong>{user?.name || "Teacher"}</strong>
+              <span>Teacher</span>
+            </div>
+          </div>
 
-        {/* SIDEBAR PROMO */}
-
-        
+          <button type="button" onClick={handleLogout}>
+            <LogOut size={18} />
+            Logout
+          </button>
+        </div>
       </aside>
 
-      {/* MAIN CONTENT */}
-
       <main className="teacher-main">
-        {/* TOPBAR */}
-
         <header className="teacher-topbar">
           <div className="teacher-topbar-left">
             <button
@@ -495,11 +477,7 @@ export default function TeacherLayout() {
             </div>
           </div>
 
-          {/* TOPBAR RIGHT */}
-
           <div className="teacher-topbar-right">
-            {/* SEARCH */}
-
             <div className="teacher-search">
               <Search size={18} />
 
@@ -513,11 +491,7 @@ export default function TeacherLayout() {
               />
             </div>
 
-            {/* NOTIFICATIONS */}
-
             <NotificationPanel />
-
-            {/* PROFILE */}
 
             <div
               className="teacher-profile-wrapper"
@@ -542,10 +516,7 @@ export default function TeacherLayout() {
                 </div>
 
                 <div className="teacher-profile-text">
-                  <strong>
-                    {user?.name || "Teacher"}
-                  </strong>
-
+                  <strong>{user?.name || "Teacher"}</strong>
                   <span>Teacher</span>
                 </div>
 
@@ -558,8 +529,6 @@ export default function TeacherLayout() {
                   }
                 />
               </button>
-
-              {/* PROFILE DROPDOWN */}
 
               {profileOpen && (
                 <div className="teacher-profile-dropdown">
@@ -576,9 +545,7 @@ export default function TeacherLayout() {
                     </div>
 
                     <div>
-                      <strong>
-                        {user?.name || "Teacher"}
-                      </strong>
+                      <strong>{user?.name || "Teacher"}</strong>
 
                       <span>
                         {user?.email || "Teacher account"}
@@ -590,9 +557,7 @@ export default function TeacherLayout() {
 
                   <button
                     onClick={() =>
-                      handleProfileNavigation(
-                        "/teacher/profile"
-                      )
+                      handleProfileNavigation("/teacher/profile")
                     }
                   >
                     <UserCircle size={18} />
@@ -601,9 +566,7 @@ export default function TeacherLayout() {
 
                   <button
                     onClick={() =>
-                      handleProfileNavigation(
-                        "/teacher/certificates"
-                      )
+                      handleProfileNavigation("/teacher/certificates")
                     }
                   >
                     <Award size={18} />
@@ -612,25 +575,25 @@ export default function TeacherLayout() {
 
                   <button
                     onClick={() =>
-                      handleProfileNavigation(
-                        "/teacher/courses"
-                      )
+                      handleProfileNavigation("/teacher/courses")
                     }
                   >
                     <BookOpen size={18} />
                     My Courses
                   </button>
 
-                  <button onClick={() => handleProfileNavigation("/teacher/help")}>
-  <LifeBuoy size={18} />
-  Help &amp; Support
-</button>
+                  <button
+                    onClick={() =>
+                      handleProfileNavigation("/teacher/help")
+                    }
+                  >
+                    <LifeBuoy size={18} />
+                    Help &amp; Support
+                  </button>
 
                   <button
                     onClick={() =>
-                      handleProfileNavigation(
-                        "/teacher/settings"
-                      )
+                      handleProfileNavigation("/teacher/settings")
                     }
                   >
                     <Settings size={18} />
@@ -652,14 +615,16 @@ export default function TeacherLayout() {
           </div>
         </header>
 
-        {/* PAGE CONTENT */}
-
         <section className="teacher-page-content">
-          <Outlet />
+          <Outlet
+            context={{
+              moduleAccess,
+              permissionLoading,
+              hasTeachingAssignment,
+            }}
+          />
         </section>
       </main>
-
-      {/* TEACHER AI ASSISTANT */}
 
       <EduAIAssistant role="TEACHER" />
     </div>

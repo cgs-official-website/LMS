@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import {
   ShieldCheck,
@@ -16,6 +17,10 @@ import {
   CheckCircle2,
   XCircle,
   Settings2,
+  Bell,
+  BarChart3,
+  TrendingUp,
+  FolderOpen,
 } from "lucide-react";
 
 import api from "../../services/api";
@@ -81,6 +86,63 @@ const MODULES = [
   },
 ];
 
+const TEACHER_MODULES = [
+  {
+    key: "createCourse",
+    label: "Create Course",
+    description: "Create and manage academic courses.",
+    icon: BookOpen,
+  },
+  {
+    key: "assessments",
+    label: "Assessments",
+    description: "Create and manage assessments.",
+    icon: ClipboardList,
+  },
+  {
+    key: "gradebook",
+    label: "Gradebook",
+    description: "View and manage student grades.",
+    icon: GraduationCap,
+  },
+  {
+    key: "liveClasses",
+    label: "Live Classes",
+    description: "Schedule and manage online classes.",
+    icon: Radio,
+  },
+  {
+    key: "notifications",
+    label: "Notifications",
+    description: "Access teacher notifications.",
+    icon: Bell,
+  },
+  {
+    key: "analytics",
+    label: "Analytics",
+    description: "View teaching and academic analytics.",
+    icon: BarChart3,
+  },
+  {
+    key: "performance",
+    label: "Performance",
+    description: "View student and teaching performance.",
+    icon: TrendingUp,
+  },
+  {
+    key: "resources",
+    label: "Resources",
+    description: "Access teaching and learning resources.",
+    icon: FolderOpen,
+  },
+  {
+    key: "attendance",
+    label: "Attendance",
+    description: "Manage class attendance.",
+    icon: ClipboardCheck,
+  },
+];
+
 const ACTIONS = [
   { key: "canView", label: "View" },
   { key: "canAdd", label: "Add" },
@@ -108,12 +170,29 @@ const createEmptyPermissions = () => {
   return result;
 };
 
+const createEmptyTeacherAccess = () => {
+  return Object.fromEntries(
+    TEACHER_MODULES.map((module) => [module.key, false])
+  );
+};
+
 export default function RolesPermissions() {
   const [activeRole, setActiveRole] = useState("CLASS_TEACHER");
-  const [permissions, setPermissions] = useState(createEmptyPermissions);
+
+  const [permissions, setPermissions] = useState(
+    createEmptyPermissions
+  );
+
   const [savedPermissions, setSavedPermissions] = useState(
     createEmptyPermissions
   );
+
+  const [teacherModuleAccess, setTeacherModuleAccess] = useState(
+    createEmptyTeacherAccess
+  );
+
+  const [savedTeacherModuleAccess, setSavedTeacherModuleAccess] =
+    useState(createEmptyTeacherAccess);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -129,9 +208,12 @@ export default function RolesPermissions() {
       setLoading(true);
       setError("");
 
-      const response = await api.get("/institution/permissions");
+      const [roleResponse, moduleResponse] = await Promise.all([
+        api.get("/institution/permissions"),
+        api.get("/institution/teacher-module-access"),
+      ]);
 
-      const records = response.data?.permissions || [];
+      const records = roleResponse.data?.permissions || [];
 
       const updated = createEmptyPermissions();
 
@@ -150,13 +232,38 @@ export default function RolesPermissions() {
         }
       });
 
+      const updatedTeacherAccess = createEmptyTeacherAccess();
+
+      const moduleRecords = Array.isArray(moduleResponse.data)
+        ? moduleResponse.data
+        : moduleResponse.data?.modules || [];
+
+      moduleRecords.forEach((item) => {
+        const key = item.key || item.module;
+
+        if (
+          Object.prototype.hasOwnProperty.call(
+            updatedTeacherAccess,
+            key
+          )
+        ) {
+          updatedTeacherAccess[key] = Boolean(item.enabled);
+        }
+      });
+
       setPermissions(updated);
       setSavedPermissions(JSON.parse(JSON.stringify(updated)));
+
+      setTeacherModuleAccess(updatedTeacherAccess);
+      setSavedTeacherModuleAccess({
+        ...updatedTeacherAccess,
+      });
     } catch (err) {
       console.error("Permission loading error:", err);
+
       setError(
         err.response?.data?.message ||
-          "Unable to load permissions."
+          "Unable to load permissions. Please refresh the page."
       );
     } finally {
       setLoading(false);
@@ -182,6 +289,15 @@ export default function RolesPermissions() {
 
   const toggleModule = (moduleKey, enabled) => {
     updatePermission(moduleKey, "enabled", enabled);
+  };
+
+  const toggleTeacherModule = (moduleKey, enabled) => {
+    setTeacherModuleAccess((previous) => ({
+      ...previous,
+      [moduleKey]: enabled,
+    }));
+
+    setSuccess("");
   };
 
   const selectAll = () => {
@@ -238,7 +354,12 @@ export default function RolesPermissions() {
       ),
     }));
 
+    setTeacherModuleAccess({
+      ...savedTeacherModuleAccess,
+    });
+
     setSuccess("");
+    setError("");
   };
 
   const summary = useMemo(() => {
@@ -256,6 +377,16 @@ export default function RolesPermissions() {
       }, 0),
     };
   }, [currentPermissions]);
+
+  const teacherSummary = useMemo(() => {
+    const values = Object.values(teacherModuleAccess);
+
+    return {
+      total: values.length,
+      enabled: values.filter(Boolean).length,
+      disabled: values.filter((value) => !value).length,
+    };
+  }, [teacherModuleAccess]);
 
   const savePermissions = async () => {
     try {
@@ -285,13 +416,26 @@ export default function RolesPermissions() {
         permissions: payload,
       });
 
+      await api.put("/institution/teacher-module-access", {
+        modules: TEACHER_MODULES.map((module) => ({
+          module: module.key,
+          enabled: Boolean(teacherModuleAccess[module.key]),
+        })),
+      });
+
       setSavedPermissions(JSON.parse(JSON.stringify(permissions)));
-      setSuccess("Permissions saved successfully!");
+
+      setSavedTeacherModuleAccess({
+        ...teacherModuleAccess,
+      });
+
+      setSuccess("All permissions saved successfully!");
     } catch (err) {
       console.error("Permission saving error:", err);
+
       setError(
         err.response?.data?.message ||
-          "Unable to save permissions."
+          "Unable to save permissions. Please try again."
       );
     } finally {
       setSaving(false);
@@ -313,8 +457,6 @@ export default function RolesPermissions() {
 
   return (
     <div className="rp-page">
-      {/* Header */}
-
       <div className="rp-heading">
         <div>
           <div className="rp-breadcrumb">
@@ -324,8 +466,7 @@ export default function RolesPermissions() {
           <h1>Roles & Permissions</h1>
 
           <p>
-            Control which modules teachers can access and what actions
-            they can perform.
+            Control teacher roles, module access and allowed actions.
           </p>
         </div>
 
@@ -334,7 +475,16 @@ export default function RolesPermissions() {
         </div>
       </div>
 
-      {/* Summary */}
+      {error && <div className="rp-alert error">{error}</div>}
+
+      {success && (
+        <div className="rp-alert success">
+          <CheckCircle2 size={17} />
+          {success}
+        </div>
+      )}
+
+      {/* Role permission summary */}
 
       <div className="rp-summary">
         <div className="rp-summary-card">
@@ -342,7 +492,7 @@ export default function RolesPermissions() {
             <Settings2 size={21} />
           </div>
           <div>
-            <span>Total Modules</span>
+            <span>Total Role Modules</span>
             <h3>{summary.total}</h3>
           </div>
         </div>
@@ -352,7 +502,7 @@ export default function RolesPermissions() {
             <CheckCircle2 size={21} />
           </div>
           <div>
-            <span>Enabled Modules</span>
+            <span>Enabled Role Modules</span>
             <h3>{summary.enabled}</h3>
           </div>
         </div>
@@ -362,7 +512,7 @@ export default function RolesPermissions() {
             <XCircle size={21} />
           </div>
           <div>
-            <span>Disabled Modules</span>
+            <span>Disabled Role Modules</span>
             <h3>{summary.disabled}</h3>
           </div>
         </div>
@@ -378,13 +528,15 @@ export default function RolesPermissions() {
         </div>
       </div>
 
-      {/* Role Selection */}
+      {/* Role selection */}
 
       <div className="rp-role-section">
         <div className="rp-section-title">
           <div>
             <h2>Select Role</h2>
-            <p>Choose a role to configure its module permissions.</p>
+            <p>
+              Choose a role to configure its module permissions.
+            </p>
           </div>
         </div>
 
@@ -423,7 +575,7 @@ export default function RolesPermissions() {
         </div>
       </div>
 
-      {/* Permission Table */}
+      {/* Existing role permissions */}
 
       <div className="rp-permission-section">
         <div className="rp-table-heading">
@@ -445,14 +597,6 @@ export default function RolesPermissions() {
           </div>
         </div>
 
-        {error && <div className="rp-alert error">{error}</div>}
-        {success && (
-          <div className="rp-alert success">
-            <CheckCircle2 size={17} />
-            {success}
-          </div>
-        )}
-
         <div className="rp-table-wrapper">
           <table className="rp-table">
             <thead>
@@ -468,8 +612,7 @@ export default function RolesPermissions() {
             <tbody>
               {MODULES.map((module) => {
                 const Icon = module.icon;
-                const permission =
-                  currentPermissions[module.key];
+                const permission = currentPermissions[module.key];
 
                 return (
                   <tr key={module.key}>
@@ -553,6 +696,80 @@ export default function RolesPermissions() {
         </div>
       </div>
 
+      {/* Teacher panel module access */}
+
+      <div className="rp-permission-section rp-teacher-access-section">
+        <div className="rp-table-heading">
+          <div>
+            <h2>Teacher Panel Module Access</h2>
+            <p>
+              Control which modules are available in the Teacher
+              dashboard sidebar for assigned teachers.
+            </p>
+          </div>
+
+          <div className="rp-teacher-access-count">
+            <strong>{teacherSummary.enabled}</strong>
+            <span>of {teacherSummary.total} enabled</span>
+          </div>
+        </div>
+
+        <div className="rp-teacher-module-grid">
+          {TEACHER_MODULES.map((module) => {
+            const Icon = module.icon;
+            const enabled = teacherModuleAccess[module.key];
+
+            return (
+              <div
+                className={`rp-teacher-module-card ${
+                  enabled ? "enabled" : ""
+                }`}
+                key={module.key}
+              >
+                <div className="rp-teacher-module-icon">
+                  <Icon size={20} />
+                </div>
+
+                <div className="rp-teacher-module-info">
+                  <strong>{module.label}</strong>
+                  <span>{module.description}</span>
+                </div>
+
+                <label
+                  className={`rp-module-switch ${
+                    enabled ? "enabled" : ""
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={enabled}
+                    onChange={(e) =>
+                      toggleTeacherModule(
+                        module.key,
+                        e.target.checked
+                      )
+                    }
+                  />
+
+                  <span className="rp-switch-track"></span>
+
+                  <span className="rp-switch-label">
+                    {enabled ? "Enabled" : "Disabled"}
+                  </span>
+                </label>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="rp-table-note">
+          <LockKeyhole size={17} />
+          These settings control Teacher sidebar module visibility.
+          Teachers must also have an eligible class or subject
+          assignment. Attendance is restricted to Class Teachers.
+        </div>
+      </div>
+
       {/* Save */}
 
       <div className="rp-save-bar">
@@ -561,7 +778,7 @@ export default function RolesPermissions() {
           <div>
             <strong>Permission configuration</strong>
             <span>
-              Changes apply to the selected roles after saving.
+              Save role permissions and Teacher Panel module access.
             </span>
           </div>
         </div>
