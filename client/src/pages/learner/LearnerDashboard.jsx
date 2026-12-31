@@ -63,27 +63,30 @@ function LearnerDashboard() {
   return (
     <div>
       {/* Hero Banner */}
-      <section className="dash-hero-banner">
-        <div>
-          <span className="dash-hero-eyebrow">
+      <section className="dash-hero-banner lrn-hero-banner">
+        <div className="lrn-hero-text">
+          <span className="dash-hero-eyebrow lrn-hero-eyebrow">
             <Sparkles size={12} /> Individual Learner Workspace
           </span>
-          <h1>Welcome back, {user?.firstName || user?.name || "Learner"}!</h1>
-          <p>
-            You are enrolled in <strong>{stats.totalEnrolled}</strong>{" "}
-            {stats.totalEnrolled === 1 ? "course" : "courses"}, completed{" "}
-            <strong>{stats.completedCourses}</strong>, and earned{" "}
-            <strong>{stats.certificatesCount}</strong>{" "}
-            {stats.certificatesCount === 1 ? "certificate" : "certificates"}. Keep going!
-          </p>
+          <h1>
+            Explore. <span className="lrn-hero-emerald">Grow.</span>{" "}
+            <span className="lrn-hero-violet">Achieve.</span>
+          </h1>
+
+          <div className="dash-hero-actions">
+            <Link to="/learner/my-courses" className="dash-btn dash-btn-mint">
+              <Play size={15} /> Continue Learning
+            </Link>
+            <Link to="/learner/explore" className="dash-btn dash-btn-ghost-light">
+              Explore Courses <ArrowRight size={15} />
+            </Link>
+          </div>
         </div>
-        <div className="dash-hero-actions">
-          <Link to="/learner/my-courses" className="dash-btn dash-btn-mint">
-            <Play size={15} /> Continue Learning
-          </Link>
-          <Link to="/learner/explore" className="dash-btn dash-btn-ghost-light">
-            Explore Courses <ArrowRight size={15} />
-          </Link>
+        <div className="lrn-hero-art">
+          <img
+            src="/learner-hero.jpg"
+            alt="Online learning and personal growth illustration"
+          />
         </div>
       </section>
 

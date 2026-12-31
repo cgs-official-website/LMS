@@ -239,12 +239,13 @@ export default function TeacherDashboard() {
     <span>YOUR TEACHING JOURNEY</span>
 
     <h2>
-      Teach. <em>Inspire.</em> Make a Difference.
+      Teach. <em>Inspire.</em> <span className="td-hero-violet">Empower.</span>
     </h2>
 
     <p>
-      Create engaging learning experiences and track your students'
-      progress.
+      Welcome back, <strong>{dashboard?.name || "Teacher"}</strong> — design
+      engaging lessons, evaluate student progress, and guide every classroom
+      milestone.
     </p>
 
     <Link to="/teacher/create-course">
@@ -255,7 +256,7 @@ export default function TeacherDashboard() {
 
   <div className="td-welcome-art clario-welcome-art">
    <img
-  src="teacher-hero.png"
+  src="/teacher-hero.png"
   alt="Teacher presenting an online lesson"
 />
   </div>

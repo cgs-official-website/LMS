@@ -374,13 +374,15 @@ export default function InstitutionDashboard() {
       INSTITUTION ADMINISTRATION
     </span>
 
-    <p>Welcome back,</p>
-
-    <h1>{data.adminName || "Administrator"}!</h1>
+    <h1>
+      Govern. <span className="ia-hero-rose">Connect.</span>{" "}
+      <span className="ia-hero-violet">Excel.</span>
+    </h1>
 
     <p className="dash-hero-description">
-      Manage {data.institution?.name || "your institution"}'s learning
-      ecosystem. Monitor academic activities and empower your students.
+      Welcome back, <strong>{data.adminName || "Administrator"}</strong> — overseeing{" "}
+      <strong>{data.institution?.name || "your institution"}</strong>'s departments,
+      faculty operations, and student growth in one unified campus hub.
     </p>
 
     <Link className="ia-btn" to="/institution/reports">

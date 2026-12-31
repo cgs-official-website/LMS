@@ -72,27 +72,30 @@ function InstructorDashboard() {
   return (
     <div>
       {/* Hero Banner */}
-      <section className="dash-hero-banner">
-        <div>
-          <span className="dash-hero-eyebrow">
+      <section className="dash-hero-banner inst-hero-banner">
+        <div className="inst-hero-text">
+          <span className="dash-hero-eyebrow inst-hero-eyebrow">
             <Sparkles size={12} /> Independent Instructor Studio
           </span>
-          <h1>Welcome back, {user?.firstName || user?.name || "Instructor"}!</h1>
-          <p>
-            You have <strong>{stats.publishedCourses}</strong> published{" "}
-            {stats.publishedCourses === 1 ? "course" : "courses"} reaching{" "}
-            <strong>{stats.totalLearners}</strong>{" "}
-            {stats.totalLearners === 1 ? "learner" : "learners"} with an average completion rate of{" "}
-            <strong>{stats.completionRate}%</strong>.
-          </p>
+          <h1>
+            Design. <span className="inst-hero-berry">Publish.</span>{" "}
+            <span className="inst-hero-violet">Inspire.</span>
+          </h1>
+
+          <div className="dash-hero-actions">
+            <Link to="/instructor/courses?create=1" className="dash-btn dash-btn-mint">
+              <Plus size={16} /> Create New Course
+            </Link>
+            <Link to="/instructor/courses" className="dash-btn dash-btn-ghost-light">
+              Manage Courses <ArrowRight size={15} />
+            </Link>
+          </div>
         </div>
-        <div className="dash-hero-actions">
-          <Link to="/instructor/courses?create=1" className="dash-btn dash-btn-mint">
-            <Plus size={16} /> Create New Course
-          </Link>
-          <Link to="/instructor/courses" className="dash-btn dash-btn-ghost-light">
-            Manage Courses <ArrowRight size={15} />
-          </Link>
+        <div className="inst-hero-art">
+          <img
+            src="/instructor-hero.jpg"
+            alt="Online course creation and teaching studio illustration"
+          />
         </div>
       </section>
 

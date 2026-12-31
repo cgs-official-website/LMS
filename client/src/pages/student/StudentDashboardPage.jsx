@@ -223,8 +223,14 @@ export default function StudentDashboardPage() {
       <section className="student-dash-welcome">
         <div className="student-dash-welcome-content">
           <span className="student-dash-eyebrow">STUDENT LEARNING SPACE</span>
-          <h1>Welcome back, {firstName}!</h1>
-          <p>Keep learning, stay on track, and make progress towards your goals.</p>
+          <h1>
+            Learn. <span className="st-hero-magenta">Focus.</span>{" "}
+            <span className="st-hero-indigo">Succeed.</span>
+          </h1>
+          <p>
+            Welcome back, <strong>{firstName}</strong> — stay ahead on your lessons,
+            upcoming exams, and daily academic milestones.
+          </p>
           <div className="student-dash-welcome-meta">
             {profile?.institution && <span><Building2 size={15} />{profile.institution}</span>}
             {classLabel && <span><GraduationCap size={15} />{classLabel}</span>}

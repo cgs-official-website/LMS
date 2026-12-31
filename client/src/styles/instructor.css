@@ -2,6 +2,157 @@
    INSTRUCTOR STUDIO SPECIFIC STYLES
 ===================================================== */
 
+/* Public Instructor Studio Welcome Banner */
+.dash-hero-banner.inst-hero-banner {
+  background:
+    radial-gradient(circle at 84% 22%, rgba(194, 62, 115, 0.09), transparent 45%),
+    linear-gradient(112deg, #FDF8FF 0%, #F5EEFE 54%, #FCF0F7 100%);
+  color: #2E1065;
+  border: 1px solid #E8DCFB;
+  border-radius: 18px;
+  padding: 0;
+  min-height: 236px;
+  align-items: stretch;
+  gap: 0;
+  box-shadow: 0 8px 26px rgba(46, 16, 101, 0.055);
+}
+
+.inst-hero-banner .inst-hero-text {
+  flex: 1 1 56%;
+  min-width: 0;
+  padding: clamp(24px, 2.3vw, 34px) clamp(24px, 2.5vw, 36px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+
+.inst-hero-banner .inst-hero-eyebrow {
+  align-self: flex-start;
+  background: rgba(157, 47, 98, 0.11);
+  color: #9D2F62;
+  font-weight: 700;
+}
+
+.inst-hero-banner h1 {
+  color: #2E1065;
+  font-size: clamp(23px, 2.25vw, 31px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+}
+
+.inst-hero-banner .inst-hero-berry {
+  color: #C23E73;
+}
+
+.inst-hero-banner .inst-hero-violet {
+  color: #5B21B6;
+}
+
+.inst-hero-banner p {
+  color: #65607B;
+  max-width: 550px;
+}
+
+.inst-hero-banner p strong {
+  color: #9D2F62;
+  font-weight: 700;
+}
+
+.inst-hero-banner .dash-hero-actions {
+  margin-top: 18px;
+}
+
+.inst-hero-banner .dash-btn-mint {
+  border-radius: 25px;
+  padding: 11px 20px;
+  background: linear-gradient(135deg, #C23E73 0%, #9D2F62 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(157, 47, 98, 0.24);
+}
+
+.inst-hero-banner .dash-btn-mint:hover:not(:disabled) {
+  background: #9D2F62;
+  box-shadow: 0 8px 20px rgba(157, 47, 98, 0.32);
+}
+
+.inst-hero-banner .dash-btn-ghost-light {
+  border-radius: 25px;
+  padding: 11px 20px;
+  background: #FFFFFF;
+  border: 1px solid #DDD6FE;
+  color: #4C1D95;
+  box-shadow: 0 2px 8px rgba(46, 16, 101, 0.04);
+}
+
+.inst-hero-banner .dash-btn-ghost-light:hover:not(:disabled) {
+  background: #FAF7FF;
+  border-color: #C4B5FD;
+}
+
+.inst-hero-art {
+  flex: 0 0 43%;
+  max-width: 470px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 8px 20px 8px 0;
+  overflow: hidden;
+}
+
+.inst-hero-art::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 56px;
+  background: linear-gradient(90deg, #F6EFFD 0%, rgba(246, 239, 253, 0) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.inst-hero-art img {
+  width: 100%;
+  height: 100%;
+  max-height: 248px;
+  display: block;
+  object-fit: contain;
+  object-position: right center;
+  mix-blend-mode: multiply;
+}
+
+@media (max-width: 960px) {
+  .inst-hero-art {
+    flex: 0 0 38%;
+  }
+}
+
+@media (max-width: 720px) {
+  .dash-hero-banner.inst-hero-banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .inst-hero-banner .inst-hero-text {
+    padding: 24px 20px 18px;
+  }
+  .inst-hero-art {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: none;
+    height: 210px;
+    padding: 0 14px 14px;
+    justify-content: center;
+  }
+  .inst-hero-art::before {
+    display: none;
+  }
+  .inst-hero-art img {
+    object-position: center;
+  }
+}
+
 .inst-top-course-list {
   display: flex;
   flex-direction: column;

@@ -90,16 +90,154 @@
   background: linear-gradient(135deg, #2E1065 0%, #52366F 100%);
 }
 
-.theme-individual-learner .dash-hero-banner {
+.theme-individual-learner .dash-hero-banner.lrn-hero-banner {
   background:
-    radial-gradient(circle at 90% 15%, rgba(194, 62, 115, 0.35), transparent 42%),
-    radial-gradient(circle at 75% 95%, rgba(196, 255, 230, 0.16), transparent 45%),
-    linear-gradient(125deg, #2E1065 0%, #431887 58%, #52366F 100%);
-  box-shadow: 0 18px 40px rgba(46, 16, 101, 0.22);
+    radial-gradient(circle at 86% 24%, rgba(16, 185, 129, 0.11), transparent 46%),
+    linear-gradient(112deg, #F7F5FF 0%, #F0ECFE 52%, #EDFDF6 100%);
+  color: #2E1065;
+  border: 1px solid #DFDCFA;
+  border-radius: 18px;
+  padding: 0;
+  min-height: 236px;
+  align-items: stretch;
+  gap: 0;
+  box-shadow: 0 8px 26px rgba(46, 16, 101, 0.055);
 }
 
-.theme-individual-learner .dash-hero-banner p {
-  color: rgba(237, 233, 254, 0.88);
+.theme-individual-learner .lrn-hero-banner .lrn-hero-text {
+  flex: 1 1 56%;
+  min-width: 0;
+  padding: clamp(24px, 2.3vw, 34px) clamp(24px, 2.5vw, 36px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+
+.theme-individual-learner .lrn-hero-banner .lrn-hero-eyebrow {
+  align-self: flex-start;
+  background: rgba(16, 185, 129, 0.13);
+  color: #047857;
+  font-weight: 700;
+}
+
+.theme-individual-learner .lrn-hero-banner h1 {
+  color: #2E1065;
+  font-size: clamp(23px, 2.25vw, 31px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+}
+
+.theme-individual-learner .lrn-hero-banner .lrn-hero-emerald {
+  color: #059669;
+}
+
+.theme-individual-learner .lrn-hero-banner .lrn-hero-violet {
+  color: #5B21B6;
+}
+
+.theme-individual-learner .lrn-hero-banner p {
+  color: #5E627A;
+  max-width: 550px;
+}
+
+.theme-individual-learner .lrn-hero-banner p strong {
+  color: #5B21B6;
+  font-weight: 700;
+}
+
+.theme-individual-learner .lrn-hero-banner .dash-hero-actions {
+  margin-top: 18px;
+}
+
+.theme-individual-learner .lrn-hero-banner .dash-btn-mint {
+  border-radius: 25px;
+  padding: 11px 20px;
+  background: linear-gradient(135deg, #5B21B6 0%, #4C1D95 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(91, 33, 182, 0.24);
+}
+
+.theme-individual-learner .lrn-hero-banner .dash-btn-mint:hover:not(:disabled) {
+  background: #4C1D95;
+  box-shadow: 0 8px 20px rgba(76, 29, 149, 0.32);
+}
+
+.theme-individual-learner .lrn-hero-banner .dash-btn-ghost-light {
+  border-radius: 25px;
+  padding: 11px 20px;
+  background: #FFFFFF;
+  border: 1px solid #DDD6FE;
+  color: #2E1065;
+  box-shadow: 0 2px 8px rgba(46, 16, 101, 0.04);
+}
+
+.theme-individual-learner .lrn-hero-banner .dash-btn-ghost-light:hover:not(:disabled) {
+  background: #F5F3FF;
+  border-color: #C4B5FD;
+}
+
+.theme-individual-learner .lrn-hero-art {
+  flex: 0 0 43%;
+  max-width: 470px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 8px 20px 8px 0;
+  overflow: hidden;
+}
+
+.theme-individual-learner .lrn-hero-art::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 56px;
+  background: linear-gradient(90deg, #F0ECFE 0%, rgba(240, 236, 254, 0) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.theme-individual-learner .lrn-hero-art img {
+  width: 100%;
+  height: 100%;
+  max-height: 248px;
+  display: block;
+  object-fit: contain;
+  object-position: right center;
+  mix-blend-mode: multiply;
+}
+
+@media (max-width: 960px) {
+  .theme-individual-learner .lrn-hero-art {
+    flex: 0 0 38%;
+  }
+}
+
+@media (max-width: 720px) {
+  .theme-individual-learner .dash-hero-banner.lrn-hero-banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .theme-individual-learner .lrn-hero-banner .lrn-hero-text {
+    padding: 24px 20px 18px;
+  }
+  .theme-individual-learner .lrn-hero-art {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: none;
+    height: 210px;
+    padding: 0 14px 14px;
+    justify-content: center;
+  }
+  .theme-individual-learner .lrn-hero-art::before {
+    display: none;
+  }
+  .theme-individual-learner .lrn-hero-art img {
+    object-position: center;
+  }
 }
 
 .theme-individual-learner .dash-btn-primary {

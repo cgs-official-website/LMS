@@ -770,30 +770,63 @@
   box-shadow: 0 5px 14px rgba(194, 62, 115, 0.25);
 }
 
-/* Banner matched to institution admin */
+/* Banner styled to unified role-specific SaaS theme */
 .td-welcome.clario-welcome {
   position: relative;
-  min-height: 300px;
+  min-height: 242px;
   height: auto;
   padding: 0;
   overflow: hidden;
-  border-radius: 22px;
-  border: 1px solid #eadce9;
-  background: linear-gradient(110deg, #F8F7FC 0%, #f8eaf1 52%, #EDE9FE 100%);
+  border-radius: 18px;
+  border: 1px solid #E7DDFB;
+  box-shadow: 0 8px 26px rgba(46, 16, 101, 0.055);
+  background:
+    radial-gradient(circle at 86% 20%, rgba(194, 62, 115, 0.09), transparent 46%),
+    linear-gradient(112deg, #FAF6FF 0%, #F7EFFD 48%, #FDF2F7 100%);
 }
 .td-welcome.clario-welcome .td-welcome-text {
   position: relative;
   z-index: 2;
-  width: 52%;
-  padding: 30px 38px;
+  width: 54%;
+  padding: clamp(24px, 2.3vw, 34px) clamp(24px, 2.6vw, 38px);
 }
-.td-welcome.clario-welcome .td-welcome-text p { color: #625b72; }
+.td-welcome.clario-welcome .td-welcome-text > span {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(91, 33, 182, 0.10);
+  color: #5B21B6;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  margin-bottom: 12px;
+}
+.td-welcome.clario-welcome .td-welcome-text h2 {
+  font-size: clamp(23px, 2.25vw, 31px);
+  font-weight: 700;
+  margin: 0 0 10px;
+  line-height: 1.2;
+}
+.td-welcome.clario-welcome .td-hero-violet {
+  color: #5B21B6;
+}
+.td-welcome.clario-welcome .td-welcome-text p {
+  color: #686682;
+  font-size: 14px;
+  line-height: 1.65;
+  max-width: 520px;
+}
+.td-welcome.clario-welcome .td-welcome-text p strong {
+  color: #2E1065;
+  font-weight: 700;
+}
 .td-welcome.clario-welcome .td-welcome-art {
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
-  width: 53%;
+  width: 50%;
   height: 100%;
   opacity: 1;
   border-radius: 0;
@@ -804,13 +837,13 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 30%;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.35) 12%, black 35%);
-  mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.35) 12%, black 35%);
+  object-position: center 24%;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.35) 14%, black 36%);
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.35) 14%, black 36%);
 }
 @media (max-width: 700px) {
   .td-welcome.clario-welcome { min-height: 390px; align-items: flex-start; }
-  .td-welcome.clario-welcome .td-welcome-text { width: 100%; padding: 25px 20px; }
+  .td-welcome.clario-welcome .td-welcome-text { width: 100%; padding: 24px 20px; }
   .td-welcome.clario-welcome .td-welcome-art { top: auto; width: 100%; height: 44%; }
   .td-welcome.clario-welcome .td-welcome-art img {
     -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 35%);

@@ -11,32 +11,30 @@ import {
   Users,
 } from "lucide-react";
 import api from "../../services/api";
-import { useAuth } from "../../context/AuthContext";
 import { useNotifications } from "../../context/NotificationContext";
 import { Stats, Table, money } from "./ui";
 
 const niceDate = (d) =>
   d
     ? new Date(d).toLocaleDateString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      })
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    })
     : "–";
 
 const niceDateTime = (d) =>
   d
     ? new Date(d).toLocaleString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-      })
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    })
     : "–";
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { user } = useAuth();
   const { notifications, unreadCount, liveTick, markAsRead } = useNotifications();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -140,40 +138,41 @@ export default function Dashboard() {
     date: niceDate(t.createdAt),
   }));
 
-  const firstName = user?.firstName || user?.name || "Super Admin";
-
   return (
     <>
       <section className="sa-hero-banner">
-        <div>
+        <div className="sa-hero-text">
           <span className="sa-hero-eyebrow">
             <Sparkles size={12} /> Super Admin Workspace
           </span>
-          <h1>Welcome back, {firstName}!</h1>
-          <p>
-            Managing{" "}
-            <strong>{summary?.totalInstitutions ?? 0}</strong> organizations,{" "}
-            <strong>{summary?.totalStudents ?? 0}</strong> students,{" "}
-            <strong>{summary?.publicInstructors ?? 0}</strong> public instructors, and{" "}
-            <strong>{summary?.totalCourses ?? 0}</strong> courses across Unified LMS.
-          </p>
+          <h1>
+            Centralize. <span className="sa-hero-pink">Manage.</span>{" "}
+            <span className="sa-hero-purple">Elevate.</span>
+          </h1>
+
+          <div className="sa-hero-actions">
+            <button
+              type="button"
+              className="sa-btn-mint"
+              onClick={() => navigate("/superadmin/organizations")}
+            >
+              <Building2 size={15} />
+              Organizations{pendingInstitutions.length > 0 ? ` (${pendingInstitutions.length} pending)` : ""}
+            </button>
+            <button
+              type="button"
+              className="sa-btn-ghost-light"
+              onClick={() => navigate("/superadmin/courses")}
+            >
+              Manage Courses <ArrowRight size={15} />
+            </button>
+          </div>
         </div>
-        <div className="sa-hero-actions">
-          <button
-            type="button"
-            className="sa-btn-mint"
-            onClick={() => navigate("/superadmin/organizations")}
-          >
-            <Building2 size={15} />
-            Organizations{pendingInstitutions.length > 0 ? ` (${pendingInstitutions.length} pending)` : ""}
-          </button>
-          <button
-            type="button"
-            className="sa-btn-ghost-light"
-            onClick={() => navigate("/superadmin/courses")}
-          >
-            Manage Courses <ArrowRight size={15} />
-          </button>
+        <div className="sa-hero-art">
+          <img
+            src="/superadmin-hero.jpg"
+            alt="Super Admin analytics and platform management illustration"
+          />
         </div>
       </section>
 
@@ -267,7 +266,7 @@ export default function Dashboard() {
                   key={n.id}
                   className={`sa-live-row${n.isRead ? "" : " unread"}`}
                   onClick={() => {
-                    if (!n.isRead) markAsRead(n.id).catch(() => {});
+                    if (!n.isRead) markAsRead(n.id).catch(() => { });
                     if (n.actionUrl) navigate(n.actionUrl);
                   }}
                 >
